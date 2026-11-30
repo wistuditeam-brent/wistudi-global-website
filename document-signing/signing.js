@@ -86,7 +86,8 @@ function updateToolbar() {
   }
   $('downloadPdf').disabled = state.busy;
   const pendingText=d.status!=='cancelled'&&state.data.document_text.revision>state.data.document_text.approved_revision;
-  $('downloadPdf').title=pendingText?'Download a marked review copy with the latest text. The final PDF requires all parties to approve.':'Download the signed PDF with approved text.';
+  const pendingSignature=state.data.parties.some(p=>!p.signed_at);
+  $('downloadPdf').title=pendingText?(pendingSignature?'Download a marked review copy while signatures and text approval are pending.':'Download a marked review copy while text approval is pending.'):'Download the PDF with confirmed signatures and approved text.';
   $('downloadLabel').textContent=pendingText?'Download review PDF':'Download PDF';
   $('addText').disabled=state.saving;
   for(const input of document.querySelectorAll('.pdf-text-input'))input.readOnly=state.saving;
@@ -115,8 +116,8 @@ async function loadList() {
   for (const d of items) {
     const row=node('article','document-row'), details=node('div'), actions=node('div','row-actions');
     details.append(node('h3','',d.title),node('div','meta',d.filename+' · '+sizeLabel(d.total_bytes)));
-    const complete=d.signers>0&&d.signed===d.signers,pendingText=d.text_revision>0&&d.signers>0&&d.text_approved<d.signers;
-    const label=!d.file_ready?'Upload incomplete':d.status==='cancelled'?'Cancelled':pendingText?'Awaiting text approval':complete?'Completed':d.status==='draft'?'Draft':d.signed+' of '+d.signers+' signed';
+    const complete=d.signers>0&&d.signed===d.signers,pendingSignature=d.signers>0&&d.signed<d.signers,pendingText=d.text_revision>0&&d.signers>0&&d.text_approved<d.signers;
+    const label=!d.file_ready?'Upload incomplete':d.status==='cancelled'?'Cancelled':d.status==='draft'?'Draft':pendingSignature&&pendingText?'Awaiting signature and text approval':pendingSignature?d.signed+' of '+d.signers+' signed':pendingText?'Awaiting text approval':complete?'Completed':'In progress';
     actions.append(node('span','badge'+(complete&&!pendingText?' green':''),label),button(d.file_ready?'Open':'Resume upload','text-button',()=>run(()=>d.file_ready?openDocument(d.id):resumeUpload(d))));
     const deletable=!archived&&d.status==='draft'&&!d.signed&&!d.shared;
     const action=archived?'restore':deletable?'delete':'archive';
@@ -495,7 +496,11 @@ function renderTextReview() {
   const review=state.data.document_text;if(!review.revision)return;
   const section=node('section','side-section'),complete=review.revision===review.approved_revision;
   section.append(node('h3','','Text approval'),node('p','approval-count',(complete?'Approved':'Awaiting approval')+' · '+review.approvals.length+' of '+state.data.parties.length));
-  if(!complete)section.append(node('p','hint','Downloads show pending text in a marked review copy until every party approves.'));
+  if(!complete){
+    const remainingSignatures=state.data.parties.filter(p=>!p.signed_at).length;
+    const note=remainingSignatures?'A signature is also pending. Review downloads show both outstanding requirements until the relevant parties complete them.':'Review downloads show pending text until every party approves.';
+    section.append(node('p','hint',note));
+  }
   for(const p of state.data.parties){const row=node('div','approval-party');row.append(node('span','',partyName(p)),node('span','',review.approvals.some(a=>a.party_id===p.id)?'Approved':'Pending'));section.append(row);}
   const own=ownParty();if(own.id&&state.data.document.status!=='draft'&&!review.approvals.some(a=>a.party_id===own.id)){
     const approve=button('Approve text changes','primary full',()=>run(approveText));approve.disabled=state.saving;section.append(approve);
@@ -679,7 +684,7 @@ async function downloadPdf() {
     const signed=new Set(latest.parties.filter(signedParty).map(p=>p.id)),fields=latest.fields.filter(f=>signed.has(f.party_id)&&f.has_signature),text_fields=[...latest.text_fields.filter(f=>signed.has(f.party_id)&&f.text.trim()),...(latest.approved_document_text_fields||[])];
     const reviewPending=latest.document_text.revision>latest.document_text.approved_revision;
     if(!fields.length&&!text_fields.length&&!reviewPending){const r=await fetch(sourceUrl(),{headers:authHeaders(),credentials:'same-origin'});if(!r.ok)throw Error('Could not download the PDF.');saveDownload(await r.blob(),latest.document.filename);return;}
-    const worker=new Worker('/document-signing/export-worker.js?v=6');
+    const worker=new Worker('/document-signing/export-worker.js?v=7');
     await new Promise((resolve,reject)=>{
       worker.onmessage=({data})=>{if(data.status)$('downloadLabel').textContent='Preparing PDF…';if(data.error){worker.terminate();reject(Error(data.error));}if(data.bytes){const suffix=data.review_pending?'-review-pending-approval.pdf':signed.size===latest.parties.length?'-signed.pdf':signed.size?'-partially-signed.pdf':'-prepared.pdf';saveDownload(new Blob([data.bytes],{type:'application/pdf'}),latest.document.filename.replace(/\.pdf$/i,'')+suffix);worker.terminate();resolve();}};
       worker.onerror=()=>{worker.terminate();reject(Error('The PDF could not be prepared on this device.'));};worker.postMessage({document:latest.document,fields,text_fields,headers:authHeaders(),review_pending:reviewPending});

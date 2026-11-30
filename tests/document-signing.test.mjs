@@ -257,7 +257,7 @@ test('preparer text versions, all-party approval and signature-preserving downlo
   // The review PDF now includes the pending revision with a visible NOT-FINAL marker; the final PDF does not.
   const pendingReview=await exportSnapshot(h,first.body,{reviewPending:true}),pendingText=await pdfText(pendingReview.output);
   assert.match(pendingText,/Brent Shaun Strydom/);assert.match(pendingText,/Director/);
-  assert.match(pendingText,/REVIEW COPY - TEXT APPROVAL PENDING/);
+  assert.match(pendingText,/REVIEW COPY - SIGNATURE AND TEXT APPROVAL PENDING/,'Review copy must disclose both missing signatures and pending text approval');
   const approvedOnly=await exportSnapshot(h,first.body);assert.doesNotMatch(await pdfText(approvedOnly.output),/Brent Shaun Strydom|Director|REVIEW COPY/);
   const firstFont=pendingReview.context.fontkit.create(new Uint8Array(await readFile(root+'document-signing/fonts/Inter-Regular.ttf')));
   await assertRenderedText(pendingReview.output,pages,[a,b],firstFont,pendingReview.context.self.SigningTextLayout);
@@ -282,6 +282,7 @@ test('preparer text versions, all-party approval and signature-preserving downlo
   const review=await exportSnapshot(h,after,{reviewPending:true}),reviewText=await pdfText(review.output);
   assert.match(reviewText,/18\/11\/2026/,'Review copies must show the latest changes even before reapproval');
   assert.match(reviewText,/REVIEW COPY - TEXT APPROVAL PENDING/);
+  assert.doesNotMatch(reviewText,/SIGNATURE AND TEXT APPROVAL PENDING/,'Once both parties sign, only text approval remains pending');
   const document=await PDFDocument.load(output.output);assert.equal(document.getPage(0).node.Resources().lookup(PDFName.of('XObject')).keys().length,2);
  });
  await t.test('all parties see the complete edit and approval history; stale approvals and competing saves are rejected',async()=>{
