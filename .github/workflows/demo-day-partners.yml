@@ -1,0 +1,33 @@
+name: Demo Day Partner Page QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'demo-day-2026/**'
+      - 'assets/css/demo-day-2026.css'
+      - 'assets/js/event-demo-day-partners.js'
+      - 'assets/images/demo-day-2026/**'
+      - 'assets/fonts/demo-day/**'
+      - 'functions/api/demo-day-partners.js'
+      - 'tests/demo-day-partners.test.mjs'
+      - '.github/workflows/demo-day-partners.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'demo-day-2026/**'
+      - 'assets/css/demo-day-2026.css'
+      - 'assets/js/event-demo-day-partners.js'
+      - 'functions/api/demo-day-partners.js'
+      - 'tests/demo-day-partners.test.mjs'
+      - '.github/workflows/demo-day-partners.yml'
+jobs:
+  partner-page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check assets/js/event-demo-day-partners.js
+      - run: node --check functions/api/demo-day-partners.js
+      - run: node --test tests/demo-day-partners.test.mjs
