@@ -684,7 +684,7 @@ async function downloadPdf() {
     const signed=new Set(latest.parties.filter(signedParty).map(p=>p.id)),fields=latest.fields.filter(f=>signed.has(f.party_id)&&f.has_signature),text_fields=[...latest.text_fields.filter(f=>signed.has(f.party_id)&&f.text.trim()),...(latest.approved_document_text_fields||[])];
     const reviewPending=latest.document_text.revision>latest.document_text.approved_revision;
     if(!fields.length&&!text_fields.length&&!reviewPending){const r=await fetch(sourceUrl(),{headers:authHeaders(),credentials:'same-origin'});if(!r.ok)throw Error('Could not download the PDF.');saveDownload(await r.blob(),latest.document.filename);return;}
-    const worker=new Worker('/document-signing/export-worker.js?v=6');
+    const worker=new Worker('/document-signing/export-worker.js?v=7');
     await new Promise((resolve,reject)=>{
       worker.onmessage=({data})=>{if(data.status)$('downloadLabel').textContent='Preparing PDF…';if(data.error){worker.terminate();reject(Error(data.error));}if(data.bytes){const suffix=data.review_pending?'-review-pending-approval.pdf':signed.size===latest.parties.length?'-signed.pdf':signed.size?'-partially-signed.pdf':'-prepared.pdf';saveDownload(new Blob([data.bytes],{type:'application/pdf'}),latest.document.filename.replace(/\.pdf$/i,'')+suffix);worker.terminate();resolve();}};
       worker.onerror=()=>{worker.terminate();reject(Error('The PDF could not be prepared on this device.'));};worker.postMessage({document:latest.document,fields,text_fields,headers:authHeaders(),review_pending:reviewPending});
