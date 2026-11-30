@@ -52,8 +52,10 @@ also requires approval. Identical saves retain existing approvals.
 
 The viewer shows the proposed text and approval progress. While text approval
 is pending, **Download review PDF** embeds the latest proposed text in a clearly
-marked review copy. Every page carries `REVIEW COPY - TEXT APPROVAL PENDING`;
-the filename ends `-review-pending-approval.pdf`. This copy is not a final,
+marked review copy. Every page carries `REVIEW COPY - TEXT APPROVAL PENDING`
+when signatures are complete, or `REVIEW COPY - SIGNATURE AND TEXT APPROVAL PENDING`
+when both signatures and text approval are outstanding. The document-list label
+likewise reports both pending actions. The filename ends `-review-pending-approval.pdf`. This copy is not a final,
 fully approved agreement. The ordinary final signed PDF only includes document
 text approved by every signing party. Once the last party approves, the button
 returns to **Download PDF**, the pending marker is removed, and the current
