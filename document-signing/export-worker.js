@@ -6,13 +6,14 @@ self.onmessage=async({data})=>{try{
  let d=data.document;
  const read=async url=>{const r=await fetch(url,{headers,credentials:'same-origin',cache:'no-store'});if(!r.ok)throw Error('Your access expired. Reload the document before downloading.');return r.arrayBuffer();};
  // Read the authoritative approved text even for an older editor already open.
- let fields=[],text_fields=[],reviewPending=false;
+ let fields=[],text_fields=[],reviewPending=false,signaturePending=false;
  {
   const route=headers?.authorization||headers?.Authorization?'signing-guest':'signing?document='+d.id;
   const response=await fetch('/api/room-management/'+route,{headers,credentials:'same-origin',cache:'no-store'});
   if(!response.ok)throw Error('Your access expired. Reload the document before downloading.');
   const latest=await response.json();if(latest.document.id!==d.id)throw Error('Document access changed. Reload before downloading.');
   d=latest.document;const signed=new Set(latest.parties.filter(p=>p.signed_at).map(p=>p.id));
+  signaturePending=latest.parties.some(p=>!p.signed_at);
   fields=latest.fields.filter(f=>signed.has(f.party_id)&&f.has_signature);
   // The legally approved PDF contains only text from the last fully approved version.
   // An explicitly requested review copy displays the latest pending text but must be marked as NOT FINAL.
@@ -52,7 +53,7 @@ self.onmessage=async({data})=>{try{
  if(reviewPending){
   const marker=await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
   for(const page of pdf.getPages()){
-   const box=page.getCropBox(),label='REVIEW COPY - TEXT APPROVAL PENDING';
+   const box=page.getCropBox(),label=signaturePending?'REVIEW COPY - SIGNATURE AND TEXT APPROVAL PENDING':'REVIEW COPY - TEXT APPROVAL PENDING';
    const size=Math.min(11,Math.max(7,(box.width-36)/marker.widthOfTextAtSize(label,1)));
    page.drawText(label,{x:box.x+18,y:box.y+16,size,font:marker,color:PDFLib.rgb(.68,.13,.16)});
    page.drawText(label,{x:box.x+18,y:box.y+box.height-26,size,font:marker,color:PDFLib.rgb(.68,.13,.16),opacity:.8});
