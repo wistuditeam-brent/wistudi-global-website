@@ -1,24 +1,32 @@
-name: Demo Day Partner Page QA
+name: Demo Day Pages QA
 on:
   pull_request:
     branches: [main]
     paths:
       - 'demo-day-2026/**'
       - 'assets/css/demo-day-2026.css'
+      - 'assets/css/demo-day-2026-attendees.css'
       - 'assets/js/event-demo-day-partners.js'
+      - 'assets/js/event-demo-day-attendees.js'
       - 'assets/images/demo-day-2026/**'
       - 'assets/fonts/demo-day/**'
       - 'functions/api/demo-day-partners.js'
+      - 'functions/api/demo-day-attendees.js'
       - 'tests/demo-day-partners.test.mjs'
+      - 'tests/demo-day-attendees.test.mjs'
       - '.github/workflows/demo-day-partners.yml'
   push:
     branches: [main]
     paths:
       - 'demo-day-2026/**'
       - 'assets/css/demo-day-2026.css'
+      - 'assets/css/demo-day-2026-attendees.css'
       - 'assets/js/event-demo-day-partners.js'
+      - 'assets/js/event-demo-day-attendees.js'
       - 'functions/api/demo-day-partners.js'
+      - 'functions/api/demo-day-attendees.js'
       - 'tests/demo-day-partners.test.mjs'
+      - 'tests/demo-day-attendees.test.mjs'
       - '.github/workflows/demo-day-partners.yml'
 jobs:
   partner-page:
@@ -30,4 +38,6 @@ jobs:
           node-version: '24'
       - run: node --check assets/js/event-demo-day-partners.js
       - run: node --check functions/api/demo-day-partners.js
-      - run: node --test tests/demo-day-partners.test.mjs
+      - run: node --check assets/js/event-demo-day-attendees.js
+      - run: node --check functions/api/demo-day-attendees.js
+      - run: node --test tests/demo-day-partners.test.mjs tests/demo-day-attendees.test.mjs
