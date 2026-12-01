@@ -127,7 +127,7 @@ test('all three pages place the shared player after the hero and retain existing
 test('the released playlist and static page fallbacks put Flipbooks before XP Videos', async () => {
   const manifest = JSON.parse(await readFile(new URL('../assets/videos/demo-day-2026/videos.json', import.meta.url), 'utf8'));
   assert.deepEqual(manifest.videos.map(item => item.id), ['flipbooks', 'xp-videos']);
-  assert.deepEqual(manifest.videos.map(item => item.src), ['/assets/videos/demo-day-2026/Flipbooks.mp4', '/assets/videos/demo-day-2026/XP Videos.mp4']);
+  assert.deepEqual(manifest.videos.map(item => item.src), ['/assets/videos/demo-day-2026/Flipbooks.mp4', '/assets/videos/demo-day-2026/xp-videos-v2.mp4']);
   for (const [file, locale] of [['demo-day-2026/index.html', 'en'], ['demo-day-2026/vi/index.html', 'vi'], ['demo-day-2026/partners/index.html', 'en']]) {
     const html = await readFile(new URL('../' + file, import.meta.url), 'utf8');
     const section = html.match(/<section[^>]+data-video-slider[\s\S]*?<\/section>/)[0];
