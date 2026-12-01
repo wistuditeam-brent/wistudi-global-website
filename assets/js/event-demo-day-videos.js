@@ -54,7 +54,7 @@ export function createPlayback(video, configureTracks = () => {}) {
     async play() {
       if (!source) return false;
       const expected = source;
-      if (video.getAttribute('src') !== source) {
+      if (video.getAttribute('src') !== source || video.error) {
         video.setAttribute('src', source);
         configureTracks();
       }
@@ -80,7 +80,8 @@ export async function initializeVideoSlider(root) {
   const next = root.querySelector('[data-video-next]');
   let items = [...thumbnails.querySelectorAll('[data-video-select]')].map(button => ({
     id: button.dataset.videoId, title: button.querySelector('span').textContent,
-    poster: button.querySelector('img').src, src: '', captions: []
+    poster: button.querySelector('img').src,
+    src: localAsset(button.dataset.videoSrc, doc.baseURI, '/assets/videos/demo-day-2026/', /\.(mp4|webm)$/i), captions: []
   }));
   let index = -1;
   let version = 0;
@@ -190,6 +191,7 @@ export async function initializeVideoSlider(root) {
     if (!response.ok) return;
     const configured = normalizePlaylist(await response.json(), doc.baseURI, locale);
     if (!configured.length) return;
+    if (JSON.stringify(configured) === JSON.stringify(items)) return;
     const activeId = items[index]?.id;
     items = configured;
     const buttons = items.map((item, n) => {

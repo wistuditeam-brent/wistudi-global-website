@@ -64,5 +64,5 @@ jobs:
       - run: node --check assets/js/event-demo-day-locale.js
       - run: node --check assets/js/event-demo-day-videos.js
       - run: node --test tests/demo-day-partners.test.mjs tests/demo-day-attendees.test.mjs tests/demo-day-locale.test.mjs tests/demo-day-videos.test.mjs
-      - run: node scripts/demo_day_videos_qa.mjs
+      - run: node scripts/demo_day_videos_qa.mjs --require-media
       - run: node scripts/locale_routing_qa.mjs
