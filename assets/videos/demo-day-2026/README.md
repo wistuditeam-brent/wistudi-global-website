@@ -6,12 +6,14 @@ The participant pages (English and Vietnamese) and EdTech partner page share
 ## Published order
 
 1. **Flipbooks** (`Flipbooks.mp4`)
-2. **XP Videos** (`XP Videos.mp4`)
+2. **XP Videos** (`xp-videos-v2.mp4`, updated version)
 
 Both are the complete uploaded clips, with audio, served as web-optimised
 H.264/AAC MP4s at 1920 × 1080 with fast-start metadata. The uploaded originals
 remain available in Git history at commit `a6db8a9561339f06bf999c1e4acf232a44c72610`.
+The updated XP upload is retained at commit `c617c1466928959186f0809568d29c792653af0b`.
 The deployed copies are below Cloudflare Pages’ 25 MiB per-file limit.
+The updated XP video and poster use new filenames to avoid stale cached media.
 
 Posters are real frames from the clips: the Flipbooks cover and the XP Video
 learning player. No captions were supplied; the manifest supports optional
