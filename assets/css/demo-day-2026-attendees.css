@@ -1,0 +1,104 @@
+/* Attendee invitation: shared campaign artwork and open editorial layouts. */
+.attendee-page{background-image:linear-gradient(#6b458c08 1px,transparent 1px),linear-gradient(90deg,#6b458c08 1px,transparent 1px);background-size:48px 48px}
+.attendee-page .hero h1{font-size:clamp(1.8rem,2.8vw,2.8rem)}
+.attendee-page .hero-statement{font-size:clamp(2.5rem,4.1vw,4rem);line-height:1.09;max-width:640px}
+.attendee-page .hero-note{font-size:.875rem;margin-top:20px}
+.attendee-benefit-grid{margin-top:42px;gap:0 54px}
+.attendee-benefit-grid article{padding:30px 0;border-top:1px solid var(--line)}
+.attendee-page .attendee-benefit-grid .line-icon{width:48px;height:48px}
+.attendee-benefit-grid h3{font-size:1.2rem}
+.attendee-benefit-grid p{max-width:430px}
+.attendee-page .formats-grid{margin-top:30px}
+.format-promise{font-weight:600;font-size:1.1rem;color:var(--lavender)}
+.conversion-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;list-style:none;gap:70px}
+.conversion-flow li{position:relative;padding-right:20px}
+.conversion-flow li+li:before{content:'→';position:absolute;left:-50px;top:25px;font-size:2rem;line-height:1;color:var(--lavender)}
+.conversion-flow .line-icon{width:54px;height:54px;margin-bottom:22px}
+.conversion-flow h3{font-size:1.2rem;line-height:1.5}
+.modular-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-bottom:32px}
+.modular-columns article+article{padding-left:32px;border-left:1px solid var(--line)}
+.modular-columns h3{font-size:1.1rem;margin-top:20px;line-height:1.5}
+.lineup-heading{font-size:1rem;color:var(--muted);margin:42px 0 22px;letter-spacing:0;font-family:Inter,Arial,sans-serif}
+.setup-list{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:18px;font-size:1.1rem;line-height:1.6}
+.setup-list li{position:relative;padding-left:34px}
+.setup-list li:before{content:'';position:absolute;left:0;top:.75em;width:17px;height:3px;background:var(--orange)}
+.attendee-page .teaching-grid{margin-bottom:0}
+.attendee-page .attendee-audience .audience-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:34px;gap:40px}
+.join-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;list-style:none;margin:42px 0 38px;padding:0}
+.join-steps li{display:flex;gap:18px;align-items:start}
+.join-steps h3{font-size:1.15rem;line-height:1.5}
+.join-steps p{font-size:.9375rem;margin-top:10px}
+.step-number{color:var(--orange);font-family:var(--heading);font-size:1.35rem;line-height:1.3}
+.attendee-questions{margin-left:auto;max-width:820px}
+.attendee-page .registration-section{padding-block:72px}
+.attendee-page .registration-layout{grid-template-columns:.7fr 1.3fr;gap:70px}
+.attendee-page .registration-copy h2{font-size:clamp(2.5rem,3.7vw,3.5rem);line-height:1.13}
+.attendee-page .registration-copy h2 span{white-space:normal}
+.attendee-page .registration-copy{padding-right:26px;border-right:1px solid #c8b0e1}
+.attendee-page .registration-layout form h3{font-size:1.8rem}
+.attendee-page .registration-layout{color-scheme:light}
+.field label .optional,.optional{color:#685475;font-size:.8125rem;font-weight:400}
+.choice-group{border:0;padding:0;margin:26px 0 0;min-width:0}
+.choice-group legend{padding:0;font-size:.875rem;font-weight:700;line-height:1.7;color:#271a36}
+.choice-group legend>span[aria-hidden]{color:#9a3c00}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;margin-top:12px}
+.choice-grid label{display:flex;align-items:flex-start;gap:10px;min-height:34px;cursor:pointer;font-size:.875rem;line-height:1.6;color:#3f2f51}
+.choice-grid input{accent-color:#7434c5;width:20px;height:20px;flex-shrink:0;margin:2px 0 0}
+.field-help{font-size:.8125rem;line-height:1.6;color:#685475;margin-top:12px}
+.choice-group .field-help{margin-top:6px}
+.attendee-page .consent{margin-block:20px}
+.attendee-page .consent.follow-up{margin-bottom:0}
+.choice-grid input:focus-visible,.consent input:focus-visible{outline:2px solid #7c3aed;outline-offset:3px}
+@media(max-width:1100px){
+ .attendee-page .hero-statement{font-size:clamp(2.3rem,4.1vw,3rem)}
+ .attendee-page .registration-layout{gap:40px;grid-template-columns:.75fr 1.25fr}
+ .attendee-page .registration-copy{padding-right:22px}
+ .attendee-page .attendee-audience .audience-grid{gap:28px}
+ .attendee-benefit-grid{grid-template-columns:1fr 1fr;gap:0 36px}
+ .attendee-benefit-grid article{display:block}
+ .attendee-benefit-grid h3{margin-top:18px}
+}
+@media(max-width:760px){
+ .attendee-page .hero h1{font-size:clamp(1.75rem,7vw,2.6rem)}
+ .attendee-page .hero-statement{font-size:clamp(2.4rem,8.7vw,3.8rem);max-width:600px}
+ .attendee-page .hero-note{max-width:320px}
+ .attendee-benefit-grid{margin-top:28px;gap:0 24px}
+ .attendee-benefit-grid article{padding:24px 0}
+ .attendee-benefit-grid h3{font-size:1.0625rem}
+ .attendee-page .attendee-benefit-grid .line-icon{width:40px;height:40px}
+ .conversion-flow{grid-template-columns:1fr;gap:38px}
+ .conversion-flow li{display:grid;grid-template-columns:42px 1fr;gap:20px;padding:0 0 0 0;align-items:center}
+ .conversion-flow .line-icon{width:40px;height:40px;margin:0}
+ .conversion-flow h3{font-size:1.1rem}
+ .conversion-flow h3 br{display:none}
+ .conversion-flow li+li:before{content:'↓';font-size:1.3rem;left:12px;top:-32px}
+ .modular-columns{gap:20px}
+ .modular-columns article+article{padding-left:18px}
+ .modular-columns .line-icon{width:34px;height:34px}
+ .modular-columns h3{font-size:.9375rem;margin-top:15px}
+ .format-promise{font-size:1rem}
+ .attendee-page .attendee-audience .audience-grid{grid-template-columns:1fr 1fr;gap:30px 24px;margin-top:28px}
+ .setup-list{font-size:1rem;gap:16px}
+ .join-steps{grid-template-columns:1fr;gap:26px;margin-top:30px}
+ .join-steps p{margin-top:6px}
+ .attendee-questions{max-width:none}
+ .attendee-page .registration-section{padding-block:48px}
+ .attendee-page .registration-layout{grid-template-columns:1fr;gap:36px}
+ .attendee-page .registration-copy{padding:0 0 32px;border-right:0;border-bottom:1px solid #c8b0e1}
+ .attendee-page .registration-copy h2{font-size:2.6rem;max-width:520px}
+ .attendee-page .registration-copy h2 br{display:none}
+ .attendee-page .registration-layout form h3{font-size:1.6rem}
+ .choice-grid{gap:10px 18px}
+}
+@media(max-width:460px){
+ .attendee-benefit-grid{grid-template-columns:1fr}
+ .attendee-benefit-grid article{display:flex;gap:18px}
+ .attendee-benefit-grid h3{margin-top:0}
+ .modular-columns{grid-template-columns:1fr;gap:22px}
+ .modular-columns article{display:flex;align-items:center;gap:20px}
+ .modular-columns article+article{padding:0;border:0}
+ .modular-columns h3{font-size:1rem;margin:0}
+ .attendee-page .form-grid,.choice-grid{grid-template-columns:1fr}
+ .choice-grid label{min-height:38px}
+ .attendee-page .registration-copy h2{font-size:2.3rem}
+}

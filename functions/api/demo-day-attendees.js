@@ -1,0 +1,147 @@
+const EVENT = 'Wistudi Demo Day 2026';
+const PAGE = 'https://global.wistudi.com/demo-day-2026/';
+const MAX_BODY = 16384;
+const ORGANISATIONS = Object.freeze({
+  'k12': 'K–12 school',
+  'higher-education': 'University / college',
+  'training': 'Education / training organisation',
+  'publisher': 'Publisher / content team',
+  'independent': 'Independent educator',
+  'other': 'Other'
+});
+const SESSIONS = Object.freeze({
+  'full-event': 'Full event',
+  'language': 'Language learning with interactive AI',
+  'science': 'Environmental science',
+  'biology': 'Human biology'
+});
+const INTERESTS = Object.freeze({
+  'organisation-access': 'Organisation access',
+  'team-management': 'Team management',
+  'publishing': 'Content creation & publishing',
+  'content-conversion': 'AI-assisted content conversion',
+  'custom-journeys': 'Custom learning journeys',
+  'partner-tools': 'Specialist partner tools'
+});
+
+const respond = (status, payload) => new Response(JSON.stringify(payload), {
+  status,
+  headers: {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    ...(status === 405 ? { Allow: 'POST' } : {})
+  }
+});
+
+function field(data, name, max) {
+  if (typeof data[name] !== 'string') return '';
+  const value = data[name].trim();
+  return value.length <= max ? value : '';
+}
+
+function choices(value, options, required = false) {
+  if (value === undefined && !required) return [];
+  if (!Array.isArray(value) || value.length > Object.keys(options).length ||
+      value.some(item => typeof item !== 'string' || !Object.hasOwn(options, item))) return null;
+  const selected = Object.keys(options).filter(key => value.includes(key));
+  return required && !selected.length ? null : selected;
+}
+
+async function idempotencyKey(registration) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(registration)));
+  return 'demo-day-attendee-2026-' + Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+export async function onRequest({ request, env }) {
+  if (request.method !== 'POST') return respond(405, { error: 'Please use the attendee registration form.' });
+  const origin = request.headers.get('origin');
+  if (origin && origin !== new URL(request.url).origin) return respond(403, { error: 'Please submit the form from the Wistudi event page.' });
+  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) {
+    return respond(415, { error: 'Please submit the form as JSON.' });
+  }
+  if (Number(request.headers.get('content-length')) > MAX_BODY) return respond(413, { error: 'Your submission is too long.' });
+  let data;
+  try {
+    const body = await request.text();
+    if (new TextEncoder().encode(body).byteLength > MAX_BODY) return respond(413, { error: 'Your submission is too long.' });
+    data = JSON.parse(body);
+  } catch {
+    return respond(400, { error: 'Please check your form details and try again.' });
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return respond(400, { error: 'Please check your form details.' });
+  if (data.attendee_extra_field) return respond(200, { ok: true });
+
+  const registration = {
+    name: field(data, 'name', 120).replace(/[\r\n]+/g, ' '),
+    email: field(data, 'email', 200).toLowerCase(),
+    phone: field(data, 'phone', 80).replace(/[\r\n]+/g, ' '),
+    organisation: field(data, 'organisation', 180).replace(/[\r\n]+/g, ' '),
+    role: field(data, 'role', 120).replace(/[\r\n]+/g, ' '),
+    organisation_type: field(data, 'organisation_type', 40),
+    sessions: choices(data.sessions, SESSIONS, true),
+    interests: choices(data.interests, INTERESTS),
+    follow_up: data.follow_up === true,
+    consent: data.consent === true
+  };
+  if (!registration.name || !registration.email || !registration.organisation || !registration.role) {
+    return respond(400, { error: 'Please complete your name, email, organisation and role within the stated length limits.' });
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(registration.email)) return respond(400, { error: 'Please enter a valid email address so we can send your joining link.' });
+  if (data.phone !== undefined && (typeof data.phone !== 'string' || data.phone.trim().length > 80)) return respond(400, { error: 'Please keep your phone / Zalo number within 80 characters.' });
+  if (!Object.hasOwn(ORGANISATIONS, registration.organisation_type)) return respond(400, { error: 'Please select your organisation type.' });
+  if (!registration.sessions) return respond(400, { error: 'Please select the full event or at least one demonstration.' });
+  if (!registration.interests) return respond(400, { error: 'Please choose from the listed areas of interest.' });
+  if (data.follow_up !== undefined && typeof data.follow_up !== 'boolean') return respond(400, { error: 'Please check your follow-up preference.' });
+  if (!registration.consent) return respond(400, { error: 'Please agree that Wistudi may contact you about the event and your selected enquiry.' });
+  if (registration.sessions.includes('full-event')) registration.sessions = ['full-event'];
+  if (!String(env.RESEND_API_KEY || '').trim()) return respond(503, { error: 'Registration is temporarily unavailable. Please contact partner@wistudi.com.' });
+
+  const text = [
+    `${EVENT} — attendee registration`, '',
+    `Name: ${registration.name}`,
+    `Email: ${registration.email}`,
+    `Phone / Zalo: ${registration.phone || 'Not provided'}`,
+    `Organisation: ${registration.organisation}`,
+    `Role: ${registration.role}`,
+    `Organisation type: ${ORGANISATIONS[registration.organisation_type]}`,
+    `Sessions: ${registration.sessions.map(key => SESSIONS[key]).join('; ')}`,
+    `Areas of interest: ${registration.interests.map(key => INTERESTS[key]).join('; ') || 'None selected'}`,
+    `Organisation follow-up requested: ${registration.follow_up ? 'Yes' : 'No'}`,
+    'Contact permission: Agreed', '',
+    'Event: 17 December 2026, 14:00–16:00 Vietnam time (GMT+7).',
+    'Online · English · Free with registration.',
+    'Send the joining link to the attendee by email closer to 17 December.',
+    'Registration is for event attendance. Organisation enquiries are optional and require a separate follow-up.',
+    `Event page: ${PAGE}`
+  ].join('\n');
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+        'Idempotency-Key': await idempotencyKey(registration)
+      },
+      body: JSON.stringify({
+        from: env.EVENTS_FROM_EMAIL || env.CONTACT_FROM_EMAIL || 'Wistudi Events <events@send.wistudi.com>',
+        to: [env.DEMO_DAY_ATTENDEES_TO_EMAIL || env.DEMO_DAY_PARTNERS_TO_EMAIL || 'partner@wistudi.com'],
+        reply_to: registration.email,
+        subject: `${EVENT} — new attendee registration`,
+        text,
+        tags: [{ name: 'category', value: 'demo-day-attendee-registration' }]
+      }),
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!response.ok) {
+      console.error('Demo Day attendee registration delivery failed:', response.status);
+      return respond(502, { error: 'We could not complete your registration. Please try again or email partner@wistudi.com.' });
+    }
+    const provider = await response.json().catch(() => ({}));
+    if (!provider.id) return respond(502, { error: 'The registration service could not confirm receipt. Please try again or email partner@wistudi.com.' });
+    return respond(200, { ok: true });
+  } catch {
+    console.error('Demo Day attendee registration delivery was unavailable.');
+    return respond(502, { error: 'We could not complete your registration. Please try again or email partner@wistudi.com.' });
+  }
+}
