@@ -13,9 +13,6 @@
 /assets/css/*
   Cache-Control: public, max-age=0, must-revalidate
 
-/assets/videos/demo-day-2026/*
-  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
-
 /assets/videos/demo-day-2026/videos.json
   Cache-Control: public, max-age=0, must-revalidate
 
