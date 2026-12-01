@@ -1,0 +1,30 @@
+{
+  "videos": [
+    {
+      "id": "flipbooks",
+      "title": {
+        "en": "Flipbooks",
+        "vi": "Sách lật tương tác"
+      },
+      "src": "/assets/videos/demo-day-2026/Flipbooks.mp4",
+      "poster": {
+        "en": "/assets/images/demo-day-2026/videos/flipbooks-v1.webp",
+        "vi": "/assets/images/demo-day-2026/videos/flipbooks-v1.webp"
+      },
+      "captions": []
+    },
+    {
+      "id": "xp-videos",
+      "title": {
+        "en": "XP Videos",
+        "vi": "Video tương tác XP Video"
+      },
+      "src": "/assets/videos/demo-day-2026/XP Videos.mp4",
+      "poster": {
+        "en": "/assets/images/demo-day-2026/videos/xp-videos-v1.webp",
+        "vi": "/assets/images/demo-day-2026/videos/xp-videos-v1.webp"
+      },
+      "captions": []
+    }
+  ]
+}
