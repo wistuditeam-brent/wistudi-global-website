@@ -1,0 +1,24 @@
+{
+  "videos": [
+    {
+      "id": "introduction",
+      "title": { "en": "Meet Wistudi", "vi": "Giới thiệu Wistudi" },
+      "src": null,
+      "poster": {
+        "en": "/assets/images/demo-day-2026/videos/introduction-en.svg",
+        "vi": "/assets/images/demo-day-2026/videos/introduction-vi.svg"
+      },
+      "captions": []
+    },
+    {
+      "id": "experience",
+      "title": { "en": "Explore Wistudi", "vi": "Khám phá Wistudi" },
+      "src": null,
+      "poster": {
+        "en": "/assets/images/demo-day-2026/videos/experience-en.svg",
+        "vi": "/assets/images/demo-day-2026/videos/experience-vi.svg"
+      },
+      "captions": []
+    }
+  ]
+}
