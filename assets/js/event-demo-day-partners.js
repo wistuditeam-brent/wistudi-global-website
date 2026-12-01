@@ -4,6 +4,7 @@
   if (!form) return;
   const status = document.getElementById('form-status');
   const button = form.querySelector('button[type="submit"]');
+  const submitLabel = button.textContent.trim();
   let sending = false;
 
   function message(state, text, withEmail = false) {
@@ -54,7 +55,7 @@
       clearTimeout(timeout);
       sending = false;
       button.disabled = false;
-      button.textContent = 'Register partner interest';
+      button.textContent = submitLabel;
       form.removeAttribute('aria-busy');
     }
   });
