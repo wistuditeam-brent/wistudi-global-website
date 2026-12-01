@@ -19,10 +19,7 @@ class PassthroughHTMLRewriter{
 }
 globalThis.HTMLRewriter=PassthroughHTMLRewriter;
 
-const coreUrl='data:text/javascript;base64,'+Buffer.from(core).toString('base64');
-const wrapperModule=wrapper.replace("'./_middleware-core.js'",JSON.stringify(coreUrl));
-const wrapperUrl='data:text/javascript;base64,'+Buffer.from(wrapperModule).toString('base64');
-const {onRequest}=await import(wrapperUrl);
+const {onRequest}=await import('../functions/_middleware.js');
 
 async function request(url,headers={}){
   const req=new Request(url,{headers});

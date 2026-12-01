@@ -1,5 +1,6 @@
 import { onRequest as legacyOnRequest } from './_middleware-core.js';
 import { clientRoomLanguageRedirect } from './_client-room-locale.mjs';
+import { isDemoDayAttendeePath, demoDayAttendeeResponse } from './_demo-day-locale.mjs';
 
 const SUPPORTED = ['en','vi','zh-cn','th','id','ms','ar'];
 
@@ -75,6 +76,9 @@ export async function onRequest(context) {
   if (/^\/(?:document-signing|room-manager\/documents)(?:\/|$)/.test(privatePath)) {
     return context.next();
   }
+  // Demo Day attendees have their own country default and saved EN/VI preference.
+  // Do not run the public site's English-only client guard over this translated page.
+  if (isDemoDayAttendeePath(privatePath)) return demoDayAttendeeResponse(context, legacyOnRequest);
   // Apply country-based defaults only to the Client Room, never to the
   // Wistudi public site or the Room Manager.
   const clientRoomRedirect = clientRoomLanguageRedirect(context.request);

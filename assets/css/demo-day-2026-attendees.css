@@ -1,4 +1,15 @@
 /* Attendee invitation: shared campaign artwork and open editorial layouts. */
+@font-face{font-family:'Be Vietnam Pro VN';src:url('/assets/fonts/demo-day/be-vietnam-pro-700-vietnamese.woff2') format('woff2');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:'Inter VN';src:url('/assets/fonts/demo-day/inter-vietnamese.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+html[lang=vi]{--heading:'Be Vietnam Pro VN',Arial,sans-serif}
+html[lang=vi] body{font-family:'Inter VN',Arial,sans-serif}
+html[lang=vi] .lineup-heading{font-family:'Inter VN',Arial,sans-serif}
+.language-switch{display:flex;align-items:center;gap:10px;flex-shrink:0;font-size:.875rem;line-height:1.5}
+.language-switch a{text-decoration:none;padding:10px 0;color:var(--muted)}
+.language-switch a[aria-current=page]{color:#fff;text-decoration:underline;text-decoration-color:var(--lavender);text-underline-offset:5px;font-weight:700}
+.language-switch a:hover{color:var(--lavender)}
+.language-switch>span{color:#806d94}
+html[lang=vi] .hero-statement{font-size:clamp(2.2rem,3.5vw,3.4rem);line-height:1.2}
 .attendee-page{background-image:linear-gradient(#6b458c08 1px,transparent 1px),linear-gradient(90deg,#6b458c08 1px,transparent 1px);background-size:48px 48px}
 .attendee-page .hero h1{font-size:clamp(1.8rem,2.8vw,2.8rem)}
 .attendee-page .hero-statement{font-size:clamp(2.5rem,4.1vw,4rem);line-height:1.09;max-width:640px}
@@ -59,6 +70,11 @@
  .attendee-benefit-grid h3{margin-top:18px}
 }
 @media(max-width:760px){
+ html:has(.attendee-page){scroll-padding-top:145px}
+ .attendee-page .nav{flex-wrap:wrap;row-gap:0;column-gap:16px;padding-block:12px}
+ .attendee-page .nav-cta{margin-left:auto}
+ .language-switch{order:3;flex-basis:100%;justify-content:flex-end;border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
+ .language-switch a{padding-block:5px}
  .attendee-page .hero h1{font-size:clamp(1.75rem,7vw,2.6rem)}
  .attendee-page .hero-statement{font-size:clamp(2.4rem,8.7vw,3.8rem);max-width:600px}
  .attendee-page .hero-note{max-width:320px}
