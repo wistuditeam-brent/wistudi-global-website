@@ -110,6 +110,22 @@ test('registration is confirmed only after the event team delivery is accepted',
   } finally { globalThis.fetch = original; }
 });
 
+test('Vietnamese registrations receive localized errors and record the correspondence preference', async () => {
+  const original = globalThis.fetch;
+  let record;
+  globalThis.fetch = async (_, init) => { record = JSON.parse(init.body); return Response.json({ id: 'receipt' }); };
+  try {
+    const invalid = await call({ ...valid, locale: 'vi', email: 'invalid' });
+    assert.equal(invalid.status, 400);
+    assert.match((await invalid.json()).error, /Vui lòng nhập email hợp lệ/);
+    assert.equal((await call({ ...valid, locale: 'vi' })).status, 200);
+    assert.match(record.text, /Preferred correspondence language: Tiếng Việt/);
+    const unavailable = await call({ ...valid, locale: 'vi' }, { env: {} });
+    assert.match((await unavailable.json()).error, /Hệ thống đăng ký/);
+    assert.equal((await call({ ...valid, locale: 'unknown' })).status, 400);
+  } finally { globalThis.fetch = original; }
+});
+
 test('attendee page has complete assets, accessible controls and a separate partner invitation', async () => {
   const html = await readFile(new URL('../demo-day-2026/index.html', import.meta.url), 'utf8');
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
