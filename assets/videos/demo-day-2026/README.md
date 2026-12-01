@@ -1,53 +1,55 @@
-# Demo Day introduction videos
+# Demo Day videos
 
 The participant pages (English and Vietnamese) and EdTech partner page share
-`videos.json`. The two clips appear directly below each page's hero. Visitors
-choose a thumbnail or use previous/next controls, then press Play. Nothing
-autoplays, and changing slides stops and unloads the previous video.
+`videos.json`. The slider sits directly below the hero on each page.
 
-## Upload the videos before release
+## Published order
 
-1. Upload the two finished videos to this folder on the
-   **`draft/demo-day-video-slider` branch**, not `main`.
-2. Start the upload commit message with **`[CF-Pages-Skip]`**. This prevents
-   Cloudflare Pages from publishing a preview or production deployment while
-   the draft is being prepared. Keep this prefix on every draft update.
-3. Suggested filenames are `wistudi-introduction.mp4` and
-   `wistudi-overview.mp4`. MP4 with H.264 video and AAC audio is recommended
-   for browser playback. Each file must be **smaller than 25 MiB** for the
-   current Cloudflare Pages static hosting. Larger clips need compression or
-   a separately agreed media hosting setup.
-4. Set each `src` in `videos.json` to its uploaded path, for example
-   `/assets/videos/demo-day-2026/wistudi-introduction.mp4`.
-5. Update the English/Vietnamese titles to describe the actual clips. The
-   supplied typography posters are placeholders, not product screenshots.
-   Replace their `poster` paths with approved covers if available.
-6. Add optional English/Vietnamese WebVTT caption files to this folder and
-   list them in `captions`, for example:
+1. **Flipbooks** (`Flipbooks.mp4`)
+2. **XP Videos** (`XP Videos.mp4`)
 
-   ```json
-   {"src":"/assets/videos/demo-day-2026/introduction-vi.vtt","srclang":"vi","label":"Tiếng Việt"}
-   ```
+Both are the complete uploaded clips, with audio, served as web-optimised
+H.264/AAC MP4s at 1920 × 1080 with fast-start metadata. The uploaded originals
+remain available in Git history at commit `a6db8a9561339f06bf999c1e4acf232a44c72610`.
+The deployed copies are below Cloudflare Pages’ 25 MiB per-file limit.
 
-Both `src` values are intentionally `null` until the actual videos arrive.
-The pages show a translated coming-soon message and a disabled Play control
-instead of requesting nonexistent media. Navigation still works between the
-two posters. Changing page language changes the titles, covers, controls and
-preferred caption track; it does not claim that the video itself is dubbed.
+Posters are real frames from the clips: the Flipbooks cover and the XP Video
+learning player. No captions were supplied; the manifest supports optional
+English/Vietnamese WebVTT tracks when they are available.
 
-## Check before deployment
+## Playback and languages
+
+Visitors choose a thumbnail or use previous/next, then press Play. Nothing
+autoplays. Changing slides pauses and unloads the previous clip. Keyboard
+navigation works on slide controls; native video keyboard seeking remains
+available. Touch visitors can swipe the cover or thumbnails without changing
+native video scrubbing.
+
+Vietnamese participant pages show translated titles, controls and messages.
+The clips themselves are the uploaded versions, without a claim of dubbing.
+The HTML fallbacks retain the same ordering, sources, titles and posters as
+the manifest, so a configuration fetch failure does not prevent playback.
+
+## Future replacements
+
+Update `videos.json` and the three static slider sections together. Keep
+Flipbooks first unless a new order is requested. Use new poster/video
+filenames when replacing released assets so cached media is not stale.
+Keep every static file below 25 MiB, with H.264 video, AAC audio and
+`+faststart`. Upload caption tracks here and list their `src`, `srclang`
+and `label` in each clip's `captions` array.
+
+Before a release:
 
 ```sh
 node --test tests/demo-day-videos.test.mjs
-node scripts/demo_day_videos_qa.mjs
 node scripts/demo_day_videos_qa.mjs --require-media
 ```
 
-The final command deliberately fails until both media files are configured
-and present. After that, check real playback, seeking, audio, captions,
-switching clips and mobile layout on all three page versions. The current
-draft is **not approved for deployment**. Merge and publish only when Brent
-asks to release after the video upload.
+Also check playback, seeking, audio, switching clips and mobile layout on
+all three page versions. Do not deploy unfinished uploads. For draft-only
+updates, start commit messages with `[CF-Pages-Skip]` to skip Cloudflare
+Pages preview and production deployments.
 
 Cloudflare documentation:
 [skip a deployment](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/)

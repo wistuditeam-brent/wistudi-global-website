@@ -1,22 +1,28 @@
 {
   "videos": [
     {
-      "id": "introduction",
-      "title": { "en": "Meet Wistudi", "vi": "Giới thiệu Wistudi" },
-      "src": null,
+      "id": "flipbooks",
+      "title": {
+        "en": "Flipbooks",
+        "vi": "Sách lật tương tác"
+      },
+      "src": "/assets/videos/demo-day-2026/Flipbooks.mp4",
       "poster": {
-        "en": "/assets/images/demo-day-2026/videos/introduction-en.svg",
-        "vi": "/assets/images/demo-day-2026/videos/introduction-vi.svg"
+        "en": "/assets/images/demo-day-2026/videos/flipbooks-v1.webp",
+        "vi": "/assets/images/demo-day-2026/videos/flipbooks-v1.webp"
       },
       "captions": []
     },
     {
-      "id": "experience",
-      "title": { "en": "Explore Wistudi", "vi": "Khám phá Wistudi" },
-      "src": null,
+      "id": "xp-videos",
+      "title": {
+        "en": "XP Videos",
+        "vi": "Video tương tác XP Video"
+      },
+      "src": "/assets/videos/demo-day-2026/XP Videos.mp4",
       "poster": {
-        "en": "/assets/images/demo-day-2026/videos/experience-en.svg",
-        "vi": "/assets/images/demo-day-2026/videos/experience-vi.svg"
+        "en": "/assets/images/demo-day-2026/videos/xp-videos-v1.webp",
+        "vi": "/assets/images/demo-day-2026/videos/xp-videos-v1.webp"
       },
       "captions": []
     }

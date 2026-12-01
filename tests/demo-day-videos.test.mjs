@@ -118,8 +118,28 @@ test('all three pages place the shared player after the hero and retain existing
     assert.equal((html.match(/class="wordmark"/g) || []).length, 1);
     assert.equal((html.match(/<li><span>0[1-7]<\/span>/g) || []).length, 7);
     if (file.includes('/vi/')) {
-      for (const phrase of ['Khám phá Wistudi qua video.', 'Video sắp ra mắt.', 'Video tiếp theo', 'Phát video', 'Chọn video']) assert.ok(section.includes(phrase), phrase);
+      for (const phrase of ['Khám phá Wistudi qua video.', 'Sách lật tương tác', 'Video tương tác XP Video', 'Video tiếp theo', 'Phát video', 'Chọn video']) assert.ok(section.includes(phrase), phrase);
       assert.doesNotMatch(section, /Meet Wistudi|Explore Wistudi|Play video|Next video|coming soon/);
     }
+  }
+});
+
+test('the released playlist and static page fallbacks put Flipbooks before XP Videos', async () => {
+  const manifest = JSON.parse(await readFile(new URL('../assets/videos/demo-day-2026/videos.json', import.meta.url), 'utf8'));
+  assert.deepEqual(manifest.videos.map(item => item.id), ['flipbooks', 'xp-videos']);
+  assert.deepEqual(manifest.videos.map(item => item.src), ['/assets/videos/demo-day-2026/Flipbooks.mp4', '/assets/videos/demo-day-2026/XP Videos.mp4']);
+  for (const [file, locale] of [['demo-day-2026/index.html', 'en'], ['demo-day-2026/vi/index.html', 'vi'], ['demo-day-2026/partners/index.html', 'en']]) {
+    const html = await readFile(new URL('../' + file, import.meta.url), 'utf8');
+    const section = html.match(/<section[^>]+data-video-slider[\s\S]*?<\/section>/)[0];
+    const ids = [...section.matchAll(/data-video-id="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(ids, ['flipbooks', 'xp-videos']);
+    const sources = [...section.matchAll(/data-video-src="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(sources, manifest.videos.map(item => item.src));
+    for (const item of manifest.videos) {
+      assert.ok(section.includes(item.title[locale]), file + ': ' + item.id);
+      assert.ok(section.includes(item.poster[locale]), file + ': ' + item.poster[locale]);
+    }
+    assert.match(section, new RegExp('data-video-title>' + manifest.videos[0].title[locale] + '<'));
+    assert.doesNotMatch(section, />Video (coming soon|sắp ra mắt)\./);
   }
 });
