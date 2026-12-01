@@ -4,7 +4,7 @@ const MAX_BODY = 16384;
 const INTERESTS = Object.freeze({
   showcase: 'Showcase my product',
   integration: 'Explore an integration partnership',
-  distribution: 'Discuss distribution or reselling',
+  distribution: 'Explore Wistudi’s distributor network',
   attend: 'Attend as an EdTech partner'
 });
 const LTI = Object.freeze({
