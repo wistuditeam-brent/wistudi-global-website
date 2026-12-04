@@ -123,7 +123,7 @@ export function renderWatchFirst(container, vietnamese) {
       card.classList.toggle('selected', i === selected);
       card.setAttribute('aria-pressed', String(i === selected));
     });
-    buttons[selected].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    track.scrollTo({ left: buttons[selected].offsetLeft - track.offsetLeft, behavior: 'smooth' });
   }
   function start() {
     const item = WATCH_VIDEOS[selected];
