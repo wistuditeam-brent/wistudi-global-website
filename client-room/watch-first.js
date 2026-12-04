@@ -1,5 +1,5 @@
 // Curated quick-start videos. Reuse the published Demo Day media rather than copying MP4s.
-// Add the Flows clip here once the approved, deployable file is available.
+// The three clips are reused from the shared Demo Day assets; the Flows source and poster were imported from the release branch.
 const WATCH_VIDEOS = [
   {
     id: 'xp-video',
@@ -20,21 +20,18 @@ const WATCH_VIDEOS = [
       en: 'Explore interactive flipbooks as a way to create and share learning content.',
       vi: 'Khám phá cách tạo và chia sẻ nội dung học tập với sách lật tương tác.'
     }
+  },
+  {
+    id: 'interactive-flows',
+    src: '/assets/videos/demo-day-2026/interactive-flows-v1.mp4',
+    poster: '/assets/images/demo-day-2026/videos/interactive-flows-v1.webp',
+    title: { en: 'Interactive Flows', vi: 'Flow tương tác' },
+    description: {
+      en: 'Explore how Flows combine interactive content into complete learning experiences.',
+      vi: 'Khám phá cách Flow kết hợp nội dung tương tác thành trải nghiệm học tập hoàn chỉnh.'
+    }
   }
 ];
-
-// Only expose Flows after the real uploaded media is available at its published URL.
-// Until then the page keeps the two playable videos rather than showing a broken card.
-const OPTIONAL_FLOWS = {
-  id: 'interactive-flows',
-  src: '/assets/videos/demo-day-2026/Flows.mp4',
-  poster: null,
-  title: { en: 'Interactive Flows', vi: 'Flow tương tác' },
-  description: {
-    en: 'Explore how Flows combine interactive content into complete learning experiences.',
-    vi: 'Khám phá cách Flow kết hợp nội dung tương tác thành trải nghiệm học tập hoàn chỉnh.'
-  }
-};
 
 function element(tag, className, value) {
   const el = document.createElement(tag);
@@ -191,13 +188,4 @@ export function renderWatchFirst(container, vietnamese) {
   prev.addEventListener('click', () => select(selected - 1));
   next.addEventListener('click', () => select(selected + 1));
   select(0);
-  // A HEAD check avoids offering an unuploaded or unsupported media URL.
-  fetch(OPTIONAL_FLOWS.src, { method: 'HEAD', cache: 'no-store' })
-    .then(response => {
-      const mediaType = response.headers.get('content-type') || '';
-      if (!response.ok || !/^video\//i.test(mediaType)) return;
-      WATCH_VIDEOS.push(OPTIONAL_FLOWS);
-      addCard(OPTIONAL_FLOWS, WATCH_VIDEOS.length - 1);
-    })
-    .catch(() => {});
 }
