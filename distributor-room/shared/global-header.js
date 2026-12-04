@@ -86,6 +86,7 @@
       '</nav>';
     document.body.classList.add('wdr-has-header');
     host.querySelector('[data-language-switch]')?.addEventListener('click',function(){
+      this.href=targetLanguageHref(locale,section);
       try{sessionStorage.setItem('wistudi_distributor_language',locale==='vi'?'en':'vi')}catch(_){}
     });
     document.addEventListener('wistudi:header-action',function(e){
@@ -98,6 +99,7 @@
       const here=location.pathname.replace(/\/$/,'');
       if(here===base){
         e.preventDefault();
+        if(a.dataset.roomAction!=='notes')history.replaceState(null,'',a.href);
         document.dispatchEvent(new CustomEvent('wistudi:header-action',{detail:{action:a.dataset.roomAction}}));
       }
     }));
