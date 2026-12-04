@@ -1,0 +1,48 @@
+name: Bilingual Client and Distributor Rooms production check
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'client-room/**'
+      - 'distributor-room/**'
+      - '.github/workflows/bilingual-room-live-smoke.yml'
+  workflow_dispatch:
+jobs:
+  check-four-public-room-views:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Verify the public English/Vietnamese rooms and all 3 video clips
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://global.wistudi.com"
+          ok=false
+          for attempt in $(seq 1 18); do
+            echo "Production attempt \${attempt}/18"
+            cache="?room-release=\${GITHUB_SHA}&attempt=\${attempt}"
+            if curl --location --fail --silent --show-error --max-time 20 "$base/client-room/$cache" -o /tmp/client-en.html \
+              && grep -q 'watch-first.css?v=20261204-flows-centered' /tmp/client-en.html \
+              && curl --location --fail --silent --show-error --max-time 20 "$base/client-room/vi/$cache" -o /tmp/client-vi.html \
+              && grep -q 'watch-first.css?v=20261204-flows-centered' /tmp/client-vi.html \
+              && grep -q '<html lang="vi">' /tmp/client-vi.html \
+              && curl --location --fail --silent --show-error --max-time 20 "$base/distributor-room/$cache" -o /tmp/distributor-en.html \
+              && grep -q 'id="watchScreen"' /tmp/distributor-en.html \
+              && grep -q 'distributor-room/watch-first.css?v=20261204-shared' /tmp/distributor-en.html \
+              && curl --location --fail --silent --show-error --max-time 20 "$base/distributor-room/vi/$cache" -o /tmp/distributor-vi.html \
+              && grep -q 'id="watchScreen"' /tmp/distributor-vi.html \
+              && grep -q '<html lang="vi">' /tmp/distributor-vi.html \
+              && curl --location --fail --silent --show-error --max-time 20 "$base/client-room/watch-first.js$cache" -o /tmp/room-videos.js \
+              && grep -q 'xp-videos-v2.mp4' /tmp/room-videos.js \
+              && grep -q 'Flipbooks.mp4' /tmp/room-videos.js \
+              && grep -q 'interactive-flows-v1.mp4' /tmp/room-videos.js; then
+              ok=true
+              break
+            fi
+            sleep 15
+          done
+          if [[ "$ok" != true ]]; then
+            echo "::error::Production did not serve all four expected Client/Distributor Room variants. Check Cloudflare Pages deployment and custom domain mapping."
+            exit 1
+          fi
+          echo "PASS: Client Room EN/VI, Distributor Room EN/VI and shared 3-video player are visible on the production domain."
