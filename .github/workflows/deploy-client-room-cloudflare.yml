@@ -1,0 +1,94 @@
+name: Deploy Wistudi Client Room to Cloudflare Pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'client-room/**'
+      - 'assets/videos/demo-day-2026/**'
+      - 'assets/images/demo-day-2026/videos/**'
+      - '.github/workflows/deploy-client-room-cloudflare.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: wistudi-global-client-room-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+      CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
+    steps:
+      - name: Checkout the production branch
+        uses: actions/checkout@v4
+      - name: Configure Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Identify the Cloudflare Pages project by its public domain
+        id: locate
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${CF_TOKEN}" ]]; then
+            echo "::error::Cannot directly deploy: GitHub Actions has no CLOUDFLARE_API_TOKEN or CF_API_TOKEN secret. Connect Cloudflare deployment credentials to this repository."
+            exit 1
+          fi
+          accounts=()
+          if [[ -n "${CF_ACCOUNT}" ]]; then
+            accounts=("${CF_ACCOUNT}")
+          else
+            response=$(curl --fail -sS -H "Authorization: Bearer ${CF_TOKEN}" "https://api.cloudflare.com/client/v4/accounts?per_page=100")
+            while IFS= read -r id; do
+              [[ -n "$id" ]] && accounts+=("$id")
+            done < <(echo "$response" | jq -r '.result[]?.id')
+          fi
+          if [[ ${#accounts[@]} -eq 0 ]]; then
+            echo "::error::No Cloudflare account ID available. Set CLOUDFLARE_ACCOUNT_ID in GitHub Actions secrets."
+            exit 1
+          fi
+          matches=()
+          for account in "${accounts[@]}"; do
+            response=$(curl --fail -sS -H "Authorization: Bearer ${CF_TOKEN}" "https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects?per_page=100")
+            while IFS= read -r name; do
+              [[ -n "$name" ]] && matches+=("${account}|${name}")
+            done < <(echo "$response" | jq -r '.result[]? | select((.domains // []) | index("global.wistudi.com")) | .name')
+          done
+          if [[ ${#matches[@]} -ne 1 ]]; then
+            echo "::error::Found ${#matches[@]} Cloudflare Pages projects with domain global.wistudi.com; expected exactly one. Cannot safely choose a project."
+            exit 1
+          fi
+          selected="${matches[0]}"
+          echo "account=${selected%%|*}" >> "$GITHUB_OUTPUT"
+          echo "project=${selected#*|}" >> "$GITHUB_OUTPUT"
+          echo "Found exactly one Cloudflare Pages project matching global.wistudi.com"
+      - name: Publish the current main branch to Cloudflare Pages
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ env.CF_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.locate.outputs.account }}
+          PROJECT: ${{ steps.locate.outputs.project }}
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4 pages deploy . --project-name="$PROJECT" --branch=main --commit-hash="$GITHUB_SHA" --commit-message="Client Room: Interactive Flows and centered play button"
+      - name: Check the published Client Room and real MP4
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://global.wistudi.com"
+          for attempt in $(seq 1 12); do
+            if curl --fail --location --silent --show-error --max-time 20 "${base}/client-room/?release=${GITHUB_SHA}&attempt=${attempt}" > /tmp/client.html \
+              && grep -q '20261204-flows-centered' /tmp/client.html \
+              && curl --fail --location --silent --show-error --max-time 20 "${base}/client-room/watch-first.js?release=${GITHUB_SHA}" > /tmp/player.js \
+              && grep -q 'interactive-flows-v1.mp4' /tmp/player.js \
+              && curl --fail --location --silent --show-error --max-time 20 --range 0-1023 "${base}/assets/videos/demo-day-2026/interactive-flows-v1.mp4?release=${GITHUB_SHA}" -o /tmp/flows-sample.mp4 \
+              && test -s /tmp/flows-sample.mp4; then
+              echo "SUCCESS: Live Client Room and Interactive Flows MP4 verified."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Cloudflare deployment completed, but public custom-domain verification did not succeed."
+          exit 1
