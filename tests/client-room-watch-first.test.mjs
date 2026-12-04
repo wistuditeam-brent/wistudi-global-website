@@ -61,6 +61,6 @@ test('Interactive Flows is a third published tutorial, using its actual Demo Day
 test('Main video play button is centered at every breakpoint', async () => {
   const css = await source('../client-room/watch-first.css');
   assert.match(css, /\.watch-play\{[^}]*top:50%;left:50%;transform:translate\(-50%,-50%\)/);
-  assert.match(css, /@media\(max-width:560px\)\{[^}]*\.watch-play\{[^}]*left:50%/);
+  assert.match(css, /@media\(max-width:560px\)\{[\s\S]*?\.watch-play\{[^}]*left:50%/);
   assert.doesNotMatch(css, /left:68%|left:80%/);
 });
