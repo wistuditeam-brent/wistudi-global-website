@@ -1,0 +1,30 @@
+name: Distributor Room Watch First QA
+on:
+  pull_request:
+    paths:
+      - 'distributor-room/**'
+      - 'client-room/watch-first.js'
+      - 'client-room/watch-first.css'
+      - 'tests/distributor-watch-first.test.mjs'
+      - '.github/workflows/distributor-watch-first.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'distributor-room/**'
+      - 'client-room/watch-first.js'
+      - 'client-room/watch-first.css'
+      - 'tests/distributor-watch-first.test.mjs'
+      - '.github/workflows/distributor-watch-first.yml'
+jobs:
+  bilingual-video-rooms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate shared Distributor Room header
+        run: node --check distributor-room/shared/global-header.js
+      - name: Verify distributor and client room Watch First media, locale and navigation
+        run: node --test tests/distributor-watch-first.test.mjs tests/client-room-watch-first.test.mjs
