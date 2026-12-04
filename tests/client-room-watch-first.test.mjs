@@ -17,7 +17,7 @@ test('Both English and Vietnamese Client Room pages load the responsive feature'
   for (const page of ['../client-room/index.html', '../client-room/vi/index.html']) {
     const html = await source(page);
     assert.match(html, /\/client-room\/watch-first\.css\?v=20261204-flows/);
-    assert.match(html, /\/client-room\/cms\.js\?v=20261204-flows-flows/);
+    assert.match(html, /\/client-room\/cms\.js\?v=20261204-flows/);
   }
 });
 
