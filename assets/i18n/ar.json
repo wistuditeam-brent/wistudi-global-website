@@ -6,6 +6,9 @@
     "/contact/": "تواصل مع Wistudi"
   },
   "strings": {
+    "Coming soon": "قريبًا",
+    "Play tutorial video": "تشغيل الفيديو التعليمي",
+    "We couldn't play this video. Please try again.": "تعذر تشغيل هذا الفيديو. يُرجى المحاولة مرة أخرى.",
     "See Wistudi in action": "شاهد Wistudi أثناء العمل",
     "See what you can create with": "اكتشف ما يمكنك إنشاؤه باستخدام",
     "Wistudi is a platform for creating and publishing interactive learning content. Build XP Videos, Flows and Flipbooks, then bring them together into connected learning experiences.": "Wistudi منصة لإنشاء المحتوى التعليمي التفاعلي ونشره. أنشئ مقاطع XP Video وتدفقات Flow وكتب Flipbook، ثم اجمعها في تجارب تعليمية مترابطة.",
