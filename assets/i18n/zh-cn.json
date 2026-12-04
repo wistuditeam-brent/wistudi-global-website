@@ -6,6 +6,9 @@
     "/contact/": "联系 Wistudi"
   },
   "strings": {
+    "Coming soon": "即将推出",
+    "Play tutorial video": "播放教程视频",
+    "We couldn't play this video. Please try again.": "无法播放此视频。请重试。",
     "See Wistudi in action": "看看 Wistudi 如何运作",
     "See what you can create with": "看看你能使用",
     "Wistudi is a platform for creating and publishing interactive learning content. Build XP Videos, Flows and Flipbooks, then bring them together into connected learning experiences.": "Wistudi 是一个用于创建和发布互动学习内容的平台。你可以制作 XP Video、Flow 和 Flipbook，并将它们组合成连贯的学习体验。",
