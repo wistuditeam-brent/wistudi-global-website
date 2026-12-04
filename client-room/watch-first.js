@@ -23,6 +23,19 @@ const WATCH_VIDEOS = [
   }
 ];
 
+// Only expose Flows after the real uploaded media is available at its published URL.
+// Until then the page keeps the two playable videos rather than showing a broken card.
+const OPTIONAL_FLOWS = {
+  id: 'interactive-flows',
+  src: '/assets/videos/demo-day-2026/Flows.mp4',
+  poster: null,
+  title: { en: 'Interactive Flows', vi: 'Flow tương tác' },
+  description: {
+    en: 'Explore how Flows combine interactive content into complete learning experiences.',
+    vi: 'Khám phá cách Flow kết hợp nội dung tương tác thành trải nghiệm học tập hoàn chỉnh.'
+  }
+};
+
 function element(tag, className, value) {
   const el = document.createElement(tag);
   if (className) el.className = className;
@@ -58,6 +71,13 @@ export function renderWatchFirst(container, vietnamese) {
   image.alt = '';
   image.decoding = 'async';
   image.fetchPriority = 'high';
+  const still = element('video', 'watch-still');
+  still.muted = true;
+  still.playsInline = true;
+  still.preload = 'metadata';
+  still.tabIndex = -1;
+  still.setAttribute('aria-hidden', 'true');
+  still.hidden = true;
   const tint = element('div', 'watch-tint');
   const overlay = element('div', 'watch-overlay');
   const selectedLabel = element('span', 'watch-selected-label', copy.selected);
@@ -69,7 +89,7 @@ export function renderWatchFirst(container, vietnamese) {
   play.setAttribute('aria-label', copy.play);
   const error = element('p', 'watch-error', copy.failed);
   error.hidden = true;
-  preview.append(image, tint, overlay, play, error);
+  preview.append(image, still, tint, overlay, play, error);
   frame.append(player, preview);
   main.append(frame);
   feature.append(intro, main);
@@ -83,23 +103,37 @@ export function renderWatchFirst(container, vietnamese) {
   const track = element('div', 'watch-track');
   track.setAttribute('role', 'group');
   track.setAttribute('aria-label', copy.playlist);
-  const buttons = WATCH_VIDEOS.map((item, index) => {
+  const buttons = [];
+  function addCard(item, index) {
     const card = element('button', 'watch-card');
     card.type = 'button';
     card.setAttribute('aria-label', item.title[lang]);
     const thumbnail = element('div', 'watch-card-thumb');
     const img = document.createElement('img');
-    img.src = item.poster;
     img.loading = 'lazy';
     img.alt = '';
+    if (item.poster) {
+      img.src = item.poster;
+      thumbnail.append(img);
+    } else {
+      const frame = element('video');
+      frame.src = item.src + '#t=0.1';
+      frame.preload = 'metadata';
+      frame.muted = true;
+      frame.playsInline = true;
+      frame.tabIndex = -1;
+      frame.setAttribute('aria-hidden', 'true');
+      thumbnail.append(frame);
+    }
     const miniPlay = element('span', 'watch-mini-play', '▶');
     miniPlay.setAttribute('aria-hidden', 'true');
-    thumbnail.append(img, miniPlay);
+    thumbnail.append(miniPlay);
     card.append(thumbnail, element('span', 'watch-card-title', item.title[lang]));
     card.addEventListener('click', () => select(index));
     track.append(card);
-    return card;
-  });
+    buttons.push(card);
+  }
+  WATCH_VIDEOS.forEach(addCard);
   strip.append(prev, track, next);
   root.append(feature, strip);
   container.append(root);
@@ -113,10 +147,22 @@ export function renderWatchFirst(container, vietnamese) {
     player.hidden = true;
     preview.hidden = false;
     error.hidden = true;
-    image.src = item.poster;
+    if (item.poster) {
+      still.pause();
+      still.removeAttribute('src');
+      still.load();
+      still.hidden = true;
+      image.src = item.poster;
+      image.hidden = false;
+    } else {
+      image.hidden = true;
+      image.removeAttribute('src');
+      still.src = item.src + '#t=0.1';
+      still.hidden = false;
+    }
     selectedTitle.textContent = item.title[lang];
     selectedDescription.textContent = item.description[lang];
-    player.poster = item.poster;
+    player.poster = item.poster || '';
     player.setAttribute('aria-label', item.title[lang]);
     play.setAttribute('aria-label', copy.play + ': ' + item.title[lang]);
     buttons.forEach((card, i) => {
@@ -145,4 +191,13 @@ export function renderWatchFirst(container, vietnamese) {
   prev.addEventListener('click', () => select(selected - 1));
   next.addEventListener('click', () => select(selected + 1));
   select(0);
+  // A HEAD check avoids offering an unuploaded or unsupported media URL.
+  fetch(OPTIONAL_FLOWS.src, { method: 'HEAD', cache: 'no-store' })
+    .then(response => {
+      const mediaType = response.headers.get('content-type') || '';
+      if (!response.ok || !/^video\//i.test(mediaType)) return;
+      WATCH_VIDEOS.push(OPTIONAL_FLOWS);
+      addCard(OPTIONAL_FLOWS, WATCH_VIDEOS.length - 1);
+    })
+    .catch(() => {});
 }

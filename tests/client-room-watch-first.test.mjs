@@ -16,8 +16,8 @@ test('Watch First is the first, default Client Room section without modifying th
 test('Both English and Vietnamese Client Room pages load the responsive feature', async () => {
   for (const page of ['../client-room/index.html', '../client-room/vi/index.html']) {
     const html = await source(page);
-    assert.match(html, /\/client-room\/watch-first\.css\?v=20261204/);
-    assert.match(html, /\/client-room\/cms\.js\?v=20261204-watch-first/);
+    assert.match(html, /\/client-room\/watch-first\.css\?v=20261204-flows/);
+    assert.match(html, /\/client-room\/cms\.js\?v=20261204-flows/);
   }
 });
 
@@ -43,4 +43,14 @@ test('Existing presentation deep links still select the presentation view', asyn
   const cms = await source('../client-room/cms.js');
   assert.match(cms, /active=new URLSearchParams\(location\.search\)\.has\('presentation'\)\?'presentation':'watch-first'/);
   assert.match(cms, /if\(requested&&active==='presentation'\)/);
+});
+
+
+test('Interactive Flows only appears when the uploaded MP4 responds as playable video', async () => {
+  const js = await source('../client-room/watch-first.js');
+  assert.match(js, /\/assets\/videos\/demo-day-2026\/Flows\.mp4/);
+  assert.match(js, /method: 'HEAD'/);
+  assert.match(js, /response\.ok/);
+  assert.match(js, /mediaType/);
+  assert.match(js, /WATCH_VIDEOS\.push\(OPTIONAL_FLOWS\)/);
 });
