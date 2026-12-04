@@ -6,6 +6,9 @@
     "/contact/": "ติดต่อ Wistudi"
   },
   "strings": {
+    "Coming soon": "เร็ว ๆ นี้",
+    "Play tutorial video": "เล่นวิดีโอสอน",
+    "We couldn't play this video. Please try again.": "ไม่สามารถเล่นวิดีโอนี้ได้ โปรดลองอีกครั้ง",
     "See Wistudi in action": "ดูการทำงานของ Wistudi",
     "See what you can create with": "ดูว่าคุณสามารถสร้างอะไรได้บ้างด้วย",
     "Wistudi is a platform for creating and publishing interactive learning content. Build XP Videos, Flows and Flipbooks, then bring them together into connected learning experiences.": "Wistudi คือแพลตฟอร์มสำหรับสร้างและเผยแพร่เนื้อหาการเรียนรู้แบบโต้ตอบ สร้าง XP Video, Flow และ Flipbook แล้วนำมารวมกันเป็นประสบการณ์การเรียนรู้ที่เชื่อมโยงกัน",
