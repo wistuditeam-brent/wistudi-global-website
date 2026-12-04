@@ -20,16 +20,18 @@ test('homepage gallery follows hero and precedes capabilities without replacing 
   assert.match(section, /class="ws-tour-main-play"/);
 });
 
-test('gallery plays only the two already-published Demo Day videos, with actual posters', async () => {
+test('homepage gallery stays limited to Flipbooks and XP Videos as the Demo Day playlist grows', async () => {
   const html = await read('index.html');
   const js = await read('assets/js/home-video-tutorials.js');
   const manifest = JSON.parse(await read('assets/videos/demo-day-2026/videos.json'));
-  assert.deepEqual(manifest.videos.map(x => x.id), ['flipbooks', 'xp-videos']);
-  for (const item of manifest.videos) {
+  assert.deepEqual(manifest.videos.map(x => x.id), ['flipbooks', 'xp-videos', 'interactive-flows']);
+  const homepageVideos = manifest.videos.filter(x => ['flipbooks', 'xp-videos'].includes(x.id));
+  for (const item of homepageVideos) {
     assert.ok(js.includes(item.src), item.src);
     assert.ok(js.includes(item.poster.en), item.poster.en);
     assert.ok(html.includes(item.poster.en), item.poster.en);
   }
+  assert.doesNotMatch(js, /interactive-flows-v1/);
   assert.match(js, /await video\.play\(\)/);
   assert.match(js, /video\.pause\(\)/);
   assert.match(js, /video\.removeAttribute\('src'\)/);

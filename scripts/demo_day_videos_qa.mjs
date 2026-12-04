@@ -18,7 +18,7 @@ async function asset(value, prefix, extension) {
     if (file.size >= 25 * 1024 * 1024) issues.push(`Asset must be smaller than 25 MiB: ${value}`);
   } catch { issues.push(`Missing asset: ${value}`); }
 }
-if (!Array.isArray(config.videos) || config.videos.length !== 2) issues.push('Exactly two introduction video slots are expected.');
+if (!Array.isArray(config.videos) || config.videos.length !== 3) issues.push('Exactly three introduction video slots are expected.');
 for (const item of config.videos || []) {
   if (!/^[a-z0-9-]{1,60}$/.test(item.id) || ids.has(item.id)) issues.push(`Invalid or repeated video ID: ${item.id}`);
   ids.add(item.id);
@@ -41,4 +41,4 @@ for (const item of config.videos || []) {
 if (issues.length) {
   console.error(issues.join('\n'));
   process.exitCode = 1;
-} else console.log(`Demo Day video configuration valid. Media configured: ${ready}/2${ready < 2 ? ' (draft; videos pending)' : ''}.`);
+} else console.log(`Demo Day video configuration valid. Media configured: ${ready}/3${ready < 3 ? ' (draft; videos pending)' : ''}.`);
