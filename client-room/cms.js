@@ -1,3 +1,4 @@
+import { renderWatchFirst } from './watch-first.js?v=20261204';
 let pdfjsLib=null,pdfjsPromise=null;
 async function ensurePdfLib(){
  if(pdfjsLib)return pdfjsLib;
@@ -11,7 +12,7 @@ async function ensurePdfLib(){
 const locale=location.pathname.includes('/vi/')?'vi':'en',vi=locale==='vi';
 const W=vi?{
  title:'Phòng Khách hàng',intro:'Tài liệu và thông tin dành cho khách hàng Wistudi.',
- presentations:'Bài thuyết trình',videos:'Video',gallery:'Thư viện ảnh',documents:'Tài liệu tải xuống',partners:'Hệ sinh thái Đối tác',
+ watchFirst:'Xem trước',presentations:'Bài thuyết trình',videos:'Video',gallery:'Thư viện ảnh',documents:'Tài liệu tải xuống',partners:'Hệ sinh thái Đối tác',
  empty:'Chưa có nội dung được xuất bản.',unavailable:'Hiện không thể tải nội dung. Vui lòng thử lại sau.',retry:'Thử lại',
  private:'Tài liệu dành cho khách hàng',choose:'Chọn một bài thuyết trình để xem mục lục hoặc bắt đầu trình chiếu.',
  back:'Quay lại danh sách bài trình bày',contents:'Mục lục',start:'Bắt đầu bài trình bày',slides:'trang',
@@ -19,7 +20,7 @@ const W=vi?{
  images:'hình ảnh',download:'Tải xuống',more:'Khác'
 }:{
  title:'Client Room',intro:'Wistudi resources and materials for clients.',
- presentations:'Presentations',videos:'Videos',gallery:'Gallery',documents:'Downloads',partners:'Partner Ecosystem',
+ watchFirst:'Watch First',presentations:'Presentations',videos:'Videos',gallery:'Gallery',documents:'Downloads',partners:'Partner Ecosystem',
  empty:'No published content is available yet.',unavailable:'Content is temporarily unavailable. Please try again.',retry:'Try again',
  private:'Private materials',choose:'Choose a presentation, then open its contents or start the slides.',
  back:'Back to presentations',contents:'Contents',start:'Start presentation',slides:'slides',
@@ -27,9 +28,9 @@ const W=vi?{
  images:'images',download:'Download',more:'More'
 };
 const $=id=>document.getElementById(id);
-const baseCategories=[['presentation',W.presentations,10],['video',W.videos,20],['gallery',W.gallery,40],['document',W.documents,50],['partner',W.partners,60]];
+const baseCategories=[['watch-first',W.watchFirst,0],['presentation',W.presentations,10],['video',W.videos,20],['gallery',W.gallery,40],['document',W.documents,50],['partner',W.partners,60]];
 let categories=[...baseCategories],customSections=[],sectionExamples=[];
-let items=[],videoGroups=[],partners=[],partnerSettings=null,active='presentation',failed=false,currentDeck=null,currentSlide=1,totalSlides=1,pdfDoc=null,rendering=false,queued=null,galleryCategory=null,videoCategory=null;
+let items=[],videoGroups=[],partners=[],partnerSettings=null,active='watch-first',failed=false,currentDeck=null,currentSlide=1,totalSlides=1,pdfDoc=null,rendering=false,queued=null,galleryCategory=null,videoCategory=null;
 const viewCache=new Map(),headingCache=new Map();
 function viewKey(){if(active==='video')return 'video:'+(videoCategory||'default');if(active==='gallery')return 'gallery:'+(galleryCategory||'default');return active}
 const canvas=$('slideCanvas'),ctx=canvas.getContext('2d');
@@ -83,17 +84,18 @@ function renderTabs(){
  for(const [key,label] of categories){
   const b=text('button',label,'tab'+(key===active?' selected':''));
   b.type='button';b.setAttribute('aria-pressed',String(key===active));
-  b.onclick=()=>{if(active===key)return;active=key;currentDeck=null;render()};
+  b.onclick=()=>{if(active===key)return;if(active==='watch-first')document.querySelector('.watch-player')?.pause();active=key;currentDeck=null;render()};
   $('tabs').append(b);
  }
 }
 function render(){
  renderTabs();$('status').textContent='';
- if(failed){$('content').replaceChildren();$('heading').textContent='';$('status').textContent=W.unavailable;const b=text('button',W.retry,'retry');b.onclick=load;$('content').append(b);return}
+ if(failed&&active!=='watch-first'){$('content').replaceChildren();$('heading').textContent='';$('status').textContent=W.unavailable;const b=text('button',W.retry,'retry');b.onclick=load;$('content').append(b);return}
  const initialKey=viewKey(),cached=viewCache.get(initialKey);
  if(cached){$('heading').textContent=headingCache.get(initialKey)||'';$('content').replaceChildren(...cached);return}
  $('content').replaceChildren();$('heading').textContent='';
- if(active==='partner')renderPartners();
+ if(active==='watch-first')renderWatchFirst($('content'),vi);
+  else if(active==='partner')renderPartners();
  else if(active.startsWith('section:'))renderCustomSection(active.slice(8));
  else{
   const shown=items.filter(x=>x.category===active);
@@ -291,11 +293,13 @@ async function load(){
   customSections=Array.isArray(data.sections)?data.sections:[];
   sectionExamples=Array.isArray(data.section_examples)?data.section_examples:[];
   categories=[...baseCategories,...customSections.map(x=>['section:'+x.id,x.title,Number(x.sort_order)||30])].sort((a,b)=>(a[2]||0)-(b[2]||0));
-  if(!categories.some(([key])=>key===active))active='presentation';
-  viewCache.clear();headingCache.clear();
+  if(!categories.some(([key])=>key===active))active='watch-first';
+  const watchNodes=viewCache.get('watch-first');
+   viewCache.clear();headingCache.clear();
+   if(watchNodes){viewCache.set('watch-first',watchNodes);headingCache.set('watch-first','')}
   render();
   const requested=new URLSearchParams(location.search).get('presentation');
   if(requested&&active==='presentation'){const item=items.find(x=>x.id===requested);if(item)showContents(deckMeta(item))}
  }catch(e){console.error(e);items=[];partners=[];partnerSettings=null;customSections=[];sectionExamples=[];categories=[...baseCategories];failed=true;render()}
 }
-$('intro').textContent=W.intro;load();
+$('intro').textContent=W.intro;render();load();
