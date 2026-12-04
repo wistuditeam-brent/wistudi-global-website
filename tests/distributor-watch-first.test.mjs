@@ -66,3 +66,21 @@ test('Featured play button remains centered on desktop and small screens', async
   assert.match(distributor, /\.distributor-watch-page \.watch-feature\{/);
   assert.match(distributor, /\.distributor-watch-page \.watch-frame\{/);
 });
+
+test('All Distributor Room sections load the updated translated header, not a stale cached script', async () => {
+  const pages = [
+    '../distributor-room/index.html',
+    '../distributor-room/vi/index.html',
+    '../distributor-room/gallery/index.html',
+    '../distributor-room/vi/gallery/index.html',
+    '../distributor-room/feature-releases/index.html',
+    '../distributor-room/vi/feature-releases/index.html'
+  ];
+  for (const path of pages) {
+    const html = await read(path);
+    assert.match(html, /\/distributor-room\/shared\/global-header\.js\?v=20261204-watch-first/);
+    assert.match(html, /\/distributor-room\/shared\/global-header\.css\?v=20261204-watch-first/);
+  }
+  const script = await read('../distributor-room/shared/global-header.js');
+  assert.match(script, /aria-label="'\+L\.watchFirst\+'/);
+});

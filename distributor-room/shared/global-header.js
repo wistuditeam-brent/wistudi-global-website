@@ -72,7 +72,7 @@
     host.className='wdr-global-header';
     host.innerHTML='<div class="wdr-brand-wrap"><span class="wdr-brand">Wistudi</span><span class="wdr-room-title">'+L.room+'</span></div>'+
       '<nav class="wdr-nav" aria-label="'+L.room+'">'+
-      '<a class="wdr-pill compact '+(section==='contents'&&currentView==='watch-first'?'is-active':'')+'" data-room-action="watch-first" href="'+navHref(locale,'watch-first')+'">'+ICONS.play+'<span class="wdr-pill-label compact">'+L.watchFirst+'</span></a>'+
+      '<a class="wdr-pill compact '+(section==='contents'&&currentView==='watch-first'?'is-active':'')+'" data-room-action="watch-first" aria-label="'+L.watchFirst+'" title="'+L.watchFirst+'" href="'+navHref(locale,'watch-first')+'">'+ICONS.play+'<span class="wdr-pill-label compact">'+L.watchFirst+'</span></a>'+
       '<a class="wdr-pill compact '+(section==='contents'&&currentView==='contents'?'is-active':'')+'" data-room-action="contents" href="'+navHref(locale,'contents')+'">'+ICONS.contents+'<span class="wdr-pill-label compact">'+L.contents+'</span></a>'+
       '<a class="wdr-pill optional '+(section==='contents'&&currentView==='videos'?'is-active':'')+'" data-room-action="videos" href="'+navHref(locale,'videos')+'">'+ICONS.play+'<span class="wdr-pill-label optional">'+L.videos+'</span></a>'+
       '<a class="wdr-pill compact '+(section==='releases'?'is-active':'')+'" href="'+pathFor(locale,'releases')+'">'+ICONS.star+'<span class="wdr-pill-label compact">'+L.releases+'</span></a>'+
