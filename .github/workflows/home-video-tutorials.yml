@@ -1,0 +1,34 @@
+name: Homepage Video Tutorials QA
+
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'assets/js/home-video-tutorials.js'
+      - 'assets/css/home-video-tutorials.css'
+      - 'assets/videos/demo-day-2026/videos.json'
+      - 'assets/i18n/**'
+      - 'tests/home-video-tutorials.test.mjs'
+      - '.github/workflows/home-video-tutorials.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'assets/js/home-video-tutorials.js'
+      - 'assets/css/home-video-tutorials.css'
+      - 'assets/videos/demo-day-2026/videos.json'
+      - 'assets/i18n/**'
+      - 'tests/home-video-tutorials.test.mjs'
+      - '.github/workflows/home-video-tutorials.yml'
+
+jobs:
+  homepage-video-tutorials:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify homepage media sources, playback UX, locale labels, and upcoming Flow
+        run: node --test tests/home-video-tutorials.test.mjs
