@@ -12,7 +12,7 @@ async function ensurePdfLib(){
 const locale=location.pathname.includes('/vi/')?'vi':'en',vi=locale==='vi';
 const W=vi?{
  title:'Phòng Khách hàng',intro:'Tài liệu và thông tin dành cho khách hàng Wistudi.',
- watchFirst:'Xem trước',presentations:'Bài thuyết trình',videos:'Video',gallery:'Thư viện ảnh',documents:'Tài liệu tải xuống',partners:'Hệ sinh thái Đối tác',
+ watchFirst:'Xem để bắt đầu',presentations:'Bài thuyết trình',videos:'Video',gallery:'Thư viện ảnh',documents:'Tài liệu tải xuống',partners:'Hệ sinh thái Đối tác',
  empty:'Chưa có nội dung được xuất bản.',unavailable:'Hiện không thể tải nội dung. Vui lòng thử lại sau.',retry:'Thử lại',
  private:'Tài liệu dành cho khách hàng',choose:'Chọn một bài thuyết trình để xem mục lục hoặc bắt đầu trình chiếu.',
  back:'Quay lại danh sách bài trình bày',contents:'Mục lục',start:'Bắt đầu bài trình bày',slides:'trang',
@@ -89,7 +89,7 @@ function renderTabs(){
  }
 }
 function render(){
- renderTabs();$('status').textContent='';
+ renderTabs();$('status').textContent='';$('heading').hidden=active==='watch-first';$('status').hidden=active==='watch-first';
  if(failed&&active!=='watch-first'){$('content').replaceChildren();$('heading').textContent='';$('status').textContent=W.unavailable;const b=text('button',W.retry,'retry');b.onclick=load;$('content').append(b);return}
  const initialKey=viewKey(),cached=viewCache.get(initialKey);
  if(cached){$('heading').textContent=headingCache.get(initialKey)||'';$('content').replaceChildren(...cached);return}
