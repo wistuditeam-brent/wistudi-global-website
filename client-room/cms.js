@@ -30,7 +30,7 @@ const W=vi?{
 const $=id=>document.getElementById(id);
 const baseCategories=[['watch-first',W.watchFirst,0],['presentation',W.presentations,10],['video',W.videos,20],['gallery',W.gallery,40],['document',W.documents,50],['partner',W.partners,60]];
 let categories=[...baseCategories],customSections=[],sectionExamples=[];
-let items=[],videoGroups=[],partners=[],partnerSettings=null,active='watch-first',failed=false,currentDeck=null,currentSlide=1,totalSlides=1,pdfDoc=null,rendering=false,queued=null,galleryCategory=null,videoCategory=null;
+let items=[],videoGroups=[],partners=[],partnerSettings=null,active=new URLSearchParams(location.search).has('presentation')?'presentation':'watch-first',failed=false,currentDeck=null,currentSlide=1,totalSlides=1,pdfDoc=null,rendering=false,queued=null,galleryCategory=null,videoCategory=null;
 const viewCache=new Map(),headingCache=new Map();
 function viewKey(){if(active==='video')return 'video:'+(videoCategory||'default');if(active==='gallery')return 'gallery:'+(galleryCategory||'default');return active}
 const canvas=$('slideCanvas'),ctx=canvas.getContext('2d');
