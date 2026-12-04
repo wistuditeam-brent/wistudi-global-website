@@ -38,3 +38,9 @@ test('Featured player reuses published demo videos and genuine thumbnail frames'
   assert.match(js, /player\.play\(\)/);
   assert.match(js, /aria-pressed/);
 });
+
+test('Existing presentation deep links still select the presentation view', async () => {
+  const cms = await source('../client-room/cms.js');
+  assert.match(cms, /active=new URLSearchParams\(location\.search\)\.has\('presentation'\)\?'presentation':'watch-first'/);
+  assert.match(cms, /if\(requested&&active==='presentation'\)/);
+});
