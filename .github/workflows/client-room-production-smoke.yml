@@ -1,0 +1,40 @@
+name: Client Room production smoke
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'client-room/**'
+      - '.cloudflare-redeploy-*'
+      - '.github/workflows/client-room-production-smoke.yml'
+  workflow_dispatch:
+jobs:
+  check-published-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Check published English and Vietnamese pages and video player
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://global.wistudi.com"
+          for attempt in $(seq 1 18); do
+            echo "Checking production release: ${attempt}/18"
+            if curl --fail --location --silent --show-error --max-time 15 \
+                -H 'Cache-Control: no-cache' \
+                "${base}/client-room/?release=${GITHUB_SHA}&attempt=${attempt}" > /tmp/client-en.html \
+              && grep -q '/client-room/watch-first.css?v=20261204-flows' /tmp/client-en.html \
+              && curl --fail --location --silent --show-error --max-time 15 \
+                "${base}/client-room/vi/?release=${GITHUB_SHA}&attempt=${attempt}" > /tmp/client-vi.html \
+              && grep -q '/client-room/watch-first.css?v=20261204-flows' /tmp/client-vi.html \
+              && curl --fail --location --silent --show-error --max-time 15 \
+                "${base}/client-room/watch-first.js?release=${GITHUB_SHA}&attempt=${attempt}" > /tmp/watch-first.js \
+              && grep -q 'OPTIONAL_FLOWS' /tmp/watch-first.js \
+              && grep -q 'xp-videos-v2.mp4' /tmp/watch-first.js \
+              && grep -q 'Flipbooks.mp4' /tmp/watch-first.js; then
+              echo "PASS: English and Vietnamese Client Room pages and current player are live."
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::Client Room Watch First release is not visible at the custom domain."
+          exit 1
