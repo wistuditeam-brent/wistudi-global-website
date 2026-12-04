@@ -1,0 +1,5 @@
+Cloudflare Pages redeploy requested 2026-12-04.
+Release: Client Room Watch First tutorial video carousel.
+Contains the existing Flipsbooks and current XP Videos v2 media references and EN/VI Client Room views.
+Source changes merged to main in PR #83 and PR #84.
+This file is a nonfunctional deployment trigger; no application files changed.
