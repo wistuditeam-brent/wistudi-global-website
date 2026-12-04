@@ -6,6 +6,9 @@
     "/contact/": "Liên hệ Wistudi"
   },
   "strings": {
+    "Coming soon": "Sắp có",
+    "Play tutorial video": "Phát video hướng dẫn",
+    "We couldn't play this video. Please try again.": "Không thể phát video này. Vui lòng thử lại.",
     "See Wistudi in action": "Xem Wistudi hoạt động như thế nào",
     "See what you can create with": "Khám phá những gì bạn có thể tạo với",
     "Wistudi is a platform for creating and publishing interactive learning content. Build XP Videos, Flows and Flipbooks, then bring them together into connected learning experiences.": "Wistudi là nền tảng tạo và xuất bản nội dung học tập tương tác. Tạo XP Video, Flow và Flipbook, rồi kết hợp chúng thành những trải nghiệm học tập liên kết với nhau.",
