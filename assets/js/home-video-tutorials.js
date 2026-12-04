@@ -1,5 +1,4 @@
-/* Homepage tutorial video gallery. Reuses the published, optimised Demo Day assets.
-   Add the Flow media to videos.flow when approved. Nothing autoplays. */
+/* Homepage tutorial video gallery. Reuses published Demo Day assets. Nothing autoplays. */
 (() => {
   'use strict';
 
@@ -17,8 +16,11 @@
       poster: '/assets/images/demo-day-2026/videos/flipbooks-v1.webp',
       captions: ''
     },
-    // Not yet released. No playable control or broken file request is shown.
-    'flow': { src: '', poster: '', captions: '' }
+    'flow': {
+      src: '/assets/videos/demo-day-2026/interactive-flows-v1.mp4',
+      poster: '/assets/images/demo-day-2026/videos/interactive-flows-v1.webp',
+      captions: ''
+    }
   };
 
   const stage = root.querySelector('.ws-tour-stage');
@@ -27,14 +29,13 @@
   const playButton = root.querySelector('.ws-tour-main-play');
   const status = root.querySelector('.ws-tour-playback-status');
   const video = root.querySelector('.ws-tour-video');
-  const selectedLabel = root.querySelector('[data-tour-current]');
   const title = root.querySelector('[data-tour-feature-title]');
   const description = root.querySelector('[data-tour-feature-description]');
   const cards = [...root.querySelectorAll('.ws-tour-card')];
   const track = root.querySelector('.ws-tour-track');
   const prev = root.querySelector('[data-tour-prev]');
   const next = root.querySelector('[data-tour-next]');
-  if (![stage, placeholder, poster, playButton, status, video, selectedLabel, title, description, track, prev, next].every(Boolean) || !cards.length) return;
+  if (![stage, placeholder, poster, playButton, status, video, title, description, track, prev, next].every(Boolean) || !cards.length) return;
 
   let active = '';
   let generation = 0;
@@ -51,7 +52,6 @@
     const newDescription = card.querySelector('.ws-tour-card-description')?.textContent?.trim() || '';
     title.textContent = newTitle;
     description.textContent = newDescription;
-    selectedLabel.textContent = newTitle;
 
     // Stop and unload the old clip before selecting the next one.
     video.pause();

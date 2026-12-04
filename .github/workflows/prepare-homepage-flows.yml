@@ -1,0 +1,72 @@
+name: Prepare homepage Interactive Flows media
+on:
+  push:
+    branches:
+      - feature/homepage-dark-video-flows-20261204
+    paths:
+      - .github/workflows/prepare-homepage-flows.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  prepare-flows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Install FFmpeg media tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+      - name: Retrieve previously uploaded Flows video
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "draft/demo-day-video-slider"
+          git show FETCH_HEAD:"assets/videos/demo-day-2026/Flows.mp4" > "$RUNNER_TEMP/flows-original.mp4"
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 "$RUNNER_TEMP/flows-original.mp4"
+      - name: Optimize source to fit Cloudflare Pages static asset limit
+        run: |
+          set -euo pipefail
+          mkdir -p assets/videos/demo-day-2026 assets/images/demo-day-2026/videos
+          source="$RUNNER_TEMP/flows-original.mp4"
+          destination="assets/videos/demo-day-2026/interactive-flows-v1.mp4"
+          poster="assets/images/demo-day-2026/videos/interactive-flows-v1.webp"
+          duration=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$source")
+          video_kbps=$(DURATION="$duration" python3 - <<'PY'
+          import os
+          duration = float(os.environ["DURATION"])
+          # 20 MiB target leaves space for audio/container and bitrate variability.
+          budget_kbps = (20 * 1024 * 1024 * 8 / max(duration, 1)) / 1000
+          print(max(180, min(2200, int(budget_kbps - 128))))
+          PY
+          )
+          ffmpeg -hide_banner -loglevel warning -y -i "$source" \
+            -vf "scale=1280:720:force_original_aspect_ratio=decrease" \
+            -c:v libx264 -preset medium -b:v "${video_kbps}k" -maxrate "${video_kbps}k" -bufsize "$((video_kbps * 2))k" \
+            -pix_fmt yuv420p -c:a aac -b:a 96k -ac 2 -movflags +faststart "$destination"
+          size=$(stat -c%s "$destination")
+          if [ "$size" -ge 26214400 ]; then
+            echo "First pass is too large ($size bytes), retrying with lower bitrate."
+            video_kbps=$((video_kbps * 3 / 4))
+            ffmpeg -hide_banner -loglevel warning -y -i "$source" \
+              -vf "scale=1280:720:force_original_aspect_ratio=decrease" \
+              -c:v libx264 -preset medium -b:v "${video_kbps}k" -maxrate "${video_kbps}k" -bufsize "$((video_kbps * 2))k" \
+              -pix_fmt yuv420p -c:a aac -b:a 80k -ac 2 -movflags +faststart "$destination"
+          fi
+          test "$(stat -c%s "$destination")" -lt 26214400
+          ffmpeg -hide_banner -loglevel error -y -ss 3 -i "$source" \
+            -frames:v 1 -vf "scale=960:540:force_original_aspect_ratio=decrease" \
+            -c:v libwebp -quality 84 "$poster"
+          test -s "$poster"
+          echo "Optimized video bytes: $(stat -c%s "$destination")" >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit optimized video and genuine thumbnail
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/videos/demo-day-2026/interactive-flows-v1.mp4 assets/images/demo-day-2026/videos/interactive-flows-v1.webp
+          git diff --cached --quiet && exit 0
+          git commit -m "Add optimized Interactive Flows media and poster"
+          git push origin "HEAD:feature/homepage-dark-video-flows-20261204"

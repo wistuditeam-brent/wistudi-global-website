@@ -19,7 +19,7 @@
 .video-navigation svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .video-status{font-size:.875rem;margin-top:8px;min-height:1.65em;color:#c8bfd3}
 .video-status:empty{display:none}
-.video-thumbnails{display:grid;grid-template-columns:repeat(2,minmax(0,320px));justify-content:center;gap:32px;margin-top:30px;touch-action:pan-y}
+.video-thumbnails{display:grid;grid-template-columns:repeat(3,minmax(0,320px));justify-content:center;gap:32px;margin-top:30px;touch-action:pan-y}
 .video-thumbnail{display:block;min-width:0;max-width:100%;padding:0 0 12px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:#d4c7df;text-align:left;line-height:1.5}
 .video-thumbnail img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid #493252;border-radius:3px;opacity:.7}
 .video-thumbnail span{display:block;padding-top:10px;font-size:1rem;font-weight:600}
@@ -35,7 +35,8 @@
  .video-navigation{gap:3px}
  .video-navigation button{width:44px;height:44px}
  .video-count{min-width:40px;font-size:.875rem}
- .video-thumbnails{gap:18px;margin-top:22px}
+ .video-thumbnails{display:flex;justify-content:flex-start;gap:18px;margin-top:22px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding-bottom:14px;scrollbar-width:thin}
+ .video-thumbnail{flex:0 0 clamp(170px,62vw,250px);scroll-snap-align:start}
  .video-thumbnail span{font-size:.9375rem}
 }
 @media(prefers-reduced-motion:reduce){.video-intro *{scroll-behavior:auto}}
