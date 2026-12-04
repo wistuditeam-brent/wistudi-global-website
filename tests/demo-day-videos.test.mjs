@@ -112,7 +112,7 @@ test('all three pages place the shared player after the hero and retain existing
     assert.equal((html.match(/<video\b/g) || []).length, 1);
     assert.match(section, /<video controls playsinline preload="none"[^>]+hidden>/);
     assert.doesNotMatch(section, /\bautoplay\b|<video[^>]+\bsrc=/);
-    assert.equal((section.match(/data-video-select="[01]"/g) || []).length, 2);
+    assert.equal((section.match(/data-video-select="[012]"/g) || []).length, 3);
     assert.match(html, /type="module" src="\/assets\/js\/event-demo-day-videos\.js/);
     assert.match(html, /href="\/assets\/css\/demo-day-2026-videos\.css/);
     assert.equal((html.match(/class="wordmark"/g) || []).length, 1);
@@ -124,15 +124,15 @@ test('all three pages place the shared player after the hero and retain existing
   }
 });
 
-test('the released playlist and static page fallbacks put Flipbooks before XP Videos', async () => {
+test('the released playlist and static page fallbacks preserve Flipbooks, XP Videos, then Interactive Flows', async () => {
   const manifest = JSON.parse(await readFile(new URL('../assets/videos/demo-day-2026/videos.json', import.meta.url), 'utf8'));
-  assert.deepEqual(manifest.videos.map(item => item.id), ['flipbooks', 'xp-videos']);
-  assert.deepEqual(manifest.videos.map(item => item.src), ['/assets/videos/demo-day-2026/Flipbooks.mp4', '/assets/videos/demo-day-2026/xp-videos-v2.mp4']);
+  assert.deepEqual(manifest.videos.map(item => item.id), ['flipbooks', 'xp-videos', 'interactive-flows']);
+  assert.deepEqual(manifest.videos.map(item => item.src), ['/assets/videos/demo-day-2026/Flipbooks.mp4', '/assets/videos/demo-day-2026/xp-videos-v2.mp4', '/assets/videos/demo-day-2026/interactive-flows-v1.mp4']);
   for (const [file, locale] of [['demo-day-2026/index.html', 'en'], ['demo-day-2026/vi/index.html', 'vi'], ['demo-day-2026/partners/index.html', 'en']]) {
     const html = await readFile(new URL('../' + file, import.meta.url), 'utf8');
     const section = html.match(/<section[^>]+data-video-slider[\s\S]*?<\/section>/)[0];
     const ids = [...section.matchAll(/data-video-id="([^"]+)"/g)].map(match => match[1]);
-    assert.deepEqual(ids, ['flipbooks', 'xp-videos']);
+    assert.deepEqual(ids, ['flipbooks', 'xp-videos', 'interactive-flows']);
     const sources = [...section.matchAll(/data-video-src="([^"]+)"/g)].map(match => match[1]);
     assert.deepEqual(sources, manifest.videos.map(item => item.src));
     for (const item of manifest.videos) {
