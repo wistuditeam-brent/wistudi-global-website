@@ -22,16 +22,20 @@ jobs:
             if curl --fail --location --silent --show-error --max-time 15 \
                 -H 'Cache-Control: no-cache' \
                 "${base}/client-room/?release=${GITHUB_SHA}&attempt=${attempt}" > /tmp/client-en.html \
-              && grep -q '/client-room/watch-first.css?v=20261204-flows' /tmp/client-en.html \
+              && grep -q '/client-room/watch-first.css?v=20261204-flows-centered' /tmp/client-en.html \
               && curl --fail --location --silent --show-error --max-time 15 \
                 "${base}/client-room/vi/?release=${GITHUB_SHA}&attempt=${attempt}" > /tmp/client-vi.html \
-              && grep -q '/client-room/watch-first.css?v=20261204-flows' /tmp/client-vi.html \
+              && grep -q '/client-room/watch-first.css?v=20261204-flows-centered' /tmp/client-vi.html \
               && curl --fail --location --silent --show-error --max-time 15 \
                 "${base}/client-room/watch-first.js?release=${GITHUB_SHA}&attempt=${attempt}" > /tmp/watch-first.js \
-              && grep -q 'OPTIONAL_FLOWS' /tmp/watch-first.js \
+              && grep -q 'interactive-flows-v1.mp4' /tmp/watch-first.js \
+              && grep -q 'interactive-flows-v1.webp' /tmp/watch-first.js \
               && grep -q 'xp-videos-v2.mp4' /tmp/watch-first.js \
-              && grep -q 'Flipbooks.mp4' /tmp/watch-first.js; then
-              echo "PASS: English and Vietnamese Client Room pages and current player are live."
+              && grep -q 'Flipbooks.mp4' /tmp/watch-first.js \
+              && curl --fail --location --silent --show-error --max-time 30 --range 0-1023 \
+                "${base}/assets/videos/demo-day-2026/interactive-flows-v1.mp4?release=${GITHUB_SHA}" -o /tmp/flows-head.mp4 \
+              && test -s /tmp/flows-head.mp4; then
+              echo "PASS: English and Vietnamese Client Room pages, all 3 tutorials and real Flows media are live."
               exit 0
             fi
             sleep 15

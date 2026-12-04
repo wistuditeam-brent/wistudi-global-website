@@ -1,4 +1,4 @@
-import { renderWatchFirst } from './watch-first.js?v=20261204-flows';
+import { renderWatchFirst } from './watch-first.js?v=20261204-flows-centered';
 let pdfjsLib=null,pdfjsPromise=null;
 async function ensurePdfLib(){
  if(pdfjsLib)return pdfjsLib;
