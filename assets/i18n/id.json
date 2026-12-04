@@ -6,6 +6,9 @@
     "/contact/": "Hubungi Wistudi"
   },
   "strings": {
+    "Coming soon": "Segera hadir",
+    "Play tutorial video": "Putar video tutorial",
+    "We couldn't play this video. Please try again.": "Video ini tidak dapat diputar. Silakan coba lagi.",
     "See Wistudi in action": "Lihat cara kerja Wistudi",
     "See what you can create with": "Lihat apa yang bisa Anda buat dengan",
     "Wistudi is a platform for creating and publishing interactive learning content. Build XP Videos, Flows and Flipbooks, then bring them together into connected learning experiences.": "Wistudi adalah platform untuk membuat dan menerbitkan konten pembelajaran interaktif. Buat XP Video, Flow, dan Flipbook, lalu gabungkan menjadi pengalaman belajar yang saling terhubung.",
