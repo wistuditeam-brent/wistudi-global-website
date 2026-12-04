@@ -33,7 +33,7 @@ function element(tag, className, value) {
 export function renderWatchFirst(container, vietnamese) {
   const lang = vietnamese ? 'vi' : 'en';
   const copy = vietnamese ? {
-    kicker: 'BẮT ĐẦU', heading: 'Xem trước', intro: 'Bắt đầu tại đây với các video ngắn giúp bạn nhanh chóng khám phá Wistudi.',
+    kicker: 'BẮT ĐẦU', heading: 'Xem để bắt đầu', intro: 'Bắt đầu tại đây với các video ngắn giúp bạn nhanh chóng khám phá Wistudi.',
     selected: 'Video đang chọn', play: 'Phát video', previous: 'Video trước', next: 'Video tiếp theo',
     playlist: 'Chọn video', failed: 'Không thể phát video. Vui lòng thử lại hoặc chọn video khác.'
   } : {
