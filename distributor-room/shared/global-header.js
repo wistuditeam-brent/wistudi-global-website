@@ -27,7 +27,7 @@
     let href=pathFor(target,section);
     if(section==='contents'){
       const params=new URLSearchParams(location.search);
-      const view=params.get('view')||'contents';
+      const view=params.get('view')||'watch-first';
       const wst=params.get('wst');
       const out=new URLSearchParams();
       out.set('view',view);
@@ -46,9 +46,9 @@
   }
   function labels(locale){
     return locale==='vi'?{
-      room:'Phòng Nhà phân phối',contents:'Mục lục',videos:'Xem Video',releases:'Cập nhật tính năng',gallery:'Thư viện ảnh',downloads:'Tải xuống',notes:'Ghi chú cho Wistudi',viewing:'đang xem',website:'Truy cập website Wistudi',open:'Mở Wistudi',language:'English',code:'EN'
+      room:'Phòng Nhà phân phối',watchFirst:'Xem để bắt đầu',contents:'Mục lục',videos:'Xem Video',releases:'Cập nhật tính năng',gallery:'Thư viện ảnh',downloads:'Tải xuống',notes:'Ghi chú cho Wistudi',viewing:'đang xem',website:'Truy cập website Wistudi',open:'Mở Wistudi',language:'English',code:'EN'
     }:{
-      room:'Distributor Room',contents:'Contents',videos:'Watch Videos',releases:'Feature Releases',gallery:'Gallery',downloads:'Downloads',notes:'Notes to Wistudi',viewing:'viewing',website:'Visit Wistudi website',open:'Open Wistudi',language:'Tiếng Việt',code:'VI'
+      room:'Distributor Room',watchFirst:'Watch First',contents:'Contents',videos:'Watch Videos',releases:'Feature Releases',gallery:'Gallery',downloads:'Downloads',notes:'Notes to Wistudi',viewing:'viewing',website:'Visit Wistudi website',open:'Open Wistudi',language:'Tiếng Việt',code:'VI'
     };
   }
   function navHref(locale,action){
@@ -64,7 +64,7 @@
     const locale=(location.pathname.includes('/distributor-room/vi/')||host.dataset.locale==='vi')?'vi':'en';
     host.dataset.locale=locale;
     const section=host.dataset.section||currentSection();
-    const L=labels(locale),D=download(locale);
+    const L=labels(locale),D=download(locale),currentView=new URLSearchParams(location.search).get('view')||'watch-first';
     const langFlag=locale==='vi'?FLAG_UK:FLAG_VN;
     const extraLocalizedDownload = locale==='en'
       ? '<a class="wdr-download-item" href="/distributor-room/downloads/Wistudi_Distributor_Commercial_Pathways_Inter_Spaced.pdf" download><span class="wdr-file-icon">PDF</span><span class="wdr-download-copy"><strong>Wistudi Distributor Commercial Pathways</strong><span>Commercial pathways and additional solutions · English PDF</span></span><span class="wdr-download-arrow">↓</span></a>'
@@ -72,8 +72,9 @@
     host.className='wdr-global-header';
     host.innerHTML='<div class="wdr-brand-wrap"><span class="wdr-brand">Wistudi</span><span class="wdr-room-title">'+L.room+'</span></div>'+
       '<nav class="wdr-nav" aria-label="'+L.room+'">'+
-      '<a class="wdr-pill compact '+(section==='contents'?'is-active':'')+'" data-room-action="contents" href="'+navHref(locale,'contents')+'">'+ICONS.contents+'<span class="wdr-pill-label compact">'+L.contents+'</span></a>'+
-      '<a class="wdr-pill optional" data-room-action="videos" href="'+navHref(locale,'videos')+'">'+ICONS.play+'<span class="wdr-pill-label optional">'+L.videos+'</span></a>'+
+      '<a class="wdr-pill compact '+(section==='contents'&&currentView==='watch-first'?'is-active':'')+'" data-room-action="watch-first" href="'+navHref(locale,'watch-first')+'">'+ICONS.play+'<span class="wdr-pill-label compact">'+L.watchFirst+'</span></a>'+
+      '<a class="wdr-pill compact '+(section==='contents'&&currentView==='contents'?'is-active':'')+'" data-room-action="contents" href="'+navHref(locale,'contents')+'">'+ICONS.contents+'<span class="wdr-pill-label compact">'+L.contents+'</span></a>'+
+      '<a class="wdr-pill optional '+(section==='contents'&&currentView==='videos'?'is-active':'')+'" data-room-action="videos" href="'+navHref(locale,'videos')+'">'+ICONS.play+'<span class="wdr-pill-label optional">'+L.videos+'</span></a>'+
       '<a class="wdr-pill compact '+(section==='releases'?'is-active':'')+'" href="'+pathFor(locale,'releases')+'">'+ICONS.star+'<span class="wdr-pill-label compact">'+L.releases+'</span></a>'+
       '<a class="wdr-pill compact '+(section==='gallery'?'is-active':'')+'" href="'+pathFor(locale,'gallery')+'">'+ICONS.gallery+'<span class="wdr-pill-label compact">'+L.gallery+'</span></a>'+
       '<details class="wdr-downloads"><summary class="wdr-pill compact">'+ICONS.download+'<span class="wdr-pill-label compact">'+L.downloads+'</span><span aria-hidden="true">⌄</span></summary><div class="wdr-download-popover"><div class="wdr-download-head"><span>'+L.downloads+'</span><span>'+L.code+'</span></div><a class="wdr-download-item" href="'+D.href+'" download><span class="wdr-file-icon">PDF</span><span class="wdr-download-copy"><strong>'+D.title+'</strong><span>'+D.meta+'</span></span><span class="wdr-download-arrow">↓</span></a>'+extraLocalizedDownload+'</div></details>'+
@@ -85,13 +86,20 @@
       '</nav>';
     document.body.classList.add('wdr-has-header');
     host.querySelector('[data-language-switch]')?.addEventListener('click',function(){
+      this.href=targetLanguageHref(locale,section);
       try{sessionStorage.setItem('wistudi_distributor_language',locale==='vi'?'en':'vi')}catch(_){}
+    });
+    document.addEventListener('wistudi:header-action',function(e){
+      const action=e.detail?.action;
+      if(!['watch-first','contents','videos'].includes(action))return;
+      host.querySelectorAll('[data-room-action]').forEach(link=>link.classList.toggle('is-active',link.dataset.roomAction===action));
     });
     host.querySelectorAll('[data-room-action]').forEach(a=>a.addEventListener('click',function(e){
       const base=pathFor(locale,'contents').replace(/\/$/,'');
       const here=location.pathname.replace(/\/$/,'');
       if(here===base){
         e.preventDefault();
+        if(a.dataset.roomAction!=='notes')history.replaceState(null,'',a.href);
         document.dispatchEvent(new CustomEvent('wistudi:header-action',{detail:{action:a.dataset.roomAction}}));
       }
     }));
