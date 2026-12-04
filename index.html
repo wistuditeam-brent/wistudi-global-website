@@ -1473,7 +1473,7 @@
 <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
 <link rel="canonical" href="https://wistudi.com/">
 <link rel="stylesheet" href="assets/css/site-shell.css?v=20260920-mobile2">
-<link rel="stylesheet" href="assets/css/home-video-tutorials.css?v=20261204-1">
+<link rel="stylesheet" href="assets/css/home-video-tutorials.css?v=20261204-2">
 </head>
 
 <body class="page-platform">
@@ -1564,6 +1564,9 @@
               </div>
               <span class="ws-tour-stage-status">Tutorial video to be added</span>
             </div>
+            <img class="ws-tour-feature-poster" src="/assets/images/demo-day-2026/videos/xp-videos-v2.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="">
+            <button class="ws-tour-main-play" type="button" aria-label="Play tutorial video"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M9 5v20l17-10z"/></svg></button>
+            <p class="ws-tour-playback-status" role="status" aria-live="polite" hidden>We couldn't play this video. Please try again.</p>
             <video class="ws-tour-video" controls playsinline preload="none" hidden aria-label="Selected Wistudi tutorial video"></video>
           </div>
           <div class="ws-tour-feature-note">
@@ -1586,33 +1589,29 @@
         <div class="ws-tour-track" role="group" aria-labelledby="ws-tour-library-title">
           <button class="ws-tour-card" type="button" data-tour-id="xp-video" aria-pressed="true">
             <span class="ws-tour-card-art">
-              <span class="ws-tour-card-illustration" aria-hidden="true">
-                <svg viewBox="0 0 64 64"><rect x="7" y="13" width="50" height="38" rx="6"/><path d="m26 23 16 9-16 9z"/><path d="M13 45h37"/></svg>
-              </span>
+              <img class="ws-tour-card-poster" src="/assets/images/demo-day-2026/videos/xp-videos-v2.webp" width="320" height="180" alt="" loading="lazy" decoding="async">
               <span class="ws-tour-card-play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m4 2 10 6-10 6z"/></svg></span>
             </span>
             <span class="ws-tour-card-title">Create an XP Video</span>
             <span class="ws-tour-card-description">Add questions, activities and checkpoints to video.</span>
           </button>
-          <button class="ws-tour-card" type="button" data-tour-id="flow" aria-pressed="false">
-            <span class="ws-tour-card-art">
-              <span class="ws-tour-card-illustration" aria-hidden="true">
-                <svg viewBox="0 0 64 64"><rect x="6" y="24" width="20" height="16" rx="4"/><rect x="40" y="9" width="18" height="16" rx="4"/><rect x="40" y="39" width="18" height="16" rx="4"/><path d="M26 32h6m0 0V17h8m-8 15v15h8"/></svg>
-              </span>
-              <span class="ws-tour-card-play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m4 2 10 6-10 6z"/></svg></span>
-            </span>
-            <span class="ws-tour-card-title">Build a Flow</span>
-            <span class="ws-tour-card-description">Bring videos, activities and resources into a structured lesson.</span>
-          </button>
           <button class="ws-tour-card" type="button" data-tour-id="flipbook" aria-pressed="false">
             <span class="ws-tour-card-art">
-              <span class="ws-tour-card-illustration" aria-hidden="true">
-                <svg viewBox="0 0 64 64"><path d="M32 50c-7-5-15-6-24-5V14c9-1 17 0 24 5 7-5 15-6 24-5v31c-9-1-17 0-24 5z"/><path d="M32 19v31M14 22c4 0 8 1 12 3M38 25c4-2 8-3 12-3M14 30c4 0 8 1 12 3M38 33c4-2 8-3 12-3"/></svg>
-              </span>
+              <img class="ws-tour-card-poster" src="/assets/images/demo-day-2026/videos/flipbooks-v1.webp" width="320" height="180" alt="" loading="lazy" decoding="async">
               <span class="ws-tour-card-play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m4 2 10 6-10 6z"/></svg></span>
             </span>
             <span class="ws-tour-card-title">Make a Flipbook</span>
             <span class="ws-tour-card-description">Publish learning materials as interactive digital flipbooks.</span>
+          </button>
+          <button class="ws-tour-card" type="button" data-tour-id="flow" aria-pressed="false" disabled>
+            <span class="ws-tour-card-art">
+              <span class="ws-tour-card-illustration" aria-hidden="true">
+                <svg viewBox="0 0 64 64"><rect x="6" y="24" width="20" height="16" rx="4"/><rect x="40" y="9" width="18" height="16" rx="4"/><rect x="40" y="39" width="18" height="16" rx="4"/><path d="M26 32h6m0 0V17h8m-8 15v15h8"/></svg>
+              </span>
+              <span class="ws-tour-card-soon">Coming soon</span>
+            </span>
+            <span class="ws-tour-card-title">Build a Flow</span>
+            <span class="ws-tour-card-description">Bring videos, activities and resources into a structured lesson.</span>
           </button>
         </div>
       </div>
@@ -2166,7 +2165,7 @@
   })();
 
 </script>
-<script src="assets/js/home-video-tutorials.js?v=20261204-1" defer></script>
+<script src="assets/js/home-video-tutorials.js?v=20261204-2" defer></script>
 <script src="assets/js/site-shell.js?v=20261106-support1"></script>
 </body>
 </html>
