@@ -299,7 +299,7 @@ function renderFields() {
       box.onpointerup=()=>{box.onpointermove=null;box.onpointerup=null;if(!moved)run(()=>selectField(f));else{renderFields();renderSidebar();}};
       box.onpointercancel=()=>{box.onpointermove=null;renderFields();};
     };
-    } else box.onclick=clearSelection;
+    if(!allowed)box.onclick=clearSelection;
     layer.append(box);
   }
   renderTextFields(layer);
