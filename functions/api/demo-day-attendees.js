@@ -23,6 +23,12 @@ const INTERESTS = Object.freeze({
   'custom-journeys': 'Custom learning journeys',
   'partner-tools': 'Specialist partner tools'
 });
+const HEARD_FROM = Object.freeze({
+  'wistudi-publishing': 'Wistudi Publishing',
+  'edunexus': 'EduNexus',
+  'edtech-agency': 'Edtech Agency',
+  'other': 'Other'
+});
 
 const VI_ERRORS = Object.freeze({
   "Please use the attendee registration form.": "Vui lòng sử dụng form đăng ký tham dự.",
@@ -42,6 +48,9 @@ const VI_ERRORS = Object.freeze({
   "Registration is temporarily unavailable. Please contact partner@wistudi.com.": "Hệ thống đăng ký tạm thời chưa khả dụng. Vui lòng liên hệ partner@wistudi.com.",
   "We could not complete your registration. Please try again or email partner@wistudi.com.": "Chưa thể hoàn tất đăng ký. Vui lòng thử lại hoặc gửi email đến partner@wistudi.com.",
   "The registration service could not confirm receipt. Please try again or email partner@wistudi.com.": "Hệ thống chưa xác nhận đã nhận đăng ký. Vui lòng thử lại hoặc gửi email đến partner@wistudi.com.",
+  "Please tell us how you heard about Wistudi.": "Vui lòng chọn bạn biết Wistudi qua đâu.",
+  "Please specify how you heard about Wistudi.": "Vui lòng cho biết bạn biết Wistudi qua đâu.",
+  "Please keep your referral answer within 160 characters.": "Câu trả lời không được vượt quá 160 ký tự.",
   "Please choose English or Vietnamese.": "Vui lòng chọn tiếng Anh hoặc tiếng Việt."
 });
 
@@ -106,6 +115,8 @@ export async function onRequest({ request, env }) {
     organisation: field(data, 'organisation', 180).replace(/[\r\n]+/g, ' '),
     role: field(data, 'role', 120).replace(/[\r\n]+/g, ' '),
     organisation_type: field(data, 'organisation_type', 40),
+    heard_from: field(data, 'heard_from', 40),
+    heard_from_other: field(data, 'heard_from_other', 160).replace(/[\\r\\n]+/g, ' '),
     sessions: choices(data.sessions, SESSIONS, true),
     interests: choices(data.interests, INTERESTS),
     follow_up: data.follow_up === true,
@@ -117,6 +128,14 @@ export async function onRequest({ request, env }) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(registration.email)) return reply(400, { error: 'Please enter a valid email address so we can send your joining link.' });
   if (data.phone !== undefined && (typeof data.phone !== 'string' || data.phone.trim().length > 80)) return reply(400, { error: 'Please keep your phone / Zalo number within 80 characters.' });
   if (!Object.hasOwn(ORGANISATIONS, registration.organisation_type)) return reply(400, { error: 'Please select your organisation type.' });
+  if (!Object.hasOwn(HEARD_FROM, registration.heard_from)) return reply(400, { error: 'Please tell us how you heard about Wistudi.' });
+  if (data.heard_from_other !== undefined && (typeof data.heard_from_other !== 'string' || data.heard_from_other.trim().length > 160)) {
+    return reply(400, { error: 'Please keep your referral answer within 160 characters.' });
+  }
+  if (registration.heard_from === 'other' && !registration.heard_from_other) {
+    return reply(400, { error: 'Please specify how you heard about Wistudi.' });
+  }
+  if (registration.heard_from !== 'other') registration.heard_from_other = '';
   if (!registration.sessions) return reply(400, { error: 'Please select the full event or at least one demonstration.' });
   if (!registration.interests) return reply(400, { error: 'Please choose from the listed areas of interest.' });
   if (data.follow_up !== undefined && typeof data.follow_up !== 'boolean') return reply(400, { error: 'Please check your follow-up preference.' });
@@ -133,6 +152,7 @@ export async function onRequest({ request, env }) {
     `Organisation: ${registration.organisation}`,
     `Role: ${registration.role}`,
     `Organisation type: ${ORGANISATIONS[registration.organisation_type]}`,
+    `How they heard about Wistudi: ${HEARD_FROM[registration.heard_from]}${registration.heard_from === 'other' ? ` — ${registration.heard_from_other}` : ''}`,
     `Sessions: ${registration.sessions.map(key => SESSIONS[key]).join('; ')}`,
     `Areas of interest: ${registration.interests.map(key => INTERESTS[key]).join('; ') || 'None selected'}`,
     `Organisation follow-up requested: ${registration.follow_up ? 'Yes' : 'No'}`,
