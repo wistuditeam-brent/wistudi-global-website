@@ -27,6 +27,21 @@
   const submitLabel = button.textContent.trim();
   const sessionInputs = [...form.querySelectorAll('input[name="sessions"]')];
   const fullEvent = sessionInputs.find(input => input.value === 'full-event');
+  const referralSelect = form.elements.heard_from;
+  const referralOther = form.elements.heard_from_other;
+  const referralOtherField = document.getElementById('heard-from-other-field');
+  function syncReferralOther() {
+    const isOther = referralSelect.value === 'other';
+    referralOtherField.hidden = !isOther;
+    referralOther.disabled = !isOther;
+    referralOther.required = isOther;
+    if (!isOther) {
+      referralOther.value = '';
+      referralOther.setCustomValidity('');
+    }
+  }
+  referralSelect.addEventListener('change', syncReferralOther);
+  syncReferralOther();
   let sending = false;
 
   function validateSessions() {
@@ -92,6 +107,7 @@
       if (!response.ok || data.ok !== true) throw new Error(data.error || copy.failure);
       form.reset();
       validateSessions();
+      syncReferralOther();
       message('success', copy.success);
       status.focus({ preventScroll: false });
     } catch (error) {
