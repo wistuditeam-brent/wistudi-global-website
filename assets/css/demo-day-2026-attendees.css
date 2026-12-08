@@ -118,3 +118,4 @@ html[lang=vi] .hero-statement{font-size:clamp(2.2rem,3.5vw,3.4rem);line-height:1
  .choice-grid label{min-height:38px}
  .attendee-page .registration-copy h2{font-size:2.3rem}
 }
+.attendee-page .field[hidden]{display:none}
