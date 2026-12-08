@@ -5,6 +5,18 @@
   const status = document.getElementById('form-status');
   const button = form.querySelector('button[type="submit"]');
   const submitLabel = button.textContent.trim();
+  const referralSelect = form.elements.heard_from;
+  const referralOther = form.elements.heard_from_other;
+  const referralOtherField = document.getElementById('heard-from-other-field');
+  function syncReferralOther() {
+    const isOther = referralSelect.value === 'other';
+    referralOtherField.hidden = !isOther;
+    referralOther.disabled = !isOther;
+    referralOther.required = isOther;
+    if (!isOther) referralOther.value = '';
+  }
+  referralSelect.addEventListener('change', syncReferralOther);
+  syncReferralOther();
   let sending = false;
 
   function message(state, text, withEmail = false) {
@@ -44,6 +56,7 @@
         throw new Error(data.error || 'We could not submit your details. Please try again or contact the team directly.');
       }
       form.reset();
+      syncReferralOther();
       message('success', 'Thank you. Your partner interest has been received. The Wistudi team will contact you to discuss your product and next steps. Showcase participation is agreed after review.');
       status.focus({ preventScroll: true });
     } catch (error) {
