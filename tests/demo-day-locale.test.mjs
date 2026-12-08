@@ -89,7 +89,7 @@ test('the Vietnamese page fully translates copy and preserves registration value
   for (const phrase of ['Đăng ký tham dự', 'Vì sao nên tham dự', 'Khoa học môi trường', 'Cơ thể người', 'Trực tuyến · Tiếng Anh', 'Chính sách bảo mật', 'Tôi muốn được tư vấn riêng', 'Quản lý nhóm']) assert.ok(vi.includes(phrase), phrase);
   const text = html => [...html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '').matchAll(/>([^<]+)</g)].map(m => m[1].trim()).filter(Boolean);
   const vietnamese = new Set(text(vi));
-  const allowed = new Set(['English', 'Tiếng Việt', 'Email', '(GMT+7)', '14:00–16:00 (GMT+7)', 'Wistudi Demo Day', 'Wistudi Demo Day 2026', 'partner@wistudi.com']);
+  const allowed = new Set(['English', 'Tiếng Việt', 'Email', '(GMT+7)', '14:00–16:00 (GMT+7)', 'Wistudi Demo Day', 'Wistudi Demo Day 2026', 'Wistudi Publishing', 'EduNexus', 'Edtech Agency', 'partner@wistudi.com']);
   for (const value of text(en)) {
     if (/[A-Za-z]{3}/.test(value) && !allowed.has(value)) assert.equal(vietnamese.has(value), false, `Untranslated copy: ${value}`);
   }
