@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - 'client-room/**'
+      - 'document-signing/**'
+      - 'room-manager/documents/**'
+      - 'functions/api/room-management/**'
+      - 'room-management/migrations/**'
       - 'assets/videos/demo-day-2026/**'
       - 'assets/images/demo-day-2026/videos/**'
       - '.github/workflows/deploy-client-room-cloudflare.yml'
@@ -73,7 +77,7 @@ jobs:
         run: |
           set -euo pipefail
           npx --yes wrangler@4 pages deploy . --project-name="$PROJECT" --branch=main --commit-hash="$GITHUB_SHA" --commit-message="Client Room: Interactive Flows and centered play button"
-      - name: Check the published Client Room and real MP4
+      - name: Check the published Room Manager, Client Room and real MP4
         shell: bash
         run: |
           set -euo pipefail
@@ -83,9 +87,11 @@ jobs:
               && grep -q '20261204-flows-centered' /tmp/client.html \
               && curl --fail --location --silent --show-error --max-time 20 "${base}/client-room/watch-first.js?release=${GITHUB_SHA}" > /tmp/player.js \
               && grep -q 'interactive-flows-v1.mp4' /tmp/player.js \
+              && curl --fail --location --silent --show-error --max-time 20 "${base}/document-signing/signing.js?release=${GITHUB_SHA}" > /tmp/signing.js \
+              && grep -q 'function clearSelection' /tmp/signing.js \
               && curl --fail --location --silent --show-error --max-time 20 --range 0-1023 "${base}/assets/videos/demo-day-2026/interactive-flows-v1.mp4?release=${GITHUB_SHA}" -o /tmp/flows-sample.mp4 \
               && test -s /tmp/flows-sample.mp4; then
-              echo "SUCCESS: Live Client Room and Interactive Flows MP4 verified."
+              echo "SUCCESS: Live Room Manager, Client Room and Interactive Flows MP4 verified."
               exit 0
             fi
             sleep 10
