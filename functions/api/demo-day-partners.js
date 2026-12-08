@@ -13,6 +13,12 @@ const LTI = Object.freeze({
   'in-development': 'In development',
   'not-supported': 'Not currently supported'
 });
+const HEARD_FROM = Object.freeze({
+  'wistudi-publishing': 'Wistudi Publishing',
+  'edunexus': 'EduNexus',
+  'edtech-agency': 'Edtech Agency',
+  other: 'Other'
+});
 
 const respond = (status, payload) => new Response(JSON.stringify(payload), {
   status,
@@ -65,6 +71,8 @@ export async function onRequest({ request, env }) {
     lti: typeof data.lti === 'undefined' ? 'unknown' : field(data, 'lti', 40),
     interest: field(data, 'interest', 40),
     description: field(data, 'description', 3000),
+    heard_from: field(data, 'heard_from', 40),
+    heard_from_other: field(data, 'heard_from_other', 160).replace(/[\r\n]+/g, ' '),
     consent: data.consent === true
   };
   if (!registration.name || !registration.email || !registration.company || !registration.role || !registration.website || !registration.description) {
@@ -79,6 +87,10 @@ export async function onRequest({ request, env }) {
     return respond(400, { error: 'Please enter a complete product or website URL, starting with https://.' });
   }
   if (!Object.hasOwn(INTERESTS, registration.interest) || !Object.hasOwn(LTI, registration.lti)) return respond(400, { error: 'Please choose one of the listed participation and LTI options.' });
+  if (!Object.hasOwn(HEARD_FROM, registration.heard_from)) return respond(400, { error: 'Please tell us how you heard about Wistudi.' });
+  if (data.heard_from_other !== undefined && (typeof data.heard_from_other !== 'string' || data.heard_from_other.trim().length > 160)) return respond(400, { error: 'Please keep your referral answer within 160 characters.' });
+  if (registration.heard_from === 'other' && !registration.heard_from_other) return respond(400, { error: 'Please specify how you heard about Wistudi.' });
+  if (registration.heard_from !== 'other') registration.heard_from_other = '';
   if (!registration.consent) return respond(400, { error: 'Please agree that Wistudi may contact you about this request.' });
   if (!String(env.RESEND_API_KEY || '').trim()) return respond(503, { error: 'The registration service is temporarily unavailable. Please contact partner@wistudi.com.' });
 
@@ -92,6 +104,7 @@ export async function onRequest({ request, env }) {
     `Product / website: ${registration.website}`,
     `LTI support: ${LTI[registration.lti]}`,
     `Participation interest: ${INTERESTS[registration.interest]}`,
+    `How they heard about Wistudi: ${HEARD_FROM[registration.heard_from]}${registration.heard_from === 'other' ? ` — ${registration.heard_from_other}` : ''}`,
     'Contact permission: Agreed',
     '',
     'About the product:',
