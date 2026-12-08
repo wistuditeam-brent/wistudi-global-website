@@ -1,0 +1,2 @@
+Release: Required attendee referral source and conditional Other field on the Demo Day participant landing page.
+Source revision: d62ad39260e8ea2e351f5ad7c7b2a64ae8ead186
