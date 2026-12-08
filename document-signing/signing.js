@@ -383,7 +383,7 @@ function renderTextList() {
   const p=currentSignatureParty();
   const fields=allTextFields().filter(f=>f.prepared||f.party_id===p?.id);if(!fields.length)return;
   const section=node('section','side-section');section.append(node('h3','','Text fields'));
-  for(const f of fields){const row=button('','field-jump',()=>run(async()=>{await jumpTo(f.page);state.selected=null;state.selectedText=f.id;renderFields();$('fieldLayer').querySelector('[data-text-field="'+f.id+'"]').querySelector('input')?.focus();}));row.dataset.textLink=f.id;row.append(node('span','text-field-label',f.text.slice(0,40)||'Text field'),node('span','','Page '+f.page));section.append(row);}
+  for(const f of fields){const row=button('','field-jump',()=>run(async()=>{await jumpTo(f.page);state.selected=null;state.selectedText=f.id;renderFields();$('fieldLayer').querySelector('[data-text-field="'+f.id+'"] input')?.focus();}));row.dataset.textLink=f.id;row.append(node('span','text-field-label',f.text.slice(0,40)||'Text field'),node('span','','Page '+f.page));section.append(row);}
   $('signatureAreas').append(section);
 }
 
