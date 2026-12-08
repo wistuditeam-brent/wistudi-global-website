@@ -116,7 +116,7 @@ export async function onRequest({ request, env }) {
     role: field(data, 'role', 120).replace(/[\r\n]+/g, ' '),
     organisation_type: field(data, 'organisation_type', 40),
     heard_from: field(data, 'heard_from', 40),
-    heard_from_other: field(data, 'heard_from_other', 160).replace(/[\\r\\n]+/g, ' '),
+    heard_from_other: field(data, 'heard_from_other', 160).replace(/[\r\n]+/g, ' '),
     sessions: choices(data.sessions, SESSIONS, true),
     interests: choices(data.interests, INTERESTS),
     follow_up: data.follow_up === true,
