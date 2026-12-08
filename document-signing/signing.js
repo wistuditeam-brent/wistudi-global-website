@@ -49,6 +49,12 @@ const hasSignature = f => state.signatures.has(f.id) ? !!state.signatures.get(f.
 function status(text, error=false) {
   $('globalStatus').textContent = error ? text : '';
 }
+function clearSelection() {
+  if(state.selected===null&&state.selectedText===null)return;
+  if(document.activeElement?.classList.contains('pdf-text-input'))document.activeElement.blur();
+  state.selected=null;state.selectedText=null;
+  renderFields();renderSidebar();
+}
 function markDirty() { state.layoutDirty = true; updateToolbar(); }
 function markPosition(f) {
   if (editable()) state.layoutDirty = true;
@@ -278,7 +284,8 @@ function renderFields() {
     box.onkeydown=e=>{if(allowed&&(e.key==='Enter'||e.key===' ')){e.preventDefault();run(()=>selectField(f));}};
     box.onpointerdown=e=>{
       if(!allowed||e.button!==0||e.target.closest('button'))return;
-      e.preventDefault();state.selected=f.id;state.activeParty=f.party_id;
+      if(document.activeElement?.classList.contains('pdf-text-input'))document.activeElement.blur();
+      e.preventDefault();state.selectedText=null;state.selected=f.id;state.activeParty=f.party_id;
       const bounds=$('pageWrap').getBoundingClientRect(),start={x:e.clientX,y:e.clientY,fx:f.x,fy:f.y,fw:f.width,fh:f.height};
       const resizing=e.target.classList.contains('resize');let moved=false;box.setPointerCapture(e.pointerId);
       box.onpointermove=ev=>{
@@ -292,6 +299,7 @@ function renderFields() {
       box.onpointerup=()=>{box.onpointermove=null;box.onpointerup=null;if(!moved)run(()=>selectField(f));else{renderFields();renderSidebar();}};
       box.onpointercancel=()=>{box.onpointermove=null;renderFields();};
     };
+    } else box.onclick=clearSelection;
     layer.append(box);
   }
   renderTextFields(layer);
@@ -330,7 +338,7 @@ function renderTextFields(layer) {
     if(allowed){
       content=node('input','pdf-text-input');content.type='text';content.value=f.text;content.placeholder='Text';content.maxLength=2000;content.autocomplete='off';content.spellcheck=false;content.readOnly=state.saving;
       content.setAttribute('aria-label',(f.prepared?'Document text':'Text for '+partyName(party))+' on page '+f.page);
-      content.onfocus=()=>{clearPlacement();state.selectedText=f.id;state.selected=null;if(!f.prepared){if(state.activeParty!==f.party_id)state.template=null;state.activeParty=f.party_id;}for(const item of layer.querySelectorAll('.text-field'))item.classList.toggle('selected',item===box);renderSidebar();};
+      content.onfocus=()=>{clearPlacement();state.selectedText=f.id;state.selected=null;if(!f.prepared){if(state.activeParty!==f.party_id)state.template=null;state.activeParty=f.party_id;}for(const item of layer.querySelectorAll('.signature-field'))item.classList.toggle('selected',item===box);renderSidebar();};
       content.oninput=()=>{f.text=content.value;textDirty(f);applyTextStyle(f,content);const caption=document.querySelector('[data-text-link="'+f.id+'"] .text-field-label');if(caption)caption.textContent=f.text.slice(0,40)||'Text field';};
       content.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();content.blur();}};
       box.append(content);
@@ -338,6 +346,7 @@ function renderTextFields(layer) {
       const remove=button('×','remove',e=>{e.stopPropagation();removeTextField(f);});remove.setAttribute('aria-label','Remove text field');remove.onpointerdown=e=>e.stopPropagation();box.append(remove);
       box.onpointerdown=e=>{
         if(state.saving||e.button!==0||e.target.closest('input,button'))return;
+        if(document.activeElement?.classList.contains('pdf-text-input'))document.activeElement.blur();
         e.preventDefault();state.selectedText=f.id;state.selected=null;if(!f.prepared){if(state.activeParty!==f.party_id)state.template=null;state.activeParty=f.party_id;}
         const bounds=$('pageWrap').getBoundingClientRect(),start={x:e.clientX,y:e.clientY,fx:f.x,fy:f.y,fw:f.width,fh:f.height};
         const resizing=e.target.classList.contains('resize');let moved=false;box.setPointerCapture(e.pointerId);
@@ -351,7 +360,7 @@ function renderTextFields(layer) {
         box.onpointerup=()=>{box.onpointermove=null;box.onpointerup=null;renderFields();renderSidebar();};
         box.onpointercancel=()=>{box.onpointermove=null;renderFields();};
       };
-    } else {content=node('span','pdf-text-value',f.text||(signed?'':'Text'));box.append(content);}
+    } else {content=node('span','pdf-text-value',f.text||(signed?'':'Text'));box.append(content);box.onclick=clearSelection;}
     applyTextStyle(f,content);layer.append(box);
   }
 }
@@ -359,6 +368,7 @@ async function beginTextPlacement(partyId=currentSignatureParty()?.id) {
   const p=state.data.parties.find(p=>p.id===partyId);if(state.saving||(admin?!canPrepareText():!canEditParty(p)))return;
   await document.fonts.load('12px "Signing Inter"');
   clearPlacement();state.placing=admin?'document':partyId;state.placementKind='text';state.selected=null;state.selectedText=null;
+  renderFields();renderSidebar();
   $('pdfScroll').classList.add('placing');$('placementPrompt').textContent='Click the PDF to add text.';$('placementPrompt').hidden=false;$('cancelPlacement').hidden=false;
   if(innerWidth<=700)$('pageWrap').scrollIntoView({behavior:'smooth',block:'center'});
 }
@@ -366,14 +376,14 @@ function placeText(e) {
   const rect=$('pageWrap').getBoundingClientRect(),meta=state.data.document.pages[state.page-1],width=Math.min(.8,180/meta.width),height=Math.min(.15,18/meta.height);
   const prepared=state.placing==='document';
   const f={id:crypto.randomUUID(),party_id:prepared?null:state.placing,prepared,page:state.page,x:Math.max(0,Math.min(1-width,(e.clientX-rect.left)/rect.width)),y:Math.max(0,Math.min(1-height,(e.clientY-rect.top)/rect.height-height/2)),width,height,font_size:12,text:'',persisted:false};
-  (prepared?state.data.document_text.fields:state.data.text_fields).push(f);state.selectedText=f.id;if(!prepared)state.activeParty=f.party_id;clearPlacement();textDirty(f);renderFields();renderSidebar();
+  (prepared?state.data.document_text.fields:state.data.text_fields).push(f);state.selected=null;state.selectedText=f.id;if(!prepared)state.activeParty=f.party_id;clearPlacement();textDirty(f);renderFields();renderSidebar();
   $('fieldLayer').querySelector('[data-text-field="'+f.id+'"] input')?.focus();
 }
 function renderTextList() {
   const p=currentSignatureParty();
   const fields=allTextFields().filter(f=>f.prepared||f.party_id===p?.id);if(!fields.length)return;
   const section=node('section','side-section');section.append(node('h3','','Text fields'));
-  for(const f of fields){const row=button('','field-jump',()=>run(async()=>{await jumpTo(f.page);state.selectedText=f.id;renderFields();$('fieldLayer').querySelector('[data-text-field="'+f.id+'"] input')?.focus();}));row.dataset.textLink=f.id;row.append(node('span','text-field-label',f.text.slice(0,40)||'Text field'),node('span','','Page '+f.page));section.append(row);}
+  for(const f of fields){const row=button('','field-jump',()=>run(async()=>{await jumpTo(f.page);state.selected=null;state.selectedText=f.id;renderFields();$('fieldLayer').querySelector('[data-text-field="'+f.id+'"]').querySelector('input')?.focus();}));row.dataset.textLink=f.id;row.append(node('span','text-field-label',f.text.slice(0,40)||'Text field'),node('span','','Page '+f.page));section.append(row);}
   $('signatureAreas').append(section);
 }
 
@@ -386,11 +396,13 @@ function beginPlacement(partyId,png=null) {
   if(png&&partyId!==state.data.current_party_id)return;
   state.activeParty=partyId;
   state.placing=partyId;state.placementImage=png;state.placementKind='signature';state.selected=null;state.selectedText=null;
+  renderFields();renderSidebar();
   $('pdfScroll').classList.add('placing');$('placementPrompt').textContent=png?'Click the PDF to place your signature.':'Click the PDF to place '+partyName(p)+'’s signature area.';
   $('placementPrompt').hidden=false;$('cancelPlacement').hidden=false;
   if(innerWidth<=700)$('pageWrap').scrollIntoView({behavior:'smooth',block:'center'});
 }
 function placeSignature(e) {
+  if(!state.placing&&!state.saving&&!e.target.closest('.signature-field'))clearSelection();
   if(!state.placing||state.saving||e.target.closest('.signature-field'))return;
   if(state.placementKind==='text'){placeText(e);return;}
   const p=state.data.parties.find(x=>x.id===state.placing);if(!canEditParty(p))return;
@@ -623,7 +635,8 @@ async function loadSignatureImage() {
 }
 async function selectField(f) {
   if(!canMoveField(f))return;
-  clearPlacement();state.selected=f.id;state.activeParty=f.party_id;
+  if(document.activeElement?.classList.contains('pdf-text-input'))document.activeElement.blur();
+  clearPlacement();state.selectedText=null;state.selected=f.id;state.activeParty=f.party_id;
   const pending=state.signatures.get(f.id);
   if(pending)state.template=pending;
   else if(f.signature_url){const r=await fetch(f.signature_url,{headers:authHeaders(),credentials:'same-origin',cache:'no-store'});if(r.ok){const bitmap=await createImageBitmap(await r.blob());state.template=normalizeSignature(bitmap);bitmap.close();}}
