@@ -9,7 +9,6 @@ const { onRequest } = await import(`data:text/javascript;base64,${Buffer.from(so
 const valid = {
   name: 'Test Attendee', email: 'ATTENDEE@example.test', phone: '+84 000 000 000',
   organisation: 'Example College', role: 'Learning design lead', organisation_type: 'higher-education',
-  heard_from: 'wistudi-publishing',
   sessions: ['language', 'biology'], interests: ['team-management', 'publishing', 'content-conversion'],
   follow_up: true, consent: true
 };
@@ -39,7 +38,7 @@ test('registration preserves all attendance and organisation preferences in the 
     assert.equal(body.reply_to, 'attendee@example.test');
     assert.equal(body.subject, 'Wistudi Demo Day 2026 — new attendee registration');
     for (const text of ['Test Attendee', '+84 000 000 000', 'Example College', 'Learning design lead',
-      'University / college', 'How they heard about Wistudi: Wistudi Publishing', 'Language learning with interactive AI; Human biology',
+      'University / college', 'Language learning with interactive AI; Human biology',
       'Team management; Content creation & publishing; AI-assisted content conversion',
       'Organisation follow-up requested: Yes', 'Contact permission: Agreed',
       '17 December 2026, 14:00–16:00', 'Send the joining link to the attendee by email closer to 17 December.',
@@ -74,7 +73,7 @@ test('invalid identities and checkbox choices are rejected before any delivery',
   const original = globalThis.fetch;
   globalThis.fetch = async () => { throw new Error('Validation must not deliver'); };
   try {
-    for (const key of ['name', 'email', 'organisation', 'role', 'organisation_type', 'heard_from']) {
+    for (const key of ['name', 'email', 'organisation', 'role', 'organisation_type']) {
       assert.equal((await call({ ...valid, [key]: '' })).status, 400, key);
     }
     for (const change of [
@@ -140,6 +139,7 @@ test('attendee page has complete assets, accessible controls and a separate part
   assert.match(html, /name="email" type="email"/);
   assert.doesNotMatch(html, /name="phone"[^>]*required/);
   assert.doesNotMatch(html, /name="follow_up"[^>]*required/);
+  assert.doesNotMatch(html, /name="heard_from"|name="heard_from_other"/);
   assert.equal((html.match(/name="sessions"/g) || []).length, 4);
   assert.equal((html.match(/name="interests"/g) || []).length, 6);
   assert.match(html, /action="\/api\/demo-day-attendees"/);
