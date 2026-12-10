@@ -1,0 +1,21 @@
+/* Client Room only: separate controls never nest inside play/view buttons. */
+.content-download{position:absolute;right:9px;bottom:9px;z-index:4;display:grid;place-items:center;width:40px;height:40px;padding:0;box-sizing:border-box;border:1px solid rgba(255,255,255,.28);border-radius:10px;background:rgba(13,12,22,.93);color:#fff;cursor:pointer;text-decoration:none;box-shadow:0 3px 12px #0005;touch-action:manipulation}
+.content-download svg{width:20px;height:20px;pointer-events:none}
+.content-download:hover:not(:disabled){background:#7444d0;border-color:#c4a5ff}
+.content-download:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.content-download:disabled{opacity:.45;cursor:not-allowed}
+.content-download[aria-busy=true]{opacity:.8;cursor:progress}
+.presentation-download-item{position:relative;min-width:0}
+.presentation-download-item>.row{padding-right:60px;min-height:80px}
+.presentation-download-item>.content-download{right:0;bottom:14px}
+.video-download-item{position:relative;display:flex;flex-direction:column}
+.video-download-item>.media-body{flex:1;position:relative;padding-right:64px;min-height:65px}
+.gallery-download-item{position:relative;display:block;break-inside:avoid;margin:0 0 14px}
+.gallery-download-item>.gallery-card{margin:0}
+.gallery-download-item .gallery-caption{padding-right:58px}
+.watch-download-item{position:relative;min-width:0;display:grid;scroll-snap-align:start}
+.watch-download-item>.watch-card{width:100%;height:100%}
+.watch-download-item .watch-card-title{padding-right:58px;min-height:60px}
+.watch-download-item>.content-download{bottom:8px;right:8px}
+.watch-preview>.content-download{bottom:10px;right:10px}
+@media(max-width:560px){.content-download{width:44px;height:44px}.presentation-download-item>.row{gap:12px;padding-right:56px}.presentation-download-item>.row .row-meta{font-size:.68rem}.watch-download-item .watch-card-title{padding-right:61px}}

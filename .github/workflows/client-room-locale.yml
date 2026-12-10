@@ -7,6 +7,7 @@ on:
       - 'client-room/**'
       - 'tests/client-room-locale.test.mjs'
       - 'tests/client-room-watch-first.test.mjs'
+      - 'tests/client-room-downloads.test.mjs'
       - '.github/workflows/client-room-locale.yml'
   push:
     branches: [main]
@@ -16,6 +17,7 @@ on:
       - 'client-room/**'
       - 'tests/client-room-locale.test.mjs'
       - 'tests/client-room-watch-first.test.mjs'
+      - 'tests/client-room-downloads.test.mjs'
       - '.github/workflows/client-room-locale.yml'
 jobs:
   client-room-locale:
@@ -26,4 +28,4 @@ jobs:
         with:
           node-version: '22'
       - name: Verify visitor location and language override behaviour
-        run: node --test tests/client-room-locale.test.mjs tests/client-room-watch-first.test.mjs
+        run: node --test tests/client-room-locale.test.mjs tests/client-room-watch-first.test.mjs tests/client-room-downloads.test.mjs

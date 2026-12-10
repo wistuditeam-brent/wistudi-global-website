@@ -42,3 +42,43 @@ jobs:
           done
           echo "::error::Client Room Watch First release is not visible at the custom domain."
           exit 1
+
+  check-download-controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Verify current download UI and original downloadable media on production
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://global.wistudi.com
+          for attempt in $(seq 1 18); do
+            stamp="${GITHUB_SHA}-${attempt}"
+            if curl -fsSL --max-time 15 "$base/client-room/?release=$stamp" -o /tmp/download-en.html &&
+              curl -fsSL --max-time 15 "$base/client-room/vi/?release=$stamp" -o /tmp/download-vi.html &&
+              grep -q 'content-downloads.css?v=20261211-downloads' /tmp/download-en.html &&
+              grep -q 'content-downloads.css?v=20261211-downloads' /tmp/download-vi.html &&
+              curl -fsSL --max-time 15 "$base/client-room/cms.js?release=$stamp" -o /tmp/download-cms.js &&
+              grep -q 'presentation-download-item' /tmp/download-cms.js &&
+              grep -q 'video-download-item' /tmp/download-cms.js &&
+              grep -q 'gallery-download-item' /tmp/download-cms.js &&
+              curl -fsSL --max-time 15 "$base/client-room/watch-first.js?release=$stamp" -o /tmp/download-watch.js &&
+              grep -q 'watch-download-item' /tmp/download-watch.js &&
+              curl -fsSL --max-time 15 "$base/client-room/content-downloads.js?v=20261211-downloads&release=$stamp" -o /tmp/download-helper.js &&
+              grep -q 'assemblePresentation' /tmp/download-helper.js &&
+              grep -q 'a.download=filenameFor' /tmp/download-helper.js &&
+              curl -fsSL --max-time 15 "$base/client-room/content-downloads.css?v=20261211-downloads&release=$stamp" -o /tmp/download.css &&
+              grep -q 'bottom:9px' /tmp/download.css &&
+              curl -fsSL --max-time 20 --range 0-1023 "$base/assets/videos/demo-day-2026/interactive-flows-v1.mp4?release=$stamp" -o /tmp/download-clip.mp4 &&
+              test -s /tmp/download-clip.mp4 &&
+              curl -fsSL --max-time 20 --range 0-1023 "$base/client-room/starter-assets/assets/presentation/overview-en-pages/slide-01.pdf?release=$stamp" -o /tmp/download-slide.pdf &&
+              head -c 4 /tmp/download-slide.pdf | grep -q '%PDF' &&
+              curl -fsSL --max-time 20 --range 0-1023 "$base/client-room/starter-assets/vi/assets/presentation/overview-vi-pages/slide-01.pdf?release=$stamp" -o /tmp/download-slide-vi.pdf &&
+              head -c 4 /tmp/download-slide-vi.pdf | grep -q '%PDF'; then
+              echo "PASS: All four download-control renderers, both locales, and original MP4/PDF assets are live."
+              exit 0
+            fi
+            sleep 12
+          done
+          echo "::error::Client Room downloads are not verified on the custom domain."
+          exit 1

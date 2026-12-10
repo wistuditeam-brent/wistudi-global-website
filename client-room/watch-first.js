@@ -40,7 +40,7 @@ function element(tag, className, value) {
   return el;
 }
 
-export function renderWatchFirst(container, vietnamese) {
+export function renderWatchFirst(container, vietnamese, downloadControl = null) {
   const lang = vietnamese ? 'vi' : 'en';
   const copy = vietnamese ? {
     kicker: 'BẮT ĐẦU', heading: 'Xem để bắt đầu', intro: 'Bắt đầu tại đây với các video ngắn giúp bạn nhanh chóng khám phá Wistudi.',
@@ -87,6 +87,7 @@ export function renderWatchFirst(container, vietnamese) {
   const error = element('p', 'watch-error', copy.failed);
   error.hidden = true;
   preview.append(image, still, tint, overlay, play, error);
+  let featuredDownload = null;
   frame.append(player, preview);
   main.append(frame);
   feature.append(intro, main);
@@ -127,7 +128,11 @@ export function renderWatchFirst(container, vietnamese) {
     thumbnail.append(miniPlay);
     card.append(thumbnail, element('span', 'watch-card-title', item.title[lang]));
     card.addEventListener('click', () => select(index));
-    track.append(card);
+    if (downloadControl) {
+      const tile = element('div', 'watch-download-item');
+      tile.append(card, downloadControl({ title: item.title[lang], url: item.src, vi: vietnamese, kind: 'video' }));
+      track.append(tile);
+    } else track.append(card);
     buttons.push(card);
   }
   WATCH_VIDEOS.forEach(addCard);
@@ -159,6 +164,11 @@ export function renderWatchFirst(container, vietnamese) {
     }
     selectedTitle.textContent = item.title[lang];
     selectedDescription.textContent = item.description[lang];
+    if (downloadControl) {
+      featuredDownload?.remove();
+      featuredDownload = downloadControl({ title: item.title[lang], url: item.src, vi: vietnamese, kind: 'video' });
+      preview.append(featuredDownload);
+    }
     player.poster = item.poster || '';
     player.setAttribute('aria-label', item.title[lang]);
     play.setAttribute('aria-label', copy.play + ': ' + item.title[lang]);
@@ -166,7 +176,10 @@ export function renderWatchFirst(container, vietnamese) {
       card.classList.toggle('selected', i === selected);
       card.setAttribute('aria-pressed', String(i === selected));
     });
-    track.scrollTo({ left: buttons[selected].offsetLeft - track.offsetLeft, behavior: 'smooth' });
+    if (downloadControl) {
+      const tile = buttons[selected].parentElement;
+      track.scrollTo({ left: tile.getBoundingClientRect().left - track.getBoundingClientRect().left + track.scrollLeft, behavior: 'smooth' });
+    } else track.scrollTo({ left: buttons[selected].offsetLeft - track.offsetLeft, behavior: 'smooth' });
   }
   function start() {
     const item = WATCH_VIDEOS[selected];

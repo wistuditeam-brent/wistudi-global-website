@@ -8,7 +8,7 @@ test('Watch First is the first, default Client Room section without modifying th
   const cms = await source('../client-room/cms.js');
   assert.match(cms, /const baseCategories=\[\['watch-first',W\.watchFirst,0\],\['presentation'/);
   assert.match(cms, /active='watch-first'/);
-  assert.match(cms, /renderWatchFirst\(\$\('content'\),vi\)/);
+  assert.match(cms, /renderWatchFirst\(\$\('content'\),vi,downloadControl\)/);
   assert.match(cms, /if\(failed&&active!=='watch-first'\)/);
   assert.match(cms, /if\(active==='video'\)renderVideos\(shown\)/);
 });

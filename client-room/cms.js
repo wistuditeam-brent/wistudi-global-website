@@ -1,4 +1,5 @@
-import { renderWatchFirst } from './watch-first.js?v=20261204-flows-centered';
+import { renderWatchFirst } from './watch-first.js?v=20261204-flows-centered&release=20261211-downloads';
+import { downloadControl } from './content-downloads.js?v=20261211-downloads';
 let pdfjsLib=null,pdfjsPromise=null;
 async function ensurePdfLib(){
  if(pdfjsLib)return pdfjsLib;
@@ -94,7 +95,7 @@ function render(){
  const initialKey=viewKey(),cached=viewCache.get(initialKey);
  if(cached){$('heading').textContent=headingCache.get(initialKey)||'';$('content').replaceChildren(...cached);return}
  $('content').replaceChildren();$('heading').textContent='';
- if(active==='watch-first')renderWatchFirst($('content'),vi);
+ if(active==='watch-first')renderWatchFirst($('content'),vi,downloadControl);
   else if(active==='partner')renderPartners();
  else if(active.startsWith('section:'))renderCustomSection(active.slice(8));
  else{
@@ -111,7 +112,7 @@ function renderPresentations(list){
  const wrap=document.createElement('div');wrap.className='presentation-layout';
  const intro=document.createElement('section');intro.className='presentation-copy';intro.append(text('div',W.private,'kicker'),text('h2',W.presentations,'big-title'),text('p',W.choose,'copy'));
  const rows=document.createElement('div');rows.className='list';
- for(const item of list){const d=deckMeta(item),b=document.createElement('button');b.className='row';const left=document.createElement('span');left.append(text('span',item.title,'row-title'));if(item.description)left.append(text('span',item.description,'row-note'));const meta=text('span',d.pages?d.pages+' '+W.slides:W.presentations,'row-meta');b.append(left,meta);b.onclick=()=>showContents(d);rows.append(b)}
+ for(const item of list){const d=deckMeta(item),b=document.createElement('button');b.className='row';const left=document.createElement('span');left.append(text('span',item.title,'row-title'));if(item.description)left.append(text('span',item.description,'row-note'));const meta=text('span',d.pages?d.pages+' '+W.slides:W.presentations,'row-meta');b.append(left,meta);b.onclick=()=>showContents(d);const row=document.createElement('div');row.className='presentation-download-item';row.append(b,downloadControl({title:item.title,url:d.url,pages:d.type==='pages'?d.pages:0,base:d.base,vi,kind:'presentation'}));rows.append(row)}
  wrap.append(intro,rows);$('content').append(wrap);
 }
 async function showContents(deck){
@@ -211,7 +212,7 @@ function makeVideoCard(item){
  }
  const body=document.createElement('div');body.className='media-body';body.append(text('h3',item.title));if(item.description)body.append(text('p',item.description));
  if(source.kind==='link'){const a=text('a',vi?'Mở video':'Open video','action');a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';body.append(a)}
- card.append(body);return card;
+ body.append(downloadControl({title:item.title,url:item.asset_url,vi,kind:'video',externalEmbed:source.kind!=='video'}));card.classList.add('video-download-item');card.append(body);return card;
 }
 function renderVideos(list){
  const groups=videoGroups.filter(g=>list.some(i=>i.video_group_id===g.id));
@@ -239,7 +240,7 @@ function renderGallery(list){
  const cat=available.find(c=>c.slug===galleryCategory)||available[0];const shown=list.filter(i=>gallerySlug(i)===galleryCategory);
  const head=document.createElement('div');head.className='gallery-head';const left=document.createElement('div');left.append(text('div',W.gallery,'kicker'),text('h2',cat?.label||W.gallery));const count=text('div',shown.length+' '+W.images,'gallery-count');left.append(count);const desc=document.createElement('div');desc.className='gallery-description';(cat?.desc||[]).forEach((line,i)=>{const p=document.createElement('p');if(cat.strong?.includes(i)){const strong=document.createElement('strong');strong.textContent=line;p.append(strong)}else p.textContent=line;desc.append(p)});head.append(left,desc);
  const grid=document.createElement('div');grid.className='gallery-grid';
- for(const item of shown){const url=safeUrl(item.asset_url);if(!url)continue;const b=document.createElement('button');b.className='gallery-card';const img=document.createElement('img');img.src=url;img.alt=item.title;img.loading='lazy';const cap=text('span',item.title,'gallery-caption');b.append(img,cap);b.onclick=()=>openLightbox(url,item.title);grid.append(b)}
+ for(const item of shown){const url=safeUrl(item.asset_url);if(!url)continue;const b=document.createElement('button');b.className='gallery-card';const img=document.createElement('img');img.src=url;img.alt=item.title;img.loading='lazy';const cap=text('span',item.title,'gallery-caption');b.append(img,cap);b.onclick=()=>openLightbox(url,item.title);const tile=document.createElement('div');tile.className='gallery-download-item';tile.append(b,downloadControl({title:item.title,url,vi,kind:'gallery'}));grid.append(tile)}
  $('heading').textContent='';$('content').replaceChildren(chips,head,grid);
 }
 function openLightbox(url,caption){$('lightboxImage').src=url;$('lightboxImage').alt=caption;$('lightboxCaption').textContent=caption;$('lightbox').hidden=false}
