@@ -10,13 +10,6 @@ on:
       - 'room-management/migrations/**'
       - 'assets/videos/demo-day-2026/**'
       - 'assets/images/demo-day-2026/videos/**'
-      - 'functions/api/demo-day-attendees.js'
-      - 'functions/api/demo-day-partners.js'
-      - 'functions/api/demo-day-registrations.js'
-      - 'functions/_lib/demo-day-registration-*.js'
-      - 'migrations/0001_demo_day_registrations.sql'
-      - 'demo-day-2026/registrations/**'
-      - 'docs/events/demo-day-registration-storage.md'
       - '.github/workflows/deploy-client-room-cloudflare.yml'
   workflow_dispatch:
 permissions:
@@ -83,7 +76,7 @@ jobs:
           PROJECT: ${{ steps.locate.outputs.project }}
         run: |
           set -euo pipefail
-          npx --yes wrangler@4 pages deploy . --project-name="$PROJECT" --branch=main --commit-hash="$GITHUB_SHA" --commit-message="Deploy Wistudi global website revision $GITHUB_SHA"
+          npx --yes wrangler@4 pages deploy . --project-name="$PROJECT" --branch=main --commit-hash="$GITHUB_SHA" --commit-message="Client Room: Interactive Flows and centered play button"
       - name: Check the published Room Manager, Client Room and real MP4
         shell: bash
         run: |
