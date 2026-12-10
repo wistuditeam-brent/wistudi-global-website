@@ -1,4 +1,4 @@
-name: Deploy Wistudi Client Room to Cloudflare Pages
+name: Deploy Wistudi Global Website to Cloudflare Pages
 on:
   push:
     branches: [main]
@@ -10,6 +10,11 @@ on:
       - 'room-management/migrations/**'
       - 'assets/videos/demo-day-2026/**'
       - 'assets/images/demo-day-2026/videos/**'
+      - 'index.html'
+      - 'assets/css/partner-carousel.css'
+      - 'assets/js/partner-carousel.js'
+      - 'assets/images/partner-ecosystem/**'
+      - 'assets/i18n/*-extra.json'
       - '.github/workflows/deploy-client-room-cloudflare.yml'
   workflow_dispatch:
 permissions:
@@ -76,8 +81,8 @@ jobs:
           PROJECT: ${{ steps.locate.outputs.project }}
         run: |
           set -euo pipefail
-          npx --yes wrangler@4 pages deploy . --project-name="$PROJECT" --branch=main --commit-hash="$GITHUB_SHA" --commit-message="Client Room: Interactive Flows and centered play button"
-      - name: Check the published Room Manager, Client Room and real MP4
+          npx --yes wrangler@4 pages deploy . --project-name="$PROJECT" --branch=main --commit-hash="$GITHUB_SHA" --commit-message="Publish global website updates"
+      - name: Check the published Client Room and homepage
         shell: bash
         run: |
           set -euo pipefail
@@ -90,8 +95,14 @@ jobs:
               && curl --fail --location --silent --show-error --max-time 20 "${base}/document-signing/signing.js?release=${GITHUB_SHA}" > /tmp/signing.js \
               && grep -q 'function clearSelection' /tmp/signing.js \
               && curl --fail --location --silent --show-error --max-time 20 --range 0-1023 "${base}/assets/videos/demo-day-2026/interactive-flows-v1.mp4?release=${GITHUB_SHA}" -o /tmp/flows-sample.mp4 \
-              && test -s /tmp/flows-sample.mp4; then
-              echo "SUCCESS: Live Room Manager, Client Room and Interactive Flows MP4 verified."
+              && test -s /tmp/flows-sample.mp4 \
+              && curl --fail --location --silent --show-error --max-time 20 "${base}/?release=${GITHUB_SHA}&attempt=${attempt}" > /tmp/home.html \
+              && grep -q 'id="partner-ecosystem-title"' /tmp/home.html \
+              && curl --fail --location --silent --show-error --max-time 20 "${base}/assets/css/partner-carousel.css?release=${GITHUB_SHA}" > /tmp/partner.css \
+              && grep -q 'partner-ecosystem-track' /tmp/partner.css \
+              && curl --fail --location --silent --show-error --max-time 20 "${base}/assets/images/partner-ecosystem/edunexus.webp?release=${GITHUB_SHA}" -o /tmp/partner-logo.webp \
+              && test -s /tmp/partner-logo.webp; then
+              echo "SUCCESS: Live Client Room, homepage carousel, and partner logo verified."
               exit 0
             fi
             sleep 10
