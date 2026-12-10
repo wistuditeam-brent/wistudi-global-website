@@ -81,6 +81,7 @@
     payload.interests = fields.getAll('interests');
     payload.follow_up = fields.get('follow_up') === 'on';
     payload.consent = fields.get('consent') === 'on';
+    payload.analytics_visit = window.__WS_DEMO_ANALYTICS__?.visit() || '';
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 25000);
     try {
