@@ -24,7 +24,7 @@ export function parseRegistration(row) {
 
 function csvCell(value) {
   let text = Array.isArray(value) ? value.join('; ') : value == null ? '' : String(value);
-  if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
+  if (/^[\s]*[=+@-]/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 }
 
@@ -34,7 +34,7 @@ export function csvResponse(registrations, type) {
     key === 'form_type' ? row.type : key === 'created_at' ? row.submitted_at : row[key]
   )).join(','));
   const filename = type === 'all' ? 'wistudi-demo-day-registrations.csv' : 'wistudi-demo-day-' + type + '-registrations.csv';
-  return new Response([header,...rows].join('\\r\\n'), { status:200, headers:{
+  return new Response([header,...rows].join('\r\n'), { status:200, headers:{
     'Content-Type':'text/csv; charset=utf-8',
     'Content-Disposition':'attachment; filename="' + filename + '"',
     'Cache-Control':'no-store',
