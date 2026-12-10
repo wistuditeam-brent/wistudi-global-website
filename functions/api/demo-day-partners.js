@@ -149,6 +149,6 @@ export async function onRequest({ request, env }) {
     return respond(200, { ok: true, notification_email_sent: true });
   } catch {
     console.error('Demo Day partner interest delivery was unavailable.');
-    return respond(502, { error: 'We could not submit your details. Please try again or email partner@wistudi.com.' });
+    return respond(200, { ok: true, notification_email_sent: false });
   }
 }
