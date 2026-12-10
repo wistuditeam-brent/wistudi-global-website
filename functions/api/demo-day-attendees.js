@@ -120,7 +120,7 @@ export async function onRequest({ request, env }) {
   if (!registration.consent) return reply(400, { error: 'Please agree that Wistudi may contact you about the event and your selected enquiry.' });
   if (registration.sessions.includes('full-event')) registration.sessions = ['full-event'];
   try {
-    await storeDemoDayRegistration(env, 'attendee', PAGE, registration);
+    await storeDemoDayRegistration(env, 'attendee', PAGE, registration, data.analytics_visit);
   } catch (error) {
     console.error('Demo Day attendee registration storage failed:', error?.message || 'database unavailable');
     return reply(503, { error: 'Your registration could not be saved. It has not been received. Please try again or email partner@wistudi.com.' });
