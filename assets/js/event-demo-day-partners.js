@@ -57,7 +57,7 @@
       }
       form.reset();
       syncReferralOther();
-      message('success', 'Thank you. Your partner interest has been received. The Wistudi team will contact you to discuss your product and next steps. Showcase participation is agreed after review.');
+      message('success', 'Thank you. Your partner interest has been received. The Wistudi team will contact you to discuss your product and next steps. Showcase participation is agreed after review.' + (data.confirmation_email_accepted ? '' : ' Your details are saved, but we could not send the confirmation email.'));
       status.focus({ preventScroll: true });
     } catch (error) {
       message('error', error.name === 'AbortError'
