@@ -89,7 +89,7 @@ export async function onRequest({ request, env }) {
   if (registration.heard_from !== 'other') registration.heard_from_other = '';
   if (!registration.consent) return respond(400, { error: 'Please agree that Wistudi may contact you about this request.' });
   try {
-    await storeDemoDayRegistration(env, 'partner', PAGE, registration);
+    await storeDemoDayRegistration(env, 'partner', PAGE, registration, data.analytics_visit);
   } catch (error) {
     console.error('Demo Day partner registration storage failed:', error?.message || 'database unavailable');
     return respond(503, { error: 'Your details could not be saved, so Wistudi has not received the application. Please try again or email partner@wistudi.com.' });
