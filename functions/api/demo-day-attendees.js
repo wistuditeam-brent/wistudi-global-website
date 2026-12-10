@@ -1,4 +1,5 @@
 import { storeDemoDayRegistration } from '../_lib/demo-day-registration-store.js';
+import { sendDemoDayEmail } from '../_lib/demo-day-email.js';
 const EVENT = 'Wistudi Demo Day 2026';
 const PAGE = 'https://global.wistudi.com/demo-day-2026/';
 const MAX_BODY = 16384;
@@ -70,11 +71,6 @@ function choices(value, options, required = false) {
   return required && !selected.length ? null : selected;
 }
 
-async function idempotencyKey(registration) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(registration)));
-  return 'demo-day-attendee-2026-' + Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
-}
-
 export async function onRequest({ request, env }) {
   let locale = /^vi(?:-|,|;|$)/i.test(request.headers.get('accept-language') || '') ? 'vi' : 'en';
   const reply = (status, payload) => respond(status, payload, locale);
@@ -129,9 +125,23 @@ export async function onRequest({ request, env }) {
     console.error('Demo Day attendee registration storage failed:', error?.message || 'database unavailable');
     return reply(503, { error: 'Your registration could not be saved. It has not been received. Please try again or email partner@wistudi.com.' });
   }
-  if (!String(env.RESEND_API_KEY || '').trim()) return reply(200, { ok: true, notification_email_sent: false });
+  const confirmation = registration.locale === 'vi' ? [
+    `Xin chào ${registration.name},`, '',
+    'Wistudi đã nhận đăng ký tham dự Wistudi Demo Day 2026 của bạn.',
+    'Thời gian: 14:00–16:00, ngày 17 tháng 12 năm 2026 (giờ Việt Nam, GMT+7).',
+    'Hình thức: Trực tuyến. Chương trình được trình bày bằng tiếng Anh.',
+    'Chúng tôi sẽ gửi đường dẫn tham gia đến địa chỉ email này khi gần đến ngày sự kiện.',
+    `Trang sự kiện: ${PAGE}`
+  ].join('\n') : [
+    `Hi ${registration.name},`, '',
+    'We have received your registration for Wistudi Demo Day 2026.',
+    'When: 17 December 2026, 14:00–16:00 Vietnam time (GMT+7).',
+    'Where: Online. The event will be presented in English.',
+    'We will email the joining link to this address closer to the event.',
+    `Event page: ${PAGE}`
+  ].join('\n');
 
-  const text = [
+  const notification = [
     `${EVENT} — attendee registration`, '',
     `Name: ${registration.name}`,
     `Preferred correspondence language: ${registration.locale === 'vi' ? 'Tiếng Việt' : 'English'}`,
@@ -147,36 +157,26 @@ export async function onRequest({ request, env }) {
     'Event: 17 December 2026, 14:00–16:00 Vietnam time (GMT+7).',
     'Online · English · Free with registration.',
     'Send the joining link to the attendee by email closer to 17 December.',
-    'Registration is for event attendance. Organisation enquiries are optional and require a separate follow-up.',
     `Event page: ${PAGE}`
   ].join('\n');
-  try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
-        'Content-Type': 'application/json',
-        'Idempotency-Key': await idempotencyKey(registration)
-      },
-      body: JSON.stringify({
-        from: env.EVENTS_FROM_EMAIL || env.CONTACT_FROM_EMAIL || 'Wistudi Events <events@send.wistudi.com>',
-        to: [env.DEMO_DAY_ATTENDEES_TO_EMAIL || env.DEMO_DAY_PARTNERS_TO_EMAIL || 'partner@wistudi.com'],
-        reply_to: registration.email,
-        subject: `${EVENT} — new attendee registration`,
-        text,
-        tags: [{ name: 'category', value: 'demo-day-attendee-registration' }]
-      }),
-      signal: AbortSignal.timeout(15000)
-    });
-    if (!response.ok) {
-      console.error('Demo Day attendee registration delivery failed:', response.status);
-      return reply(200, { ok: true, notification_email_sent: false });
-    }
-    const provider = await response.json().catch(() => ({}));
-    if (!provider.id) return reply(200, { ok: true, notification_email_sent: false });
-    return reply(200, { ok: true, notification_email_sent: true });
-  } catch {
-    console.error('Demo Day attendee registration delivery was unavailable.');
-    return reply(200, { ok: true, notification_email_sent: false });
-  }
+
+  const [confirmationAccepted, notificationAccepted] = await Promise.all([
+    sendDemoDayEmail(env, {
+      to: registration.email,
+      replyTo: env.DEMO_DAY_REPLY_TO_EMAIL || undefined,
+      subject: registration.locale === 'vi' ? 'đã nhận đăng ký tham dự của bạn' : 'registration received',
+      text: confirmation,
+      category: 'demo-day-attendee-confirmation',
+      registration
+    }),
+    sendDemoDayEmail(env, {
+      to: env.DEMO_DAY_ATTENDEES_TO_EMAIL || env.DEMO_DAY_PARTNERS_TO_EMAIL || 'partner@wistudi.com',
+      replyTo: registration.email,
+      subject: 'new attendee registration',
+      text: notification,
+      category: 'demo-day-attendee-notification',
+      registration
+    })
+  ]);
+  return reply(200, { ok: true, confirmation_email_accepted: confirmationAccepted, notification_email_accepted: notificationAccepted });
 }
