@@ -1,4 +1,5 @@
 import { storeDemoDayRegistration } from '../_lib/demo-day-registration-store.js';
+import { sendDemoDayEmail } from '../_lib/demo-day-email.js';
 const EVENT = 'Wistudi Demo Day 2026';
 const PAGE = 'https://global.wistudi.com/demo-day-2026/partners/';
 const MAX_BODY = 16384;
@@ -35,12 +36,6 @@ function field(data, name, max) {
   if (typeof data[name] !== 'string') return '';
   const value = data[name].trim();
   return value.length <= max ? value : '';
-}
-
-async function idempotencyKey(registration) {
-  const bytes = new TextEncoder().encode(JSON.stringify(registration));
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return 'demo-day-2026-' + Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
 export async function onRequest({ request, env }) {
@@ -99,11 +94,19 @@ export async function onRequest({ request, env }) {
     console.error('Demo Day partner registration storage failed:', error?.message || 'database unavailable');
     return respond(503, { error: 'Your details could not be saved, so Wistudi has not received the application. Please try again or email partner@wistudi.com.' });
   }
-  if (!String(env.RESEND_API_KEY || '').trim()) return respond(200, { ok: true, notification_email_sent: false });
+  const confirmation = [
+    `Hi ${registration.name},`, '',
+    'We have received your Wistudi Demo Day 2026 partner interest request.',
+    `Company: ${registration.company}`,
+    `Interest: ${INTERESTS[registration.interest]}`, '',
+    'Our team will review the details and contact you about next steps.',
+    'A showcase slot is confirmed only after we agree it with you.',
+    'The online event is on 17 December 2026, 14:00–16:00 Vietnam time (GMT+7).',
+    `Partner page: ${PAGE}`
+  ].join('\n');
 
-  const text = [
-    `${EVENT} — partner interest`,
-    '',
+  const notification = [
+    `${EVENT} — partner interest`, '',
     `Name: ${registration.name}`,
     `Email: ${registration.email}`,
     `Company: ${registration.company}`,
@@ -112,43 +115,31 @@ export async function onRequest({ request, env }) {
     `LTI support: ${LTI[registration.lti]}`,
     `Participation interest: ${INTERESTS[registration.interest]}`,
     `How they heard about Wistudi: ${HEARD_FROM[registration.heard_from]}${registration.heard_from === 'other' ? ` — ${registration.heard_from_other}` : ''}`,
-    'Contact permission: Agreed',
-    '',
+    'Contact permission: Agreed', '',
     'About the product:',
-    registration.description,
-    '',
+    registration.description, '',
     `Event page: ${PAGE}`,
     'Event: 17 December 2026, 14:00–16:00 Vietnam time (GMT+7).',
     'This is a partner interest request. Showcase participation has not yet been confirmed.'
   ].join('\n');
 
-  try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
-        'Content-Type': 'application/json',
-        'Idempotency-Key': await idempotencyKey(registration)
-      },
-      body: JSON.stringify({
-        from: env.EVENTS_FROM_EMAIL || env.CONTACT_FROM_EMAIL || 'Wistudi Events <events@send.wistudi.com>',
-        to: [env.DEMO_DAY_PARTNERS_TO_EMAIL || 'partner@wistudi.com'],
-        reply_to: registration.email,
-        subject: `${EVENT} — new partner interest`,
-        text,
-        tags: [{ name: 'category', value: 'demo-day-partner-interest' }]
-      }),
-      signal: AbortSignal.timeout(15000)
-    });
-    if (!response.ok) {
-      console.error('Demo Day partner interest delivery failed:', response.status);
-      return respond(200, { ok: true, notification_email_sent: false });
-    }
-    const provider = await response.json().catch(() => ({}));
-    if (!provider.id) return respond(200, { ok: true, notification_email_sent: false });
-    return respond(200, { ok: true, notification_email_sent: true });
-  } catch {
-    console.error('Demo Day partner interest delivery was unavailable.');
-    return respond(200, { ok: true, notification_email_sent: false });
-  }
+  const [confirmationAccepted, notificationAccepted] = await Promise.all([
+    sendDemoDayEmail(env, {
+      to: registration.email,
+      replyTo: env.DEMO_DAY_REPLY_TO_EMAIL || undefined,
+      subject: 'partner interest received',
+      text: confirmation,
+      category: 'demo-day-partner-confirmation',
+      registration
+    }),
+    sendDemoDayEmail(env, {
+      to: env.DEMO_DAY_PARTNERS_TO_EMAIL || 'partner@wistudi.com',
+      replyTo: registration.email,
+      subject: 'new partner interest',
+      text: notification,
+      category: 'demo-day-partner-notification',
+      registration
+    })
+  ]);
+  return respond(200, { ok: true, confirmation_email_accepted: confirmationAccepted, notification_email_accepted: notificationAccepted });
 }
