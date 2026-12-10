@@ -52,11 +52,7 @@
 }
 
 .partner-ecosystem-track.is-ready {
-  animation: partner-ecosystem-scroll 26s linear infinite;
-}
-
-.partner-ecosystem-viewport:focus-within .partner-ecosystem-track {
-  animation-play-state: paused;
+  animation: partner-ecosystem-scroll 22s linear infinite;
 }
 
 .partner-ecosystem-group {
