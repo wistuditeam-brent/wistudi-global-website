@@ -1,3 +1,4 @@
+import { storeDemoDayRegistration } from '../_lib/demo-day-registration-store.js';
 const EVENT = 'Wistudi Demo Day 2026';
 const PAGE = 'https://global.wistudi.com/demo-day-2026/partners/';
 const MAX_BODY = 16384;
@@ -92,7 +93,13 @@ export async function onRequest({ request, env }) {
   if (registration.heard_from === 'other' && !registration.heard_from_other) return respond(400, { error: 'Please specify how you heard about Wistudi.' });
   if (registration.heard_from !== 'other') registration.heard_from_other = '';
   if (!registration.consent) return respond(400, { error: 'Please agree that Wistudi may contact you about this request.' });
-  if (!String(env.RESEND_API_KEY || '').trim()) return respond(503, { error: 'The registration service is temporarily unavailable. Please contact partner@wistudi.com.' });
+  try {
+    await storeDemoDayRegistration(env, 'partner', PAGE, registration);
+  } catch (error) {
+    console.error('Demo Day partner registration storage failed:', error?.message || 'database unavailable');
+    return respond(503, { error: 'Your details could not be saved, so Wistudi has not received the application. Please try again or email partner@wistudi.com.' });
+  }
+  if (!String(env.RESEND_API_KEY || '').trim()) return respond(200, { ok: true, notification_email_sent: false });
 
   const text = [
     `${EVENT} — partner interest`,
@@ -135,11 +142,11 @@ export async function onRequest({ request, env }) {
     });
     if (!response.ok) {
       console.error('Demo Day partner interest delivery failed:', response.status);
-      return respond(502, { error: 'We could not submit your details. Please try again or email partner@wistudi.com.' });
+      return respond(200, { ok: true, notification_email_sent: false });
     }
     const provider = await response.json().catch(() => ({}));
-    if (!provider.id) return respond(502, { error: 'The registration service could not confirm receipt. Please try again or email partner@wistudi.com.' });
-    return respond(200, { ok: true });
+    if (!provider.id) return respond(200, { ok: true, notification_email_sent: false });
+    return respond(200, { ok: true, notification_email_sent: true });
   } catch {
     console.error('Demo Day partner interest delivery was unavailable.');
     return respond(502, { error: 'We could not submit your details. Please try again or email partner@wistudi.com.' });

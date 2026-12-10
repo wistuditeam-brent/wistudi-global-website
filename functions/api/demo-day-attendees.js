@@ -1,3 +1,4 @@
+import { storeDemoDayRegistration } from '../_lib/demo-day-registration-store.js';
 const EVENT = 'Wistudi Demo Day 2026';
 const PAGE = 'https://global.wistudi.com/demo-day-2026/';
 const MAX_BODY = 16384;
@@ -41,7 +42,8 @@ const VI_ERRORS = Object.freeze({
   "Registration is temporarily unavailable. Please contact partner@wistudi.com.": "Hệ thống đăng ký tạm thời chưa khả dụng. Vui lòng liên hệ partner@wistudi.com.",
   "We could not complete your registration. Please try again or email partner@wistudi.com.": "Chưa thể hoàn tất đăng ký. Vui lòng thử lại hoặc gửi email đến partner@wistudi.com.",
   "The registration service could not confirm receipt. Please try again or email partner@wistudi.com.": "Hệ thống chưa xác nhận đã nhận đăng ký. Vui lòng thử lại hoặc gửi email đến partner@wistudi.com.",
-  "Please choose English or Vietnamese.": "Vui lòng chọn tiếng Anh hoặc tiếng Việt."
+  "Please choose English or Vietnamese.": "Vui lòng chọn tiếng Anh hoặc tiếng Việt.",
+  "Your registration could not be saved. It has not been received. Please try again or email partner@wistudi.com.": "Không thể lưu đăng ký nên Wistudi chưa nhận được thông tin của bạn. Vui lòng thử lại hoặc gửi email đến partner@wistudi.com."
 });
 
 const respond = (status, payload, locale) => new Response(JSON.stringify(payload.error && locale === 'vi' ? { ...payload, error: VI_ERRORS[payload.error] || payload.error } : payload), {
@@ -121,7 +123,13 @@ export async function onRequest({ request, env }) {
   if (data.follow_up !== undefined && typeof data.follow_up !== 'boolean') return reply(400, { error: 'Please check your follow-up preference.' });
   if (!registration.consent) return reply(400, { error: 'Please agree that Wistudi may contact you about the event and your selected enquiry.' });
   if (registration.sessions.includes('full-event')) registration.sessions = ['full-event'];
-  if (!String(env.RESEND_API_KEY || '').trim()) return reply(503, { error: 'Registration is temporarily unavailable. Please contact partner@wistudi.com.' });
+  try {
+    await storeDemoDayRegistration(env, 'attendee', PAGE, registration);
+  } catch (error) {
+    console.error('Demo Day attendee registration storage failed:', error?.message || 'database unavailable');
+    return reply(503, { error: 'Your registration could not be saved. It has not been received. Please try again or email partner@wistudi.com.' });
+  }
+  if (!String(env.RESEND_API_KEY || '').trim()) return reply(200, { ok: true, notification_email_sent: false });
 
   const text = [
     `${EVENT} — attendee registration`, '',
@@ -162,11 +170,11 @@ export async function onRequest({ request, env }) {
     });
     if (!response.ok) {
       console.error('Demo Day attendee registration delivery failed:', response.status);
-      return reply(502, { error: 'We could not complete your registration. Please try again or email partner@wistudi.com.' });
+      return reply(200, { ok: true, notification_email_sent: false });
     }
     const provider = await response.json().catch(() => ({}));
-    if (!provider.id) return reply(502, { error: 'The registration service could not confirm receipt. Please try again or email partner@wistudi.com.' });
-    return reply(200, { ok: true });
+    if (!provider.id) return reply(200, { ok: true, notification_email_sent: false });
+    return reply(200, { ok: true, notification_email_sent: true });
   } catch {
     console.error('Demo Day attendee registration delivery was unavailable.');
     return reply(502, { error: 'We could not complete your registration. Please try again or email partner@wistudi.com.' });
