@@ -4,8 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { webcrypto } from 'node:crypto';
 
 globalThis.crypto ??= webcrypto;
-const source = await readFile(new URL('../functions/api/demo-day-partners.js', import.meta.url), 'utf8');
-const { onRequest } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+import { onRequest } from '../functions/api/demo-day-partners.js';
+function mockDb(writes = []) { return { prepare(sql) { return { bind(...params) { return { async run() { writes.push({ sql, params }); return { success: true }; } }; } }; } }; }
 const valid = {
   name: 'Sample Partner', email: 'PARTNER@example.test', company: 'Example Learning', role: 'Product lead',
   website: 'https://example.test/tool', lti: 'unknown', interest: 'showcase', description: '3D learning across science subjects.',
@@ -17,7 +17,7 @@ function call(data = valid, options = {}) {
     method: options.method || 'POST',
     headers: { 'Content-Type': 'application/json', Origin: 'https://global.wistudi.com', ...options.headers },
     ...(options.method === 'GET' ? {} : { body: options.raw ?? JSON.stringify(data) })
-  }), env: options.env ?? { RESEND_API_KEY: 'mock-key' } });
+  }), env: options.env ?? { RESEND_API_KEY: 'mock-key', DEMO_DAY_REGISTRATIONS_DB: mockDb() } });
 }
 
 test('partner registrations deliver every field to the event team and preserve the event identity', async () => {
@@ -30,9 +30,9 @@ test('partner registrations deliver every field to the event team and preserve t
   try {
     const response = await call();
     assert.equal(response.status, 200);
-    assert.deepEqual(await response.json(), { ok: true });
-    assert.equal(deliveries.length, 1);
-    const delivery = deliveries[0];
+    assert.deepEqual(await response.json(), { ok: true, confirmation_email_accepted: true, notification_email_accepted: true });
+    assert.equal(deliveries.length, 2);
+    const delivery = deliveries[1];
     assert.equal(delivery.target, 'https://api.resend.com/emails');
     assert.deepEqual(delivery.body.to, ['partner@wistudi.com']);
     assert.equal(delivery.body.reply_to, 'partner@example.test');
@@ -40,11 +40,11 @@ test('partner registrations deliver every field to the event team and preserve t
     for (const text of ['Example Learning', 'Product lead', 'https://example.test/tool', 'Not sure yet', 'Showcase my product', 'How they heard about Wistudi: Wistudi Publishing', valid.description, 'Contact permission: Agreed', '/demo-day-2026/partners/', 'Showcase participation has not yet been confirmed']) {
       assert.ok(delivery.body.text.includes(text), `Missing registration detail: ${text}`);
     }
-    assert.match(delivery.init.headers['Idempotency-Key'], /^demo-day-2026-[a-f0-9]{64}$/);
+    assert.match(delivery.init.headers['Idempotency-Key'], /^demo-day-2026-demo-day-partner-notification-[a-f0-9]{64}$/);
     await call();
-    assert.equal(deliveries[1].init.headers['Idempotency-Key'], delivery.init.headers['Idempotency-Key']);
+    assert.equal(deliveries[3].init.headers['Idempotency-Key'], delivery.init.headers['Idempotency-Key']);
     await call({ ...valid, description: 'An updated product description.' });
-    assert.notEqual(deliveries[2].init.headers['Idempotency-Key'], delivery.init.headers['Idempotency-Key']);
+    assert.notEqual(deliveries[5].init.headers['Idempotency-Key'], delivery.init.headers['Idempotency-Key']);
     assert.equal(response.headers.get('cache-control'), 'no-store');
   } finally { globalThis.fetch = original; }
 });
@@ -74,16 +74,31 @@ test('invalid registrations are rejected before any external request', async () 
   } finally { globalThis.fetch = original; }
 });
 
-test('provider failures and absent configuration never report a successful registration', async () => {
+test('registration is stored before delivery, even when the provider fails', async () => {
   const original = globalThis.fetch;
+  const writes = [];
+  const env = { RESEND_API_KEY: 'mock', DEMO_DAY_REGISTRATIONS_DB: mockDb(writes) };
   try {
     assert.equal((await call(valid, { env: {} })).status, 503);
-    globalThis.fetch = async () => new Response('Unavailable', { status: 500 });
-    assert.equal((await call()).status, 502);
+    let deliveries = 0;
+    globalThis.fetch = async () => { assert.ok(writes.length > 0); deliveries++; return new Response('Unavailable', { status: 500 }); };
+    let response = await call(valid, { env });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { ok: true, confirmation_email_accepted: false, notification_email_accepted: false });
+    assert.equal(writes.length, 1);
+    assert.equal(deliveries, 2);
+    assert.equal(writes[0].params[3], 'partner');
+    const saved = JSON.parse(writes[0].params[7]);
+    assert.equal(saved.email, valid.email.toLowerCase());
+    assert.equal(saved.name, valid.name);
+    assert.equal(saved.consent, true);
     globalThis.fetch = async () => { throw new Error('network'); };
-    assert.equal((await call()).status, 502);
-    globalThis.fetch = async () => Response.json({});
-    assert.equal((await call()).status, 502);
+    assert.equal((await call(valid, { env })).status, 200);
+    assert.equal(writes.length, 2);
+    assert.equal((await call(valid, { env: { DEMO_DAY_REGISTRATIONS_DB: mockDb() } })).status, 200);
+    globalThis.fetch = async () => { assert.fail('Must not send if storage failed'); };
+    const unavailable = { prepare() { return { bind() { return { async run() { throw new Error('database unavailable'); } }; } }; } };
+    assert.equal((await call(valid, { env: { RESEND_API_KEY: 'mock', DEMO_DAY_REGISTRATIONS_DB: unavailable } })).status, 503);
   } finally { globalThis.fetch = original; }
 });
 
