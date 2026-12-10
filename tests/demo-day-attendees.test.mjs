@@ -4,8 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { webcrypto } from 'node:crypto';
 
 globalThis.crypto ??= webcrypto;
-const source = await readFile(new URL('../functions/api/demo-day-attendees.js', import.meta.url), 'utf8');
-const { onRequest } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+import { onRequest } from '../functions/api/demo-day-attendees.js';
+function mockDb(writes = []) { return { prepare(sql) { return { bind(...params) { return { async run() { writes.push({ sql, params }); return { success: true }; } }; } }; } }; }
 const valid = {
   name: 'Test Attendee', email: 'ATTENDEE@example.test', phone: '+84 000 000 000',
   organisation: 'Example College', role: 'Learning design lead', organisation_type: 'higher-education',
@@ -17,7 +17,7 @@ function call(data = valid, options = {}) {
     method: options.method || 'POST',
     headers: { 'Content-Type': 'application/json', Origin: 'https://global.wistudi.com', ...options.headers },
     ...(options.method === 'GET' ? {} : { body: options.raw ?? JSON.stringify(data) })
-  }), env: options.env ?? { RESEND_API_KEY: 'mock-key' } });
+  }), env: options.env ?? { RESEND_API_KEY: 'mock-key', DEMO_DAY_REGISTRATIONS_DB: mockDb() } });
 }
 
 test('registration preserves all attendance and organisation preferences in the event-team record', async () => {
@@ -30,9 +30,9 @@ test('registration preserves all attendance and organisation preferences in the 
   try {
     const response = await call();
     assert.equal(response.status, 200);
-    assert.deepEqual(await response.json(), { ok: true });
-    assert.equal(deliveries.length, 1);
-    const { url, body, init } = deliveries[0];
+    assert.deepEqual(await response.json(), { ok: true, confirmation_email_accepted: true, notification_email_accepted: true });
+    assert.equal(deliveries.length, 2);
+    const { url, body, init } = deliveries[1];
     assert.equal(url, 'https://api.resend.com/emails');
     assert.deepEqual(body.to, ['partner@wistudi.com']);
     assert.equal(body.reply_to, 'attendee@example.test');
@@ -43,13 +43,13 @@ test('registration preserves all attendance and organisation preferences in the 
       'Organisation follow-up requested: Yes', 'Contact permission: Agreed',
       '17 December 2026, 14:00–16:00', 'Send the joining link to the attendee by email closer to 17 December.',
       'https://global.wistudi.com/demo-day-2026/']) assert.ok(body.text.includes(text), text);
-    assert.match(init.headers['Idempotency-Key'], /^demo-day-attendee-2026-[a-f0-9]{64}$/);
+    assert.match(init.headers['Idempotency-Key'], /^demo-day-2026-demo-day-attendee-notification-[a-f0-9]{64}$/);
     assert.equal(response.headers.get('cache-control'), 'no-store');
     // Reordered checkbox selections are the same registration, so retries cannot duplicate delivery.
     await call({ ...valid, sessions: [...valid.sessions].reverse(), interests: [...valid.interests].reverse() });
-    assert.equal(deliveries[1].init.headers['Idempotency-Key'], init.headers['Idempotency-Key']);
+    assert.equal(deliveries[3].init.headers['Idempotency-Key'], init.headers['Idempotency-Key']);
     await call({ ...valid, follow_up: false });
-    assert.notEqual(deliveries[2].init.headers['Idempotency-Key'], init.headers['Idempotency-Key']);
+    assert.notEqual(deliveries[5].init.headers['Idempotency-Key'], init.headers['Idempotency-Key']);
   } finally { globalThis.fetch = original; }
 });
 
@@ -64,7 +64,7 @@ test('people can register to attend without an optional phone, interest or sales
     assert.match(saved.text, /Sessions: Full event\n/);
     assert.match(saved.text, /Areas of interest: None selected/);
     assert.match(saved.text, /Organisation follow-up requested: No/);
-    await call(valid, { env: { RESEND_API_KEY: 'mock', DEMO_DAY_ATTENDEES_TO_EMAIL: 'events@example.test' } });
+    await call(valid, { env: { RESEND_API_KEY: 'mock', DEMO_DAY_REGISTRATIONS_DB: mockDb(), DEMO_DAY_ATTENDEES_TO_EMAIL: 'events@example.test' } });
     assert.deepEqual(saved.to, ['events@example.test']);
   } finally { globalThis.fetch = original; }
 });
@@ -97,16 +97,31 @@ test('invalid identities and checkbox choices are rejected before any delivery',
   } finally { globalThis.fetch = original; }
 });
 
-test('registration is confirmed only after the event team delivery is accepted', async () => {
+test('registration is stored before delivery, even when the provider fails', async () => {
   const original = globalThis.fetch;
+  const writes = [];
+  const env = { RESEND_API_KEY: 'mock', DEMO_DAY_REGISTRATIONS_DB: mockDb(writes) };
   try {
     assert.equal((await call(valid, { env: {} })).status, 503);
-    globalThis.fetch = async () => new Response('Unavailable', { status: 500 });
-    assert.equal((await call()).status, 502);
+    let deliveries = 0;
+    globalThis.fetch = async () => { assert.ok(writes.length > 0); deliveries++; return new Response('Unavailable', { status: 500 }); };
+    let response = await call(valid, { env });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { ok: true, confirmation_email_accepted: false, notification_email_accepted: false });
+    assert.equal(writes.length, 1);
+    assert.equal(deliveries, 2);
+    assert.equal(writes[0].params[3], 'attendee');
+    const saved = JSON.parse(writes[0].params[7]);
+    assert.equal(saved.email, valid.email.toLowerCase());
+    assert.equal(saved.name, valid.name);
+    assert.equal(saved.consent, true);
     globalThis.fetch = async () => { throw new Error('network'); };
-    assert.equal((await call()).status, 502);
-    globalThis.fetch = async () => Response.json({});
-    assert.equal((await call()).status, 502);
+    assert.equal((await call(valid, { env })).status, 200);
+    assert.equal(writes.length, 2);
+    assert.equal((await call(valid, { env: { DEMO_DAY_REGISTRATIONS_DB: mockDb() } })).status, 200);
+    globalThis.fetch = async () => { assert.fail('Must not send if storage failed'); };
+    const unavailable = { prepare() { return { bind() { return { async run() { throw new Error('database unavailable'); } }; } }; } };
+    assert.equal((await call(valid, { env: { RESEND_API_KEY: 'mock', DEMO_DAY_REGISTRATIONS_DB: unavailable } })).status, 503);
   } finally { globalThis.fetch = original; }
 });
 
@@ -121,7 +136,7 @@ test('Vietnamese registrations receive localized errors and record the correspon
     assert.equal((await call({ ...valid, locale: 'vi' })).status, 200);
     assert.match(record.text, /Preferred correspondence language: Tiếng Việt/);
     const unavailable = await call({ ...valid, locale: 'vi' }, { env: {} });
-    assert.match((await unavailable.json()).error, /Hệ thống đăng ký/);
+    assert.match((await unavailable.json()).error, /Không thể lưu đăng ký/);
     assert.equal((await call({ ...valid, locale: 'unknown' })).status, 400);
   } finally { globalThis.fetch = original; }
 });
