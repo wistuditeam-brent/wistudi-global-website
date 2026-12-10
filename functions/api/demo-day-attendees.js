@@ -177,6 +177,6 @@ export async function onRequest({ request, env }) {
     return reply(200, { ok: true, notification_email_sent: true });
   } catch {
     console.error('Demo Day attendee registration delivery was unavailable.');
-    return reply(502, { error: 'We could not complete your registration. Please try again or email partner@wistudi.com.' });
+    return reply(200, { ok: true, notification_email_sent: false });
   }
 }
