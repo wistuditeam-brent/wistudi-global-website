@@ -1,3 +1,4 @@
+import { ensureWordWisePartner } from './_ecosystem.js';
 import { ensureClientStarter } from './starter-content.js';
 import { ensureVideoSchema,ensureClientVideoGroups } from './_video-groups.js';
 import { ensureVideoThumbnailSchema } from './_video-thumbnails.js';
@@ -16,6 +17,7 @@ export async function onRequestGet({request,env}){
  let partners=[],partnerSettings=null,sections=[],sectionExamples=[],result,groups;
  if(room==='client'){
   try{
+   await ensureWordWisePartner(env);
    const settingsQ=env.ROOM_DB.prepare("SELECT title,intro FROM room_partner_settings WHERE room_id=? AND locale=? LIMIT 1").bind(room,locale);
    const partnersQ=env.ROOM_DB.prepare("SELECT id,slug,title,short_description,banner_url,tags,sort_order FROM room_partners WHERE room_id=? AND locale=? AND status='published' ORDER BY sort_order,created_at").bind(room,locale);
    const sectionsQ=env.ROOM_DB.prepare("SELECT id,slug,title,description,sort_order FROM room_sections WHERE room_id=? AND locale=? AND status='published' ORDER BY sort_order,created_at").bind(room,locale);

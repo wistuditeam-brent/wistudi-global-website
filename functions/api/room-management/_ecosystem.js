@@ -67,3 +67,47 @@ export async function ensureClientEcosystemDefaults(env){
  ]);
 }
 export function parseList(text){try{const v=JSON.parse(text||'[]');return Array.isArray(v)?v:[]}catch{return[]}}
+
+// One-time partner content release. Preserve subsequent Room Manager edits and removals.
+export async function ensureWordWisePartner(env){
+ const db=env.ROOM_DB;if(!db)return;
+ await ensureEcosystemSchema(env);
+ const marker='client-wordwise-partner-v1';
+ if(await db.prepare('SELECT id FROM room_management_audit WHERE id=? LIMIT 1').bind(marker).first())return;
+ const entries=[
+  {
+    "locale": "en",
+    "title": "WordWise – AI-Powered Language Learning",
+    "short": "WordWise combines game-based learning, AI-powered conversations and real-time pronunciation feedback to help learners develop practical English-speaking skills through interactive, immersive experiences.",
+    "about": "Developed by Lunar Interactive in Indonesia, WordWise brings English speaking practice into a pixel-art game. Learners engage in simulated conversations, receive feedback on pronunciation and grammar, and build confidence through practice. Teachers can create dialogues and monitor learner progress.",
+    "tags": [
+      "English language learning",
+      "Game-based learning",
+      "AI speaking practice"
+    ],
+    "bullets": [
+      "Potential use in Wistudi Flows: scenario-based English speaking practice.",
+      "Complement Wistudi learning content with game-based conversation activities."
+    ]
+  },
+  {
+    "locale": "vi",
+    "title": "WordWise – Học ngôn ngữ với AI",
+    "short": "WordWise kết hợp học tập qua trò chơi, hội thoại với AI và phản hồi phát âm theo thời gian thực, giúp người học rèn luyện kỹ năng nói tiếng Anh thực tế qua các trải nghiệm tương tác.",
+    "about": "Được phát triển bởi Lunar Interactive tại Indonesia, WordWise đưa hoạt động luyện nói tiếng Anh vào trò chơi đồ họa pixel. Người học tham gia hội thoại mô phỏng, nhận phản hồi về phát âm và ngữ pháp, đồng thời xây dựng sự tự tin qua thực hành. Giáo viên có thể tạo hội thoại và theo dõi tiến độ học tập.",
+    "tags": [
+      "Học tiếng Anh",
+      "Học qua trò chơi",
+      "Luyện nói với AI"
+    ],
+    "bullets": [
+      "Ứng dụng tiềm năng trong Wistudi Flow: luyện nói tiếng Anh theo tình huống.",
+      "Bổ sung hoạt động hội thoại qua trò chơi cho nội dung học tập trên Wistudi."
+    ]
+  }
+];
+ await db.batch([
+  ...entries.map(p=>db.prepare("INSERT OR IGNORE INTO room_partners(id,room_id,locale,slug,title,short_description,banner_url,about_text,capability_bullets,website_url,tags,status,sort_order) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").bind('seed-partner-wordwise-'+p.locale,'client',p.locale,'wordwise',p.title,p.short,'/client-room/wordwise-partner.svg',p.about,JSON.stringify(p.bullets),'https://wordwise.id/',JSON.stringify(p.tags),'published',100)),
+  db.prepare("INSERT OR IGNORE INTO room_management_audit(id,actor_manager_id,action,room_id,target_id) VALUES(?,NULL,'partner_content_seeded','client','wordwise')").bind(marker)
+ ]);
+}
