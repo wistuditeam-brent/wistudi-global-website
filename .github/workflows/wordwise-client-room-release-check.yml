@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/wordwise-client-room-release-check.yml'
+      - 'client-room/wordwise-partner.svg'
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,8 +33,8 @@ jobs:
                   ok=0
               fi
             done
-            if [[ "$ok" == 1 ]] && curl -fsSL --max-time 10 "$base/client-room/wordwise-partner.svg?release=$stamp" -o /tmp/wordwise.svg && grep -q 'data:image/png;base64,' /tmp/wordwise.svg; then
-              echo "PASS: WordWise logo and both published partner records are live."
+            if [[ "$ok" == 1 ]] && curl -fsSL --max-time 10 "$base/client-room/wordwise-partner.svg?release=$stamp" -o /tmp/wordwise.svg && grep -q 'data:image/png;base64,' /tmp/wordwise.svg && grep -q 'fill="#fff"' /tmp/wordwise.svg && grep -q 'remove-black-background' /tmp/wordwise.svg; then
+              echo "PASS: WordWise white-background logo and both published partner records are live."
               exit 0
             fi
             sleep 8
