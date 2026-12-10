@@ -42,6 +42,7 @@
     const fields = new FormData(form);
     const payload = Object.fromEntries(fields.entries());
     payload.consent = fields.get('consent') === 'on';
+    payload.analytics_visit = window.__WS_DEMO_ANALYTICS__?.visit() || '';
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 25000);
     try {
