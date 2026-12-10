@@ -1,5 +1,5 @@
 .partner-ecosystem {
-  padding: 26px 0;
+  padding: 32px 0;
   background: #fff;
   border-top: 1px solid #eee9f4;
   border-bottom: 1px solid #eee9f4;
@@ -58,21 +58,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 142px;
-  height: 66px;
-  padding: 7px 9px;
+  flex: 0 0 170px;
+  height: 80px;
+  padding: 0;
   overflow: hidden;
-  border: 1px solid #e9e5ef;
-  border-radius: 10px;
-  background: #fff;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   scroll-snap-align: start;
-  transition: border-color .2s, box-shadow .2s;
-}
-
-.partner-ecosystem-card:hover,
-.partner-ecosystem-card:focus-visible {
-  border-color: #b9a1e6;
-  box-shadow: 0 5px 14px rgba(71, 38, 120, .1);
 }
 
 .partner-ecosystem-card:focus-visible { outline: 2px solid #7c3aed; outline-offset: -2px; }
@@ -117,15 +110,11 @@
 
 @media (max-width: 820px) {
   .partner-ecosystem-layout { grid-template-columns: 1fr; gap: 16px; }
-  .partner-ecosystem { padding: 24px 0; }
+  .partner-ecosystem { padding: 29px 0; }
 }
 
 @media (max-width: 520px) {
   .partner-ecosystem-carousel { gap: 6px; }
-  .partner-ecosystem-card { flex-basis: 128px; height: 62px; }
+  .partner-ecosystem-card { flex-basis: 154px; height: 74px; }
   .partner-ecosystem-arrow { flex-basis: 30px; width: 30px; height: 30px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .partner-ecosystem-card { transition: none; }
 }
