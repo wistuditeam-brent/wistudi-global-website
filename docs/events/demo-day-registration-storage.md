@@ -1,25 +1,26 @@
 # Wistudi Demo Day 2026 registration capture
 
-The attendee form at `/demo-day-2026/` and partner form at `/demo-day-2026/partners/` save valid submissions to the `demo_day_registrations` table in a D1 database attached to the global website's existing Cloudflare Pages project.
+The attendee form at `/demo-day-2026/` and the EdTech partner form at `/demo-day-2026/partners/` save valid submissions to the `demo_day_registrations` table in the dedicated D1 database `wistudi-demo-day-2026-registrations` attached to the global website's Cloudflare Pages project.
 
 ## Production setup
 
-1. Create a D1 database in the Cloudflare account that hosts the global website.
-2. Bind it to the global Pages project with binding name `DEMO_DAY_REGISTRATIONS_DB`.
-3. Apply `migrations/0001_demo_day_registrations.sql` to the production database.
-4. Add `DEMO_DAY_REGISTRATIONS_ADMIN_TOKEN` as a production secret with at least 32 random bytes.
-5. Deploy after the database binding, migration and secret are in place.
-
-Use a separate database and the same migration in Preview. Never use a Preview database for live registrations.
+The Cloudflare Pages production binding is `DEMO_DAY_REGISTRATIONS_DB`. Apply `migrations/0001_demo_day_registrations.sql` to the D1 database before deploying functions. Keep a separate database for Preview if forms need to be submitted there. Do not bind Preview to the production registration database.
 
 ## Capture behavior
 
-Each API validates the form and writes to D1 before attempting a Resend alert. If the database write fails, the page receives an error and does not claim that the registration was received. If Resend is unavailable, suppresses or rejects an alert, the saved record remains valid and the form still confirms receipt. Resend is not the record of truth.
+Each form validates and saves the submission before attempting a Resend notification. A failed database write returns an error to the form and does not claim that registration was received. If Resend is unavailable or rejects the notification after a successful save, the form still confirms receipt. The database is the registration record.
 
-A repeat submission for the same email and form type updates the saved record, avoiding duplicate registrants. Attendee registrations and partner applications are separate record types.
+A repeat submission for the same email and form type updates the existing record. Attendee registrations and partner applications remain separate. Records submitted before the database deployment cannot be reconstructed from this database.
 
-## Staff list and CSV
+## Accessing the lists
 
-Open `/demo-day-2026/registrations/`, enter the admin token, and load all records or filter to attendee registrations or partner applications. The token is sent only in an HTTPS Authorization header and is not put in the URL or saved in browser storage. The page downloads CSV on request.
+Sign in to the Cloudflare account hosting `global.wistudi.com`. Open D1 SQLite Database → `wistudi-demo-day-2026-registrations` → Studio. Choose `demo_day_attendee_list` or `demo_day_partner_list` for the flattened lists. The underlying `demo_day_registrations` table contains the complete submitted JSON in `data_json`.
 
-The export API is `GET /api/demo-day-registrations`, protected by `DEMO_DAY_REGISTRATIONS_ADMIN_TOKEN`. It returns no registration data without a valid bearer token. Rotate the Cloudflare secret if it is exposed.
+For a read-only query or a later CSV export, select the two views from an authorized Cloudflare session:
+
+```sql
+SELECT * FROM demo_day_attendee_list ORDER BY submitted_at_utc DESC;
+SELECT * FROM demo_day_partner_list ORDER BY submitted_at_utc DESC;
+```
+
+No public registration-list endpoint or separate access key is required. Cloudflare account access controls who can view the data.
