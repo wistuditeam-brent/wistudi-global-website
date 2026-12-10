@@ -10,6 +10,7 @@
     failure: 'Chưa thể hoàn tất đăng ký. Vui lòng thử lại hoặc liên hệ đội ngũ sự kiện.',
     timeout: 'Yêu cầu mất nhiều thời gian hơn dự kiến. Vui lòng thử lại hoặc liên hệ đội ngũ sự kiện.',
     success: 'Cảm ơn bạn đã đăng ký Wistudi Demo Day 2026. Link tham gia sẽ được gửi qua email khi gần đến ngày 17/12. Hẹn gặp bạn lúc 14:00 giờ Việt Nam (GMT+7).',
+    confirmationWarning: ' Đăng ký đã được lưu nhưng email xác nhận chưa thể gửi. Wistudi vẫn có thông tin đăng ký của bạn.',
     required: 'Vui lòng điền trường này.', email: 'Vui lòng nhập địa chỉ email hợp lệ.',
     consent: 'Vui lòng đồng ý để Wistudi liên hệ về sự kiện và nhu cầu đã chọn.'
   } : {
@@ -19,6 +20,7 @@
     failure: 'We could not complete your registration. Please try again or contact the event team.',
     timeout: 'The request took longer than expected. Please try again or contact the event team.',
     success: 'Thank you for registering for Wistudi Demo Day 2026. Your joining link will be sent by email closer to 17 December. We look forward to seeing you at 14:00 Vietnam time (GMT+7).',
+    confirmationWarning: ' Your registration is saved, but we could not send the confirmation email. Wistudi still has your registration.',
     required: 'Please complete this field.', email: 'Please enter a valid email address.',
     consent: 'Please agree that Wistudi may contact you about the event and your selected enquiry.'
   };
@@ -92,7 +94,7 @@
       if (!response.ok || data.ok !== true) throw new Error(data.error || copy.failure);
       form.reset();
       validateSessions();
-      message('success', copy.success);
+      message('success', copy.success + (data.confirmation_email_accepted ? '' : copy.confirmationWarning));
       status.focus({ preventScroll: false });
     } catch (error) {
       message('error', error.name === 'AbortError'
