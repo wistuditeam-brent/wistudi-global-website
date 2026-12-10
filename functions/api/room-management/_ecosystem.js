@@ -72,6 +72,14 @@ export function parseList(text){try{const v=JSON.parse(text||'[]');return Array.
 export async function ensureWordWisePartner(env){
  const db=env.ROOM_DB;if(!db)return;
  await ensureEcosystemSchema(env);
+ // Change only the previous seeded WordWise banner; preserve later manager edits.
+ const logoMarker='client-wordwise-white-png-v3';
+ if(!await db.prepare('SELECT id FROM room_management_audit WHERE id=? LIMIT 1').bind(logoMarker).first()){
+  await db.batch([
+   db.prepare("UPDATE room_partners SET banner_url=? WHERE room_id='client' AND slug='wordwise' AND banner_url=?").bind('/client-room/wordwise-partner-white-v3.png','/client-room/wordwise-partner.svg'),
+   db.prepare("INSERT OR IGNORE INTO room_management_audit(id,actor_manager_id,action,room_id,target_id) VALUES(?,NULL,'partner_banner_updated','client','wordwise')").bind(logoMarker)
+  ]);
+ }
  const marker='client-wordwise-partner-v1';
  if(await db.prepare('SELECT id FROM room_management_audit WHERE id=? LIMIT 1').bind(marker).first())return;
  const entries=[
@@ -107,7 +115,7 @@ export async function ensureWordWisePartner(env){
   }
 ];
  await db.batch([
-  ...entries.map(p=>db.prepare("INSERT OR IGNORE INTO room_partners(id,room_id,locale,slug,title,short_description,banner_url,about_text,capability_bullets,website_url,tags,status,sort_order) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").bind('seed-partner-wordwise-'+p.locale,'client',p.locale,'wordwise',p.title,p.short,'/client-room/wordwise-partner.svg',p.about,JSON.stringify(p.bullets),'https://wordwise.id/',JSON.stringify(p.tags),'published',100)),
+  ...entries.map(p=>db.prepare("INSERT OR IGNORE INTO room_partners(id,room_id,locale,slug,title,short_description,banner_url,about_text,capability_bullets,website_url,tags,status,sort_order) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").bind('seed-partner-wordwise-'+p.locale,'client',p.locale,'wordwise',p.title,p.short,'/client-room/wordwise-partner-white-v3.png',p.about,JSON.stringify(p.bullets),'https://wordwise.id/',JSON.stringify(p.tags),'published',100)),
   db.prepare("INSERT OR IGNORE INTO room_management_audit(id,actor_manager_id,action,room_id,target_id) VALUES(?,NULL,'partner_content_seeded','client','wordwise')").bind(marker)
  ]);
 }

@@ -13,10 +13,10 @@ function renderPartner(p){
 }
 async function load(){
  if(!slug){$('status').textContent=vi?'Không tìm thấy đối tác.':'Partner not found.';return}
- const cacheKey='wistudi-client-partners-'+locale;let cached=null;
+ const cacheKey='wistudi-client-partners-white-v3-'+locale;let cached=null;
  try{const stored=sessionStorage.getItem(cacheKey);if(stored){const data=JSON.parse(stored);cached=(data.items||[]).find(x=>x.slug===slug)||null;if(cached)renderPartner(cached)}}catch{}
  try{
-  const r=await fetch('/api/room-management/ecosystem?room=client&locale='+locale+'&kind=partners&slug='+encodeURIComponent(slug),{cache:'default'}),d=await r.json();
+  const r=await fetch('/api/room-management/ecosystem?room=client&locale='+locale+'&kind=partners&slug='+encodeURIComponent(slug)+'&partner-release=white-v3',{cache:'default'}),d=await r.json();
   if(!r.ok||!d.item)throw Error(d.error||'not_found');renderPartner(d.item);
  }catch(e){if(!cached)$('status').textContent=vi?'Không thể tải thông tin đối tác.':'The partner page could not be loaded.'}
 }

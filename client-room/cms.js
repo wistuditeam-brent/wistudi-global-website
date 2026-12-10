@@ -284,7 +284,7 @@ function renderDownloads(list){
 async function load(){
  failed=false;$('status').textContent='';
  try{
-  const response=await fetch('/api/room-management/published?room=client&locale='+locale,{cache:'default'});
+  const response=await fetch('/api/room-management/published?room=client&locale='+locale+'&partner-release=white-v3',{cache:'default'});
   const raw=await response.text();let data;try{data=JSON.parse(raw)}catch{throw Error(raw||'invalid_response')}
   if(!response.ok||!data.ok||!Array.isArray(data.items))throw Error(data.detail||data.error||'request_failed');
   items=data.items;

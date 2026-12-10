@@ -4,36 +4,37 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/wordwise-client-room-release-check.yml'
-      - 'client-room/wordwise-partner.svg'
+      - 'client-room/wordwise-partner-white-v3.png'
+      - 'functions/api/room-management/_ecosystem.js'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 7
     steps:
       - name: Verify bilingual partner listing, details and logo on production
         shell: bash
         run: |
           set -euo pipefail
           base=https://global.wistudi.com
-          for attempt in $(seq 1 12); do
+          for attempt in $(seq 1 18); do
             ok=1
             for locale in en vi; do
               stamp="${GITHUB_SHA}-${attempt}"
               list="$base/api/room-management/published?room=client&locale=$locale&release=$stamp"
               detail="$base/api/room-management/ecosystem?room=client&locale=$locale&kind=partners&slug=wordwise&release=$stamp"
               if curl -fsSL --max-time 10 "$list" -o "/tmp/wordwise-list-$locale.json" &&
-                jq -e '.ok and any(.partners[]; .slug == "wordwise" and (.title | startswith("WordWise")) and (.short_description | length > 20) and .banner_url == "/client-room/wordwise-partner.svg")' "/tmp/wordwise-list-$locale.json" >/dev/null &&
+                jq -e '.ok and any(.partners[]; .slug == "wordwise" and (.title | startswith("WordWise")) and (.short_description | length > 20) and .banner_url == "/client-room/wordwise-partner-white-v3.png")' "/tmp/wordwise-list-$locale.json" >/dev/null &&
                 curl -fsSL --max-time 10 "$detail" -o "/tmp/wordwise-detail-$locale.json" &&
-                jq -e '.ok and .item.slug == "wordwise" and .item.status == "published" and .item.website_url == "https://wordwise.id/"' "/tmp/wordwise-detail-$locale.json" >/dev/null; then
+                jq -e '.ok and .item.slug == "wordwise" and .item.status == "published" and .item.banner_url == "/client-room/wordwise-partner-white-v3.png" and .item.website_url == "https://wordwise.id/"' "/tmp/wordwise-detail-$locale.json" >/dev/null; then
                   echo "PASS: WordWise listing and detail ($locale)"
               else
                   ok=0
               fi
             done
-            if [[ "$ok" == 1 ]] && curl -fsSL --max-time 10 "$base/client-room/wordwise-partner.svg?release=$stamp" -o /tmp/wordwise.svg && grep -q 'data:image/png;base64,' /tmp/wordwise.svg && grep -q 'fill="#fff"' /tmp/wordwise.svg && grep -q 'remove-black-background' /tmp/wordwise.svg; then
+            if [[ "$ok" == 1 ]] && curl -fsSL --max-time 10 "$base/client-room/wordwise-partner-white-v3.png?release=$stamp" -o /tmp/wordwise.png && python3 -c 'import struct,zlib; p=open("/tmp/wordwise.png","rb").read(); assert p[:8]==b"\x89PNG\r\n\x1a\n"; i=8; chunks={}; data=[]; exec("while i<len(p):\n n=struct.unpack_from(\">I\",p,i)[0]; t=p[i+4:i+8]; c=p[i+8:i+8+n]; chunks[t]=c\n if t==b\"IDAT\": data.append(c)\n i+=12+n"); w,h,depth,kind=struct.unpack_from(">IIBB",chunks[b"IHDR"]); assert (w,h,depth,kind)==(960,540,4,3); raw=zlib.decompress(b"".join(data)); stride=w//2+1; assert len(raw)==stride*h and chunks[b"PLTE"][:3]==b"\xff\xff\xff"; assert all(raw[y*stride]==0 for y in range(h)); assert all(raw[y*stride+1]==0 and raw[(y+1)*stride-1]==0 for y in range(h)); assert not any(raw[:stride*100]); assert not any(raw[-stride*100:]); assert any(raw); print("PASS: actual PNG pixels show solid white background")'; then
               echo "PASS: WordWise white-background logo and both published partner records are live."
               exit 0
             fi
