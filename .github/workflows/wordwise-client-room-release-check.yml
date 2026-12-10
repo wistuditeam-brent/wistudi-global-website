@@ -1,0 +1,42 @@
+name: WordWise Client Room release check
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/wordwise-client-room-release-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify bilingual partner listing, details and logo on production
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://global.wistudi.com
+          for attempt in $(seq 1 12); do
+            ok=1
+            for locale in en vi; do
+              stamp="${GITHUB_SHA}-${attempt}"
+              list="$base/api/room-management/published?room=client&locale=$locale&release=$stamp"
+              detail="$base/api/room-management/ecosystem?room=client&locale=$locale&kind=partners&slug=wordwise&release=$stamp"
+              if curl -fsSL --max-time 10 "$list" -o "/tmp/wordwise-list-$locale.json" &&
+                jq -e '.ok and any(.partners[]; .slug == "wordwise" and (.title | startswith("WordWise")) and (.short_description | length > 20) and .banner_url == "/client-room/wordwise-partner.svg")' "/tmp/wordwise-list-$locale.json" >/dev/null &&
+                curl -fsSL --max-time 10 "$detail" -o "/tmp/wordwise-detail-$locale.json" &&
+                jq -e '.ok and .item.slug == "wordwise" and .item.status == "published" and .item.website_url == "https://wordwise.id/"' "/tmp/wordwise-detail-$locale.json" >/dev/null; then
+                  echo "PASS: WordWise listing and detail ($locale)"
+              else
+                  ok=0
+              fi
+            done
+            if [[ "$ok" == 1 ]] && curl -fsSL --max-time 10 "$base/client-room/wordwise-partner.svg?release=$stamp" -o /tmp/wordwise.svg && grep -q 'data:image/png;base64,' /tmp/wordwise.svg; then
+              echo "PASS: WordWise logo and both published partner records are live."
+              exit 0
+            fi
+            sleep 8
+          done
+          echo "::error::WordWise release could not be verified on the production domain."
+          exit 1
