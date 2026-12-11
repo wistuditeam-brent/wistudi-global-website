@@ -9,7 +9,7 @@ function mockDb(writes = []) { return { prepare(sql) { return { bind(...params) 
 const valid = {
   name: 'Sample Partner', email: 'PARTNER@example.test', company: 'Example Learning', role: 'Product lead',
   website: 'https://example.test/tool', lti: 'unknown', interest: 'showcase', description: '3D learning across science subjects.',
-  heard_from: 'wistudi-publishing', consent: true
+  consent: true
 };
 const url = 'https://global.wistudi.com/api/demo-day-partners';
 function call(data = valid, options = {}) {
@@ -37,9 +37,10 @@ test('partner registrations deliver every field to the event team and preserve t
     assert.deepEqual(delivery.body.to, ['partner@wistudi.com']);
     assert.equal(delivery.body.reply_to, 'partner@example.test');
     assert.equal(delivery.body.subject, 'Wistudi Demo Day 2026 — new partner interest');
-    for (const text of ['Example Learning', 'Product lead', 'https://example.test/tool', 'Not sure yet', 'Showcase my product', 'How they heard about Wistudi: Wistudi Publishing', valid.description, 'Contact permission: Agreed', '/demo-day-2026/partners/', 'Showcase participation has not yet been confirmed']) {
+    for (const text of ['Example Learning', 'Product lead', 'https://example.test/tool', 'Not sure yet', 'Showcase my product', valid.description, 'Contact permission: Agreed', '/demo-day-2026/partners/', 'Showcase participation has not yet been confirmed']) {
       assert.ok(delivery.body.text.includes(text), `Missing registration detail: ${text}`);
     }
+    assert.doesNotMatch(delivery.body.text, /How they heard about Wistudi/);
     assert.match(delivery.init.headers['Idempotency-Key'], /^demo-day-2026-demo-day-partner-notification-[a-f0-9]{64}$/);
     await call();
     assert.equal(deliveries[3].init.headers['Idempotency-Key'], delivery.init.headers['Idempotency-Key']);
@@ -53,15 +54,14 @@ test('invalid registrations are rejected before any external request', async () 
   const original = globalThis.fetch;
   globalThis.fetch = async () => { throw new Error('Validation must not send a request'); };
   try {
-    for (const name of ['name', 'email', 'company', 'role', 'website', 'description', 'heard_from']) {
+    for (const name of ['name', 'email', 'company', 'role', 'website', 'description']) {
       assert.equal((await call({ ...valid, [name]: '' })).status, 400, name);
     }
     for (const change of [
       { email: 'broken-address' }, { email: 'a@example.test\r\nBcc: other@example.test' },
       { consent: false }, { consent: 'true' }, { website: 'javascript:alert(1)' },
       { interest: '__proto__' }, { lti: '__proto__' }, { company: 'x'.repeat(181) },
-      { description: 'x'.repeat(3001) }, { heard_from: '__proto__' },
-      { heard_from: 'other', heard_from_other: '' }, { heard_from_other: 'x'.repeat(161) }
+      { description: 'x'.repeat(3001) }
     ]) assert.equal((await call({ ...valid, ...change })).status, 400, JSON.stringify(change).slice(0, 80));
     assert.equal((await call([], {})).status, 400);
     assert.equal((await call(null, {})).status, 400);
@@ -92,6 +92,8 @@ test('registration is stored before delivery, even when the provider fails', asy
     assert.equal(saved.email, valid.email.toLowerCase());
     assert.equal(saved.name, valid.name);
     assert.equal(saved.consent, true);
+    assert.equal(Object.hasOwn(saved, 'heard_from'), false);
+    assert.equal(Object.hasOwn(saved, 'heard_from_other'), false);
     globalThis.fetch = async () => { throw new Error('network'); };
     assert.equal((await call(valid, { env })).status, 200);
     assert.equal(writes.length, 2);
@@ -107,9 +109,10 @@ test('the page links working assets, covers multiple subjects, and has consisten
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
   assert.ok(!/One English lesson/i.test(html));
   for (const text of ['The publishing layer', 'The teaching layer', 'Environmental science', 'Human biology', 'Language learning', 'Courses &amp; curricula', 'Digital flipbooks', 'Worksheets &amp; downloads', 'Interactive videos', 'video conferencing built into Wistudi']) assert.ok(html.includes(text), text);
-  for (const name of ['name', 'email', 'company', 'role', 'website', 'description', 'heard_from', 'consent']) assert.match(html, new RegExp(`<[^>]+name="${name}"[^>]+required`));
-  assert.match(html, /name="heard_from_other"[^>]+disabled/);
-  assert.match(html, /id="heard-from-other-field" hidden/);
+  for (const name of ['name', 'email', 'company', 'role', 'website', 'description', 'consent']) assert.match(html, new RegExp(`<[^>]+name="${name}"[^>]+required`));
+  assert.doesNotMatch(html, /name="heard_from(?:_other)?"|id="heard-from(?:-other-field|-other)?"|How did you hear about us\?/);
+  const script = await readFile(new URL('../assets/js/event-demo-day-partners.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(script, /heard_from|syncReferralOther/);
   assert.match(html, /action="\/api\/demo-day-partners"/);
   assert.match(html, /https:\/\/global\.wistudi\.com\/demo-day-2026\/partners\//);
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
