@@ -1,0 +1,70 @@
+name: Demo Day Partner Production
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'demo-day-2026/partners/**'
+      - 'assets/js/event-demo-day-partners.js'
+      - 'functions/api/demo-day-partners.js'
+      - '.github/workflows/demo-day-partner-production.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: wistudi-global-client-room-production
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+      CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/demo-day-partners.test.mjs tests/demo-day-attendees.test.mjs
+      - name: Check public production or deploy directly if needed
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://global.wistudi.com
+          check() {
+            curl -fsSL --max-time 15 "$base/demo-day-2026/partners/?release=$GITHUB_SHA&attempt=$1" -o /tmp/partner.html &&
+            grep -q 'event-demo-day-partners.js?v=20261211-no-referral' /tmp/partner.html &&
+            grep -q 'action="/api/demo-day-partners"' /tmp/partner.html &&
+            ! grep -Eq 'name="heard_from(_other)?"|id="heard-from-other-field"' /tmp/partner.html &&
+            curl -fsSL --max-time 15 "$base/assets/js/event-demo-day-partners.js?v=20261211-no-referral&attempt=$1" -o /tmp/partner.js &&
+            grep -q 'form.addEventListener' /tmp/partner.js &&
+            ! grep -Eq 'syncReferralOther|heard_from' /tmp/partner.js
+          }
+          for i in $(seq 1 6); do
+            if check "$i"; then echo 'PASS: production partner page and script verified'; exit 0; fi
+            sleep 10
+          done
+          if [[ -z "$CF_TOKEN" ]]; then
+            echo "::error::Public page is not updated and Cloudflare deployment token is unavailable."
+            exit 1
+          fi
+          accounts=()
+          if [[ -n "$CF_ACCOUNT" ]]; then accounts=("$CF_ACCOUNT"); else
+            response=$(curl -fsS -H "Authorization: Bearer $CF_TOKEN" 'https://api.cloudflare.com/client/v4/accounts?per_page=100')
+            mapfile -t accounts < <(jq -r '.result[]?.id' <<< "$response")
+          fi
+          matches=()
+          for account in "${accounts[@]}"; do
+            response=$(curl -fsS -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$account/pages/projects?per_page=100")
+            while IFS= read -r name; do [[ -n "$name" ]] && matches+=("$account|$name"); done < <(jq -r '.result[]? | select((.domains // []) | index("global.wistudi.com")) | .name' <<< "$response")
+          done
+          if [[ ${#matches[@]} -ne 1 ]]; then echo 'Cannot uniquely identify production Pages project'; exit 1; fi
+          selected="${matches[0]}"
+          export CLOUDFLARE_API_TOKEN="$CF_TOKEN" CLOUDFLARE_ACCOUNT_ID="${selected%%|*}"
+          npx --yes wrangler@4 pages deploy . --project-name="${selected#*|}" --branch=main --commit-hash="$GITHUB_SHA" --commit-message="Demo Day partner form referral removal"
+          for i in $(seq 7 18); do
+            if check "$i"; then echo 'PASS: production partner page and script verified'; exit 0; fi
+            sleep 10
+          done
+          echo 'Production verification failed'
+          exit 1
