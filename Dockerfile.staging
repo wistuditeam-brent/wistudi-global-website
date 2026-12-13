@@ -1,0 +1,15 @@
+FROM nginx:alpine
+COPY index.html /usr/share/nginx/html/index.html
+COPY assets/css/ /usr/share/nginx/html/assets/css/
+COPY assets/js/ /usr/share/nginx/html/assets/js/
+COPY assets/images/ /usr/share/nginx/html/assets/images/
+COPY assets/media/ /usr/share/nginx/html/assets/media/
+COPY assets/videos/demo-day-2026/ /usr/share/nginx/html/assets/videos/demo-day-2026/
+COPY client-room/wordwise-partner-white-v3.png /usr/share/nginx/html/client-room/wordwise-partner-white-v3.png
+COPY blocks-activities/ /usr/share/nginx/html/blocks-activities/
+COPY organisations/ /usr/share/nginx/html/organisations/
+COPY contact/ /usr/share/nginx/html/contact/
+COPY resources/ /usr/share/nginx/html/resources/
+COPY support/ /usr/share/nginx/html/support/
+RUN printf '%s\n' 'server {' 'listen 8080;' 'server_name _;' 'root /usr/share/nginx/html;' 'index index.html;' 'add_header X-Robots-Tag "noindex, nofollow, noarchive" always;' 'add_header Cache-Control "no-store" always;' 'add_header Content-Security-Policy "connect-src '\''self'\''; form-action '\''self'\''; object-src '\''none'\''; script-src '\''self'\'' '\''unsafe-inline'\''; frame-src '\''none'\''" always;' 'if ($request_method !~ ^(GET|HEAD)$) { return 403; }' 'location ~ ^/(api|document-signing|room-manager|room-management|distributor-room|investor-room)(/|$) { return 403; }' 'location = /health { return 200 "ok"; }' 'location / { try_files $uri $uri/ =404; }' '}' > /etc/nginx/conf.d/default.conf
+EXPOSE 8080
