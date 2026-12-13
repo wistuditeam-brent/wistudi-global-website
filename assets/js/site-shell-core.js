@@ -143,6 +143,7 @@
   // Source quality is untouched: the exact original file is restored shortly before the section enters view.
   const parked=[];
   doc.querySelectorAll('video').forEach(video=>{
+    if(video.closest('.home-redesign .autoplay-showcase')) return; // Homepage owns its showcase playback.
     if(video.closest('.carousel-card')) return;
     if(video.closest('.hero')) return;
     if(!video.autoplay) return;
@@ -196,11 +197,12 @@
   // Stop decode/playback work in a background tab and resume only visible autoplay showcases on return.
   doc.addEventListener('visibilitychange',()=>{
     if(doc.hidden){
-      doc.querySelectorAll('video').forEach(video=>{if(!video.paused) video.pause();});
+      doc.querySelectorAll('video').forEach(video=>{if(!video.closest('.home-redesign .autoplay-showcase')&&!video.paused) video.pause();});
       return;
     }
     if(reduced) return;
     doc.querySelectorAll('video').forEach(video=>{
+      if(video.closest('.home-redesign .autoplay-showcase')) return;
       const shouldAuto=video.autoplay||video.dataset.wsWasAutoplay==='true';
       if(!shouldAuto||!video.getAttribute('src')) return;
       const r=video.getBoundingClientRect();
@@ -219,7 +221,7 @@
     doc.head.appendChild(s);
   });
 
-  const basePromise=load('/assets/js/site-shell-base.js').catch(()=>null);
+  const basePromise=load('/assets/js/site-shell-base.js?v=20261213-autoplay2').catch(()=>null);
   load('/assets/js/resources-global.js').catch(()=>null);
   if(doc.body?.classList.contains('page-platform')&&doc.getElementById('printable')){
     load('/assets/js/interactive-printable-slider.js')
