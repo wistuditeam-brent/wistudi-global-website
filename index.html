@@ -1629,14 +1629,46 @@ body:has(.home-video-dialog[open]){overflow:hidden}
 @media(max-width:760px){.home-redesign .home-split,.home-redesign .home-reverse,.home-redesign .home-format-split{grid-template-columns:minmax(0,1fr);gap:30px}.home-redesign .home-media::before{inset:10% -1% -3% 3%;border-radius:15px}.home-redesign .home-media video{border-radius:10px;box-shadow:0 10px 25px var(--media-shadow),0 2px 6px #17152812}}
 @media(prefers-reduced-motion:reduce){.home-redesign .home-media::before{transform:none}}
 </style>
+<style id="home-header-polish-v6">
+/* Homepage preview only: retain the shared shell's navigation and event handlers. */
+#ws-home-header{background:#fff!important;border:0!important;border-bottom:1px solid #e8e5ed!important;box-shadow:0 3px 12px #20183406!important;backdrop-filter:none!important;overflow:visible!important}
+#ws-home-header .ws-container.ws-nav{width:min(1240px,calc(100% - 64px))!important;max-width:1240px!important;margin-inline:auto!important;height:72px!important;min-height:72px!important;display:flex!important;align-items:center;justify-content:space-between!important;gap:clamp(20px,2.3vw,36px)!important;padding:0!important}
+#ws-home-header .ws-brand{flex:0 0 auto!important;min-width:0!important;display:inline-flex;align-items:center;padding:0!important}
+#ws-home-header .ws-brand img{display:block;width:130px!important;height:auto!important;max-height:38px;object-fit:contain}
+#ws-home-header .ws-nav-links{align-items:center;gap:clamp(16px,1.65vw,27px)!important;flex:1 1 auto;justify-content:flex-start;min-width:0;margin:0!important;padding:0!important}
+#ws-home-header .ws-nav-links>a,#ws-home-header .ws-org-trigger>a{display:inline-flex;align-items:center;position:relative;font-family:Inter,sans-serif;font-size:14px!important;font-weight:600!important;line-height:1.3!important;white-space:nowrap;color:#4b4855!important;padding:10px 0!important;min-height:40px;border:0!important;background:transparent!important;box-shadow:none!important;text-decoration:none!important;border-radius:0!important}
+#ws-home-header .ws-nav-links>a.active,#ws-home-header .ws-org-trigger>a.active{color:#622bc4!important}
+#ws-home-header .ws-nav-links>a::after,#ws-home-header .ws-org-trigger>a::after{content:"";position:absolute;bottom:4px!important;left:0!important;right:0!important;width:auto!important;height:2px!important;border-radius:2px;background:#6f31df;transform:scaleX(0)!important;transform-origin:left;transition:transform .18s ease}
+#ws-home-header .ws-nav-links>a.active::after,#ws-home-header .ws-org-trigger>a.active::after,#ws-home-header .ws-nav-links>a:hover::after,#ws-home-header .ws-org-trigger>a:hover::after{transform:scaleX(1)!important}
+#ws-home-header .ws-org-trigger{display:flex;align-items:center;gap:3px!important}
+#ws-home-header .ws-org-toggle{width:24px;height:36px;display:grid;place-items:center;border:0;background:transparent;color:#625e6a;cursor:pointer;padding:3px}
+#ws-home-header .ws-org-toggle svg{width:15px;height:15px}
+#ws-home-header .ws-nav-actions{display:flex;align-items:center;flex:0 0 auto!important;gap:12px!important;margin-left:auto!important;padding:0!important}
+#ws-home-header .ws-lang-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:56px;height:40px!important;padding:0 8px!important;border:1px solid transparent!important;background:transparent!important;box-shadow:none!important;border-radius:8px!important;font-size:13px!important;font-weight:600;color:#45414e!important}
+#ws-home-header .ws-lang-toggle:hover,#ws-home-header .ws-lang.open .ws-lang-toggle{background:#f5f3f9!important;border-color:#e9e5ef!important}
+#ws-home-header .ws-lang-toggle img{max-width:21px;max-height:15px;object-fit:contain}
+#ws-home-header .ws-contact-message{width:40px!important;height:40px!important;margin:0!important;border:1px solid #e7e3ec!important;background:#fff!important;border-radius:9px!important;box-shadow:none!important}
+#ws-home-header .ws-contact-message img{width:25px!important;height:25px!important}
+#ws-home-header .ws-contact-message:hover{background:#fff5ed!important;border-color:#f1d5bd!important;opacity:1!important;transform:none!important}
+#ws-home-header .ws-btn.primary{min-height:42px!important;padding:0 16px!important;gap:9px!important;font-family:Inter,sans-serif;font-size:14px!important;font-weight:650!important;letter-spacing:0!important;white-space:nowrap;background:#6f31df!important;color:#fff!important;border:1px solid #6229cf!important;border-radius:9px!important;box-shadow:0 3px 8px #5824b724,inset 0 1px 0 #ffffff1f!important;transition:background .18s,box-shadow .18s,transform .18s!important}
+#ws-home-header .ws-btn.primary:hover{background:#5921c5!important;box-shadow:0 5px 12px #5824b72b!important;transform:translateY(-1px)}
+#ws-home-header .ws-btn.primary::after{font-size:16px!important;margin:0!important}
+#ws-home-header .ws-org-dropdown,#ws-home-header .ws-lang-menu{border:1px solid #e8e3ef!important;border-radius:12px!important;background:#fff!important;box-shadow:0 12px 30px #20183418!important}
+#ws-home-header :is(a,button,summary):focus-visible{outline:2px solid #6f31df!important;outline-offset:4px;border-radius:5px}
+#ws-home-header .ws-menu-toggle{width:40px!important;height:40px!important;flex:0 0 40px!important;border:1px solid #e7e3ec!important;border-radius:9px!important;background:white!important;box-shadow:none!important}
+@media(min-width:1121px){#ws-home-header .ws-nav-links{display:flex!important}#ws-home-header .ws-menu-toggle{display:none!important}#ws-home-header .ws-mobile-menu{display:none!important}}
+@media(max-width:1120px){#ws-home-header .ws-container.ws-nav{width:calc(100% - 40px)!important;height:66px!important;min-height:66px!important;gap:12px!important}#ws-home-header .ws-nav-links{display:none!important}#ws-home-header .ws-menu-toggle{display:block!important}#ws-home-header .ws-nav-actions>.ws-btn.primary{display:none!important}#ws-home-header .ws-mobile-actions>.ws-btn.primary{display:inline-flex!important}#ws-home-header .ws-brand img{width:122px!important}#ws-home-header .ws-nav-actions{gap:8px!important}#ws-home-header .ws-mobile-menu:not(.open){display:none!important}#ws-home-header .ws-mobile-menu.open{display:block!important;background:#fff;border-top:1px solid #e8e5ed;max-height:calc(100dvh - 66px);overflow-y:auto}#ws-home-header .ws-mobile-inner{padding-block:14px 20px!important}#ws-home-header .ws-mobile-inner>a,#ws-home-header .ws-mobile-inner summary{font-size:16px!important;min-height:44px;padding-block:12px!important}}
+@media(max-width:480px){#ws-home-header .ws-container.ws-nav{width:calc(100% - 28px)!important;height:64px!important;min-height:64px!important;gap:8px!important}#ws-home-header .ws-brand img{width:108px!important}#ws-home-header .ws-nav-actions{gap:6px!important}#ws-home-header .ws-lang-toggle{min-width:48px!important;padding:0 5px!important}}
+@media(prefers-reduced-motion:reduce){#ws-home-header *,#ws-home-header *::after{transition:none!important}}
+</style>
 </head>
 
 <body class="page-platform">
-  <header class="ws-site-header">
+  <header class="ws-site-header" id="ws-home-header">
   <div class="ws-container ws-nav">
     <a class="ws-brand" href="index.html" aria-label="Wistudi — Platform home"><img src="assets/images/wistudi-logo.png" alt="Wistudi"></a>
     <nav class="ws-nav-links" aria-label="Primary navigation">
-      <a class="active" href="index.html">Platform</a>
+      <a class="active" href="index.html" aria-current="page">Platform</a>
       <a class="" href="blocks-activities/index.html">Blocks &amp; Activities</a>
       <a class="" href="organisations/index.html">Organisations</a>
       <a class="" href="resources/">Resources</a>
