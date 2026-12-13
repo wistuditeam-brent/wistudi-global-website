@@ -1680,6 +1680,7 @@ body:has(.home-video-dialog[open]){overflow:hidden}
 @media(max-width:760px){.home-redesign .home-hero.hero{padding:58px 0 38px}.home-redesign .home-hero .hero-media-frame{padding:6px;border-radius:14px}.home-redesign .home-hero .hero-showcase-video,.home-redesign .home-hero .hero-media-frame .ws-hero-main-video{border-radius:9px}.home-redesign .home-hero .hero-media-frame .ws-hero-main-video{inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}}
 </style>
 <style id="home-autoplay-stable-size">.home-redesign .home-media video.autoplay-showcase{aspect-ratio:auto 16/9;object-fit:contain}</style>
+<meta name="wistudi-home-media-version" content="20261213-gif-autoplay-v3">
 </head>
 
 <body class="page-platform">
@@ -1779,68 +1780,53 @@ body:has(.home-video-dialog[open]){overflow:hidden}
   const loops = Array.from(document.querySelectorAll('.home-redesign .autoplay-showcase'));
   const dialog = document.querySelector('.home-video-dialog');
   const setting = document.getElementById('home-pause-animations');
+  // Match the original homepage: GIF-like video previews play by default.
+  // The explicit pause control remains available, independently of UI motion preferences.
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const pending = new WeakMap();
-  let manualPreference = false, raf = 0;
-  if(setting) setting.checked = motion.matches;
-  const pausedByPreference = () => setting ? setting.checked : motion.matches;
-  const inView = v => {
-    const b=v.getBoundingClientRect();
-    return b.bottom>0 && b.top<window.innerHeight && b.right>0 && b.left<window.innerWidth;
+  if(setting) setting.checked = false;
+  let raf=0;
+  const lastAttempt=new WeakMap();
+  const nearViewport = v => {
+    const r=v.getBoundingClientRect();
+    return r.bottom > -120 && r.top < window.innerHeight+120 && r.right>0 && r.left<window.innerWidth;
   };
-  const shouldPlay = v => !pausedByPreference() && !document.hidden && !dialog?.open && inView(v) && !v.closest('.hero-media-frame.is-playing,.hero-media-frame.is-loading');
-  function syncOne(v) {
+  const allowed = v => !setting?.checked && !document.hidden && !dialog?.open && !v.closest('.hero-media-frame.is-playing,.hero-media-frame.is-loading');
+  const shouldPlay = v => allowed(v) && nearViewport(v);
+  function syncOne(v, force=false) {
     v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = true;
-    // Recover the original file if an older cached shared shell has parked it.
-    if (!v.getAttribute('src') && v.dataset.wsDeferredSrc) {
-      v.dataset.wsMediaActivated='true';
-      v.setAttribute('src',v.dataset.wsDeferredSrc);
-      v.preload='auto';
-      v.load();
+    v.autoplay=allowed(v);
+    if(!v.getAttribute('src') && v.dataset.wsDeferredSrc) {
+      v.dataset.wsMediaActivated='true';v.src=v.dataset.wsDeferredSrc;v.preload='auto';v.load();
     }
-    if (!shouldPlay(v)) {
-      v.autoplay=false;
-      if(!v.paused) v.pause();
-      return;
-    }
-    v.autoplay=true;
-    if (!v.paused || pending.has(v)) return;
-    const token={};
-    pending.set(v,token);
-    try {
-      Promise.resolve(v.play()).catch(()=>{}).finally(()=>{
-        if(pending.get(v)===token) pending.delete(v);
-        if (!shouldPlay(v) && !v.paused) v.pause();
-      });
-    } catch (_) { pending.delete(v); }
+    if(!shouldPlay(v)){if(!v.paused)v.pause();return;}
+    if(!v.paused)return;
+    const now=performance.now();
+    if(!force && now-(lastAttempt.get(v)??-10000)<350)return;
+    lastAttempt.set(v,now);
+    try{const result=v.play();if(result)result.catch(()=>{});}catch(_){}
   }
-  const sync = () => loops.forEach(syncOne);
-  const schedule = () => {if(!raf) raf=requestAnimationFrame(()=>{raf=0;sync();});};
-  loops.forEach(v=>{
-    v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
-    v.addEventListener('loadeddata',()=>syncOne(v));
-    v.addEventListener('canplay',()=>syncOne(v));
+  const sync = () => loops.forEach(v=>syncOne(v));
+  const schedule = () => {if(!raf)raf=requestAnimationFrame(()=>{raf=0;sync();});};
+  for(const v of loops){
+    v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = true;
+    v.addEventListener('loadeddata',()=>syncOne(v,true));
+    v.addEventListener('canplay',()=>syncOne(v,true));
     v.addEventListener('playing',()=>{if(!shouldPlay(v))v.pause();});
-    v.addEventListener('pause',()=>{if(shouldPlay(v))schedule();});
-  });
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(schedule, {threshold:0.01});
+  }
+  if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(schedule,{threshold:.01,rootMargin:'120px 0px'});
     loops.forEach(v=>observer.observe(v));
   }
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',schedule,{passive:true});
   const heroFrame=document.querySelector('.home-hero .hero-media-frame');
-  if(heroFrame && 'MutationObserver' in window) new MutationObserver(schedule).observe(heroFrame,{attributes:true,attributeFilter:['class']});
-  setting?.addEventListener('change',()=>{manualPreference=true;sync();});
-  const onMotionChange=e=>{if(!manualPreference){if(setting)setting.checked=e.matches;sync();}};
-  if(motion.addEventListener)motion.addEventListener('change',onMotionChange);
-  else if(motion.addListener)motion.addListener(onMotionChange);
+  if(heroFrame && 'MutationObserver' in window)new MutationObserver(schedule).observe(heroFrame,{attributes:true,attributeFilter:['class']});
+  setting?.addEventListener('change',()=>loops.forEach(v=>syncOne(v,true)));
   document.addEventListener('visibilitychange',sync);
   window.addEventListener('pageshow',sync);
   window.addEventListener('load',sync,{once:true});
-  document.addEventListener('pointerdown',sync,{passive:true});
-  // Retry occasional browser/network interruptions while visible; never reload a playing video.
-  setInterval(()=>{if(!document.hidden)sync();},1000);
+  document.addEventListener('pointerdown',()=>loops.forEach(v=>syncOne(v,true)),{passive:true});
+  setInterval(sync,1000);
   sync();
   // Long-form tutorial videos remain explicitly click-to-play in their own modal.
   if (!dialog) return;
