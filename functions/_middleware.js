@@ -1,103 +1,15 @@
-import { onRequest as legacyOnRequest } from './_middleware-core.js';
-import { clientRoomLanguageRedirect } from './_client-room-locale.mjs';
-import { isDemoDayAttendeePath, demoDayAttendeeResponse } from './_demo-day-locale.mjs';
-
-const SUPPORTED = ['en','vi','zh-cn','th','id','ms','ar'];
-
-function localeFromPath(pathname='') {
-  const first = pathname.split('/').filter(Boolean)[0]?.toLowerCase();
-  return SUPPORTED.includes(first) ? first : null;
-}
-
-function stripLocalePrefix(pathname='/') {
-  const hadTrailingSlash = pathname.endsWith('/');
-  const parts = pathname.split('/').filter(Boolean);
-  if (parts.length && SUPPORTED.includes(parts[0].toLowerCase())) parts.shift();
-  let path = '/' + parts.join('/');
-  if (!parts.length) path = '/';
-  else if (hadTrailingSlash && !path.endsWith('/')) path += '/';
-  return path;
-}
-
-function redirectLegacyLocale(url, locale) {
-  const target = new URL(url.toString());
-  target.pathname = stripLocalePrefix(url.pathname);
-  if (locale === 'en') target.searchParams.delete('lang');
-  else target.searchParams.set('lang', locale);
-  return new Response(null, {
-    status: 301,
-    headers: {
-      Location: target.toString(),
-      'Cache-Control': 'public, max-age=300'
-    }
-  });
-}
-
-function requestWithoutAutomaticLanguageRedirect(request) {
-  const headers = new Headers(request.headers);
-  const existing = headers.get('cookie') || '';
-  const cookies = existing
-    .split(';')
-    .map(part => part.trim())
-    .filter(Boolean)
-    .filter(part => !/^wistudi_locale=/i.test(part));
-  cookies.push('wistudi_locale=en');
-  headers.set('cookie', cookies.join('; '));
-  headers.set('accept-language', 'en');
-  return new Request(request, { headers });
-}
-
-const CLIENT_LOCALE_GUARD = `<script id="ws-locale-routing-guard">(function(){
-  try{
-    var supported=['en','vi','zh-cn','th','id','ms','ar'];
-    var q=(new URLSearchParams(location.search).get('lang')||'').toLowerCase();
-    var chosen=supported.indexOf(q)>-1?q:'en';
-    localStorage.setItem('wistudi_locale',chosen);
-    document.cookie='wistudi_locale='+encodeURIComponent(chosen)+';path=/;max-age=31536000;SameSite=Lax';
-  }catch(e){
-    document.cookie='wistudi_locale=en;path=/;max-age=31536000;SameSite=Lax';
-  }
-})();</script>`;
-
-function stabilizeClientLocale(response) {
-  const type = response.headers.get('content-type') || '';
-  if (!type.includes('text/html') || response.status >= 300 && response.status < 400) return response;
-  let transformed = new HTMLRewriter()
-    .on('head', { element(el) { el.prepend(CLIENT_LOCALE_GUARD, { html:true }); } })
-    .transform(response);
-  transformed = new Response(transformed.body, transformed);
-  return transformed;
-}
-
+// STAGING ONLY: read-only visual review; do not merge this file into production.
 export async function onRequest(context) {
-  // Agreement pages and their assets are private application surfaces. Serve
-  // them directly, without the public site's analytics or locale injection.
-  const privatePath = new URL(context.request.url).pathname;
-  if (/^\/(?:document-signing|room-manager\/documents)(?:\/|$)/.test(privatePath)) {
-    return context.next();
-  }
-  // Demo Day attendees have their own country default and saved EN/VI preference.
-  // Do not run the public site's English-only client guard over this translated page.
-  if (isDemoDayAttendeePath(privatePath)) return demoDayAttendeeResponse(context, legacyOnRequest);
-  // Apply country-based defaults only to the Client Room, never to the
-  // Wistudi public site or the Room Manager.
-  const clientRoomRedirect = clientRoomLanguageRedirect(context.request);
-  if (clientRoomRedirect) return clientRoomRedirect;
-
   const url = new URL(context.request.url);
-  const explicit = localeFromPath(url.pathname);
-
-  // Locale-prefixed URLs were the old routing model. Canonicalise them to the
-  // stable path and carry language explicitly in ?lang= so Resources, Events,
-  // registration and every other public route use the same URL model.
-  if (explicit) return redirectLegacyLocale(url, explicit);
-
-  // The public website must open in English unless the URL explicitly requests
-  // another language. The legacy middleware used Accept-Language/cookies to
-  // redirect first-time visitors, which caused Vietnamese to appear by default
-  // for browsers in Vietnam and created mixed prefix/query URLs.
-  const routedRequest = requestWithoutAutomaticLanguageRedirect(context.request);
-  const routedContext = { ...context, request: routedRequest };
-  const response = await legacyOnRequest(routedContext);
-  return stabilizeClientLocale(response);
+  const path = url.pathname;
+  const headers = { 'X-Robots-Tag': 'noindex, nofollow, noarchive', 'Cache-Control': 'no-store' };
+  const allowed = /^(GET|HEAD)$/.test(context.request.method);
+  const privateRoute = /^\/(?:api|document-signing|room-manager|room-management|distributor-room|investor-room)(?:\/|$)/i.test(path) ||
+    (/^\/client-room(?:\/|$)/i.test(path) && path !== '/client-room/wordwise-partner-white-v3.png');
+  if (!allowed || privateRoute) return new Response('Read-only staging preview: live services and private areas are disabled.', {status: 403, headers});
+  const response = await context.env.ASSETS.fetch(context.request);
+  const result = new Response(response.body, response);
+  for (const [key,value] of Object.entries(headers)) result.headers.set(key,value);
+  result.headers.set('Content-Security-Policy', "connect-src 'self'; form-action 'self'; object-src 'none'");
+  return result;
 }
