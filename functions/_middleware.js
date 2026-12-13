@@ -69,6 +69,18 @@ function stabilizeClientLocale(response) {
   return transformed;
 }
 
+// All public HTML pages share the same footer runtime, including standalone
+// campaign pages. The script is idempotent and only replaces public footer elements.
+function injectSharedFooter(response) {
+  const type = response.headers.get('content-type') || '';
+  if (!type.includes('text/html') || response.status !== 200 || !response.body) return response;
+  return new HTMLRewriter()
+    .on('head', { element(el) {
+      el.append('<script src="/assets/js/footer-unify.js" defer data-ws-footer-unify="true"></script>', { html: true });
+    } })
+    .transform(response);
+}
+
 export async function onRequest(context) {
   // Agreement pages and their assets are private application surfaces. Serve
   // them directly, without the public site's analytics or locale injection.
@@ -78,7 +90,7 @@ export async function onRequest(context) {
   }
   // Demo Day attendees have their own country default and saved EN/VI preference.
   // Do not run the public site's English-only client guard over this translated page.
-  if (isDemoDayAttendeePath(privatePath)) return demoDayAttendeeResponse(context, legacyOnRequest);
+  if (isDemoDayAttendeePath(privatePath)) return injectSharedFooter(await demoDayAttendeeResponse(context, legacyOnRequest));
   // Apply country-based defaults only to the Client Room, never to the
   // Wistudi public site or the Room Manager.
   const clientRoomRedirect = clientRoomLanguageRedirect(context.request);
@@ -99,5 +111,5 @@ export async function onRequest(context) {
   const routedRequest = requestWithoutAutomaticLanguageRedirect(context.request);
   const routedContext = { ...context, request: routedRequest };
   const response = await legacyOnRequest(routedContext);
-  return stabilizeClientLocale(response);
+  return injectSharedFooter(stabilizeClientLocale(response));
 }
