@@ -399,7 +399,7 @@ const bootEvent=async()=>{
 };
 
 const bootSite=async()=>{
-  await load('/assets/js/site-shell-core.js','wsCore');
+  await load('/assets/js/site-shell-core.js?v=20261213-autoplay2','wsCore');
   await load('/assets/js/i18n.js','wsI18n');
   ensureResourcesNav();
   ensureSupportNav();
