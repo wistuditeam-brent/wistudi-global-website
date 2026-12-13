@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Wistudi — one platform for creating, publishing, managing and scaling modern learning experiences." />
-  <title>Wistudi — One Platform for the Whole Learning Experience</title>
+  <meta name="description" content="Create, publish and deliver interactive learning and training with Wistudi.">
+  <title>Wistudi | One platform for learning and training</title>
   <!-- Brand typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1471,10 +1471,90 @@
 
 <link rel="icon" type="image/png" sizes="64x64" href="assets/images/favicon-64.png">
 <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
-<link rel="canonical" href="https://wistudi.com/">
+<meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="assets/css/site-shell.css?v=20260920-mobile2">
-<link rel="stylesheet" href="assets/css/home-video-tutorials.css?v=20261204-3">
+
 <link rel="stylesheet" href="assets/css/partner-carousel.css?v=20261211-4">
+<style id="home-redesign-css">
+.home-redesign{--home-ink:#171528;--home-muted:#4a4656;--home-purple:#6f31df;font-family:Inter,sans-serif;color:var(--home-ink);font-size:18px;line-height:1.65;background:#fff;overflow:clip}
+.home-redesign *{box-sizing:border-box}
+.home-redesign h1,.home-redesign h2,.home-redesign h3{font-family:"Be Vietnam Pro",sans-serif;color:var(--home-ink);letter-spacing:-.035em;margin:0}
+.home-redesign h1{font-size:clamp(40px,4.65vw,70px);line-height:1.09;font-weight:800;max-width:680px}
+.home-redesign h2{font-size:clamp(32px,3.3vw,48px);line-height:1.15;font-weight:700;max-width:900px}
+.home-redesign h3{font-size:24px;line-height:1.25;font-weight:700}
+.home-redesign p{color:var(--home-muted);font-size:18px;line-height:1.65;margin:15px 0 0;max-width:65ch}
+.home-redesign .home-intro{font-size:20px;max-width:64ch}
+.home-redesign .home-audience{font-size:16px;margin-top:16px}
+.home-container{width:min(1240px,calc(100% - 96px));margin:auto}
+.home-section{padding:116px 0;scroll-margin-top:100px}
+.home-hero{padding:94px 0 84px}
+.home-split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);align-items:center;gap:68px}
+.home-reverse{grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr)}
+.home-reverse>div:first-child{order:2}
+.home-period{color:#f47d27}
+.home-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:30px}
+.home-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;border:1px solid var(--home-purple);border-radius:8px;font-size:16px;line-height:1.3;font-weight:600;padding:14px 22px;min-height:50px;text-decoration:none;transition:background .18s}
+.home-button.primary{background:var(--home-purple);color:#fff}
+.home-button.primary:hover{background:#5422bd}
+.home-button.secondary{color:var(--home-purple);background:#fff}
+.home-button.secondary:hover{background:#f5f0fd}
+.home-media{position:relative;min-width:0;border-radius:12px;overflow:hidden;border:1px solid #e6e2eb;background:#f7f6f9}
+.home-media video{display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:contain}
+.home-inline-play{position:absolute;bottom:10px;right:10px;background:#181523d9;color:white;border:0;border-radius:5px;padding:6px 12px;font-size:13px;cursor:pointer}
+.home-products{padding-top:40px;padding-bottom:96px}
+.home-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:34px}
+.home-product{display:flex;flex-direction:column;align-items:flex-start;padding:26px;border-radius:12px;background:#f5f0fb;min-width:0;--accent:#6f31df;scroll-margin-top:100px}
+.home-product.xp{background:#fff5eb;--accent:#a54e12}
+.home-product.flip{background:#edf2fc;--accent:#4d49aa}
+.home-product-icon{color:var(--accent);margin-bottom:18px}
+.home-product p{font-size:18px;line-height:1.55;margin:10px 0 22px;flex:1}
+.home-video-trigger{position:relative;width:100%;padding:0;overflow:hidden;border:1px solid #ded9e5;border-radius:7px;background:#fff;cursor:pointer;display:block;aspect-ratio:16/9}
+.home-video-trigger img{width:100%;height:100%;object-fit:cover;display:block}
+.home-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:52px;height:52px;border-radius:50%;color:var(--accent);background:white;box-shadow:0 2px 9px #18152325}
+.home-play svg{margin-left:3px}
+.home-video-trigger:hover .home-play{background:var(--accent);color:#fff}
+.home-demo-link,.home-text-link{border:0;background:transparent;padding:0;color:var(--home-purple);font-size:17px;font-weight:600;cursor:pointer;display:inline-flex;gap:10px;align-items:center}
+.home-demo-link{margin-top:18px;color:var(--accent)}
+.home-text-link{margin-top:20px}
+.home-text-link:hover,.home-demo-link:hover{text-decoration:underline;text-underline-offset:4px}
+.home-format-split{margin-top:40px;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr)}
+.home-feature-list>div{padding:20px 0;border-bottom:1px solid #e5e1eb}
+.home-feature-list>div:first-child{padding-top:0}
+.home-feature-list>div:last-child{border:0}
+.home-feature-list p{margin-top:7px}
+.home-lavender{background:#f6f2fc}
+.home-cream{background:#fffbf5}
+.home-detail{padding:94px 0}
+.home-markets{background:#f7f7fa}
+.home-market-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin:36px 0 12px}
+.home-market-grid>div{border-top:3px solid #6f31df;padding-top:24px}
+.home-market-grid>div+div{border-color:#f47d27}
+.home-examples{font-size:16px!important;color:#494454!important}
+.home-resources{border-top:1px solid #ede9f1;padding:70px 0}
+.home-cta{background:#4d1cba;color:#fff;text-align:center;padding:80px 0}
+.home-cta h2,.home-cta p{color:#fff;margin-left:auto;margin-right:auto}
+.home-cta .home-actions{justify-content:center}
+.home-cta .primary{background:#f47d27;border-color:#f47d27;color:#171528}
+.home-cta .secondary{background:transparent;color:white;border-color:white}
+.home-cta .primary:hover{background:#ffad71}
+.home-cta .secondary:hover{background:#ffffff18}
+.home-redesign .partner-ecosystem h2{font-size:clamp(24px,2.1vw,32px);color:inherit}
+.home-video-dialog{border:0;padding:0;border-radius:14px;width:min(1100px,calc(100vw - 48px));max-width:none;max-height:calc(100dvh - 48px);background:white;color:#171528;box-shadow:0 24px 90px #0006;overflow:auto}
+.home-video-dialog::backdrop{background:#131220c4;backdrop-filter:blur(5px)}
+.home-video-dialog[open]{animation:home-dialog-in .23s ease-out}
+@keyframes home-dialog-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.home-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px}
+.home-dialog-head h3{font-size:22px}
+.home-dialog-close{border:0;background:#f4f0fa;color:#242034;border-radius:7px;width:44px;height:44px;font-size:30px;line-height:1;cursor:pointer}
+.home-dialog-player{margin:0 18px 18px;border-radius:8px;overflow:hidden;background:#10101a}
+.home-dialog-player video{width:100%;display:block;aspect-ratio:16/9;max-height:72dvh;object-fit:contain}
+.home-video-error{padding:0 18px 18px}
+.home-redesign button:focus-visible,.home-redesign a:focus-visible{outline:3px solid #f47d27;outline-offset:4px}
+body:has(.home-video-dialog[open]){overflow:hidden}
+@media(max-width:1000px){.home-container{width:calc(100% - 64px)}.home-split{gap:36px}.home-product{padding:20px}.home-product h3{font-size:21px}.home-section{padding:88px 0}}
+@media(max-width:760px){.home-container{width:calc(100% - 40px)}.home-redesign p{font-size:17px}.home-redesign .home-intro{font-size:19px}.home-section{padding:66px 0}.home-hero{padding:58px 0 38px}.home-split,.home-reverse,.home-format-split,.home-market-grid{grid-template-columns:1fr;gap:28px}.home-reverse>div:first-child{order:0}.home-products{padding-top:32px}.home-product-grid{grid-template-columns:1fr;gap:18px}.home-product{padding:24px}.home-product h3{font-size:24px}.home-market-grid{gap:32px}.home-video-dialog{width:calc(100vw - 24px)}.home-dialog-player{margin:0 10px 10px}.home-dialog-head{padding:12px 14px}.home-redesign h1{font-size:clamp(40px,9vw,52px)}}
+@media(prefers-reduced-motion:reduce){.home-video-dialog[open]{animation:none}.home-redesign *{scroll-behavior:auto!important}}
+</style>
 </head>
 
 <body class="page-platform">
@@ -1496,7 +1576,7 @@
           <button class="ws-lang-option" type="button" role="menuitem" disabled><span>Tiếng Việt</span><span class="ws-lang-soon">Coming soon</span></button>
         </div>
       </div>
-      <a class="ws-btn secondary" href="index.html">Explore Platform</a>
+      <a class="ws-btn secondary" href="#video-tutorials">See how it works</a>
       <a class="ws-btn primary" href="https://wistudi.com">Start Publishing</a>
       <button class="ws-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
     </div>
@@ -1508,110 +1588,19 @@
       <a class="" href="organisations/index.html">Organisations</a>
       <a class="" href="resources/">Resources</a>
       <a class="" href="contact/index.html">Contact</a>
-      <div class="ws-mobile-actions"><a class="ws-btn secondary" href="index.html">Explore Platform</a><a class="ws-btn primary" href="https://wistudi.com">Start Publishing</a></div>
+      <div class="ws-mobile-actions"><a class="ws-btn secondary" href="#video-tutorials">See how it works</a><a class="ws-btn primary" href="https://wistudi.com">Start Publishing</a></div>
     </div>
   </div>
 </header>
-<main>
-    <!-- HERO -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <span class="eyebrow">The learning publishing platform</span>
-          <h1>One platform for the whole learning experience.</h1>
-          <p class="lead">
-            Create, publish and manage interactive lessons, videos, worksheets, courses, curricula and learning communities — with everything connected.
-          </p>
-
-          <div class="hero-actions">
-            <a href="index.html" class="btn primary">Explore the Platform</a>
-            <a href="organisations/index.html" class="btn secondary">For Organisations</a>
-          </div>
-
-          <div class="hero-note">
-            <span><i class="dot-check">✓</i> Interactive + printable</span>
-            <span><i class="dot-check">✓</i> Learning management built in</span>
-            <span><i class="dot-check">✓</i> Built to scale</span>
-          </div>
-        </div>
-
-        <div class="hero-visual" aria-label="Wistudi product experience">
-          <div class="hero-media-frame">
-            <video class="hero-showcase-video autoplay-showcase" autoplay muted loop playsinline preload="metadata" aria-label="Wistudi product experience showcase" src="assets/media/0944bdf76727d568f263.mp4"></video>
-          </div>
-        </div>
-      </div>
-    </section>
-<div class="subnav-wrap ws-section-subnav" aria-label="Page sections"><nav class="subnav"><a href="#video-tutorials">See it in action</a><a href="#platform">Platform overview</a><a href="#formats">Formats</a><a href="#xp-video">XP Video</a><a href="#flows">Flows</a><a href="#printable">Interactive + Printable</a><a href="#social">Social learning</a><a href="#discover-manage">Dashboard</a><a href="#organisations">Organisations</a><a href="#start">Get started</a></nav></div>
-
-
-
-    <!-- Homepage tutorial gallery: copy explains Wistudi before visitors choose a video. -->
-    <section class="ws-video-tour" id="video-tutorials" aria-labelledby="video-tutorials-heading">
-      <div class="container">
-        <header class="ws-tour-intro">
-          <h2 id="video-tutorials-heading">See what you can create with <em>Wistudi</em></h2>
-          <p>Wistudi is a platform for creating and publishing interactive learning content. Build XP Videos, Flows and Flipbooks, then bring them together into connected learning experiences.</p>
-        </header>
-        <div class="ws-tour-feature">
-          <div class="ws-tour-stage">
-            <div class="ws-tour-stage-placeholder">
-              <span class="ws-tour-stage-label">Featured tutorial</span>
-              <h3 data-tour-feature-title>Create an XP Video</h3>
-              <p data-tour-feature-description>Add questions, activities and checkpoints to video.</p>
-              <div class="ws-tour-stage-mark" aria-hidden="true">
-                <svg viewBox="0 0 30 30"><path d="M8 4.5v21l19-10.5z"/></svg>
-              </div>
-              <span class="ws-tour-stage-status">Tutorial video to be added</span>
-            </div>
-            <img class="ws-tour-feature-poster" src="/assets/images/demo-day-2026/videos/xp-videos-v2.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="">
-            <button class="ws-tour-main-play" type="button" aria-label="Play tutorial video"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M9 5v20l17-10z"/></svg></button>
-            <p class="ws-tour-playback-status" role="status" aria-live="polite" hidden>We couldn't play this video. Please try again.</p>
-            <video class="ws-tour-video" controls playsinline preload="none" hidden aria-label="Selected Wistudi tutorial video"></video>
-          </div>
-</div>
-
-        <div class="ws-tour-library-head">
-          <h3 id="ws-tour-library-title">Explore the tutorials</h3>
-          <div class="ws-tour-controls" aria-label="Tutorial carousel controls">
-            <button class="ws-tour-arrow" type="button" data-tour-prev aria-label="Previous tutorials" disabled>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg>
-            </button>
-            <button class="ws-tour-arrow" type="button" data-tour-next aria-label="Next tutorials">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg>
-            </button>
-          </div>
-        </div>
-        <div class="ws-tour-track" role="group" aria-labelledby="ws-tour-library-title">
-          <button class="ws-tour-card" type="button" data-tour-id="xp-video" aria-pressed="true">
-            <span class="ws-tour-card-art">
-              <img class="ws-tour-card-poster" src="/assets/images/demo-day-2026/videos/xp-videos-v2.webp" width="320" height="180" alt="" loading="lazy" decoding="async">
-              <span class="ws-tour-card-play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m4 2 10 6-10 6z"/></svg></span>
-            </span>
-            <span class="ws-tour-card-title">Create an XP Video</span>
-            <span class="ws-tour-card-description">Add questions, activities and checkpoints to video.</span>
-          </button>
-          <button class="ws-tour-card" type="button" data-tour-id="flipbook" aria-pressed="false">
-            <span class="ws-tour-card-art">
-              <img class="ws-tour-card-poster" src="/assets/images/demo-day-2026/videos/flipbooks-v1.webp" width="320" height="180" alt="" loading="lazy" decoding="async">
-              <span class="ws-tour-card-play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m4 2 10 6-10 6z"/></svg></span>
-            </span>
-            <span class="ws-tour-card-title">Make a Flipbook</span>
-            <span class="ws-tour-card-description">Publish learning materials as interactive digital flipbooks.</span>
-          </button>
-          <button class="ws-tour-card" type="button" data-tour-id="flow" aria-pressed="false">
-            <span class="ws-tour-card-art">
-              <img class="ws-tour-card-poster" src="/assets/images/demo-day-2026/videos/interactive-flows-v1.webp" width="320" height="180" alt="" loading="lazy" decoding="async">
-              <span class="ws-tour-card-play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m4 2 10 6-10 6z"/></svg></span>
-            </span>
-            <span class="ws-tour-card-title">Interactive Flows</span>
-            <span class="ws-tour-card-description">Combine activities, video and resources in a connected Flow.</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <section class="partner-ecosystem" aria-labelledby="partner-ecosystem-title">
+<main class="home-redesign">
+<section class="home-hero" aria-labelledby="home-title"><div class="home-container home-split">
+<div><h1 id="home-title">One platform for learning and training<span class="home-period">.</span></h1><p class="home-intro">Create interactive content, publish learning experiences and deliver training online, in person or at your learners' own pace.</p><p class="home-audience">For individuals, organisations, instructors and learners.</p><div class="home-actions"><a href="https://wistudi.com" class="home-button primary">Start publishing <span aria-hidden="true">→</span></a><a href="#video-tutorials" class="home-button secondary">See how it works</a></div></div>
+<div class="home-media"><video class="autoplay-showcase" muted loop playsinline preload="metadata" aria-label="Wistudi platform showcase" src="/assets/media/0944bdf76727d568f263.mp4"></video><button class="home-inline-play" type="button" aria-label="Pause or play Wistudi platform showcase">Pause</button></div>
+</div></section>
+<section class="home-section home-products" id="video-tutorials" aria-labelledby="home-products-title"><div class="home-container"><h2 id="home-products-title">What will you create?</h2><p class="home-intro">Three ways to turn your content into interactive learning.</p><div class="home-product-grid"><article class="home-product flow" id="product-flows"><svg class="home-product-icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h6m2 0h6M12 8v9m-7 0h14"/><rect x="2" y="4" width="6" height="6" rx="1"/><rect x="16" y="4" width="6" height="6" rx="1"/><rect x="9" y="15" width="6" height="6" rx="1"/></svg><h3>Interactive Flows</h3><p>Build interactive learning modules, courses and training programmes.</p><button class="home-video-trigger" type="button" data-title="Interactive Flows" data-src="/assets/videos/demo-day-2026/interactive-flows-v1.mp4" data-poster="/assets/images/demo-day-2026/videos/interactive-flows-v1.webp" aria-label="Watch Interactive Flows demonstration"><img src="/assets/images/demo-day-2026/videos/interactive-flows-v1.webp" width="1920" height="1080" alt="" loading="lazy"><span class="home-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 4v16l13-8z"/></svg></span></button><button class="home-demo-link" type="button" data-title="Interactive Flows" data-src="/assets/videos/demo-day-2026/interactive-flows-v1.mp4" data-poster="/assets/images/demo-day-2026/videos/interactive-flows-v1.webp">Watch demo <span aria-hidden="true">↗</span></button></article>
+<article class="home-product xp" id="product-xp-video"><svg class="home-product-icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></svg><h3>XP Videos</h3><p>Add interactive activities, questions and assessments to your videos.</p><button class="home-video-trigger" type="button" data-title="XP Videos" data-src="/assets/videos/demo-day-2026/xp-videos-v2.mp4" data-poster="/assets/images/demo-day-2026/videos/xp-videos-v2.webp" aria-label="Watch XP Videos demonstration"><img src="/assets/images/demo-day-2026/videos/xp-videos-v2.webp" width="1920" height="1080" alt="" loading="lazy"><span class="home-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 4v16l13-8z"/></svg></span></button><button class="home-demo-link" type="button" data-title="XP Videos" data-src="/assets/videos/demo-day-2026/xp-videos-v2.mp4" data-poster="/assets/images/demo-day-2026/videos/xp-videos-v2.webp">Watch demo <span aria-hidden="true">↗</span></button></article>
+<article class="home-product flip" id="product-flipbooks"><svg class="home-product-icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M3 4c4 0 7 1 9 3 2-2 5-3 9-3v15c-4 0-7 1-9 3-2-2-5-3-9-3z"/></svg><h3>Interactive Flipbooks</h3><p>Turn documents into interactive digital publications and learning materials.</p><button class="home-video-trigger" type="button" data-title="Interactive Flipbooks" data-src="/assets/videos/demo-day-2026/Flipbooks.mp4" data-poster="/assets/images/demo-day-2026/videos/flipbooks-v1.webp" aria-label="Watch Interactive Flipbooks demonstration"><img src="/assets/images/demo-day-2026/videos/flipbooks-v1.webp" width="1920" height="1080" alt="" loading="lazy"><span class="home-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 4v16l13-8z"/></svg></span></button><button class="home-demo-link" type="button" data-title="Interactive Flipbooks" data-src="/assets/videos/demo-day-2026/Flipbooks.mp4" data-poster="/assets/images/demo-day-2026/videos/flipbooks-v1.webp">Watch demo <span aria-hidden="true">↗</span></button></article></div></div></section>
+<section class="partner-ecosystem" aria-labelledby="partner-ecosystem-title">
       <div class="container partner-ecosystem-layout">
         <div class="partner-ecosystem-copy">
           <span class="partner-ecosystem-kicker">Wistudi partner ecosystem</span>
@@ -1633,422 +1622,16 @@
         </div>
       </div>
     </section>
-
-    <!-- Capability rail -->
-    <section aria-labelledby="capabilities-title" class="capabilities-band reveal-section" id="platform">
-<div class="capabilities-inner container">
-<div class="capabilities-heading">
-<span class="capabilities-kicker">The Wistudi core</span>
-<h2 id="capabilities-title">Everything you need to build learning that works.</h2>
-<p>From creating and publishing to learning, connecting, tracking and reusing, Wistudi brings every step together in one connected platform.</p>
-</div>
-<div class="capability-grid" role="list">
-<article class="capability-item" role="listitem">
-<div aria-hidden="true" class="capability-icon"><svg viewbox="0 0 48 48"><path d="M11 35l3-10L32 7l9 9-18 18-12 1z"></path><path d="M29 10l9 9M14 25l9 9"></path></svg></div>
-<h3>Create</h3><p>Build interactive lessons with video, activities and resources.</p>
-</article>
-<article class="capability-item" role="listitem">
-<div aria-hidden="true" class="capability-icon"><svg viewbox="0 0 48 48"><path d="M14 34h21a8 8 0 0 0 1-16 12 12 0 0 0-23-2A9 9 0 0 0 14 34z"></path><path d="M24 31V18m-5 5 5-5 5 5"></path></svg></div>
-<h3>Publish</h3><p>Share instantly with learners, classes, groups and audiences.</p>
-</article>
-<article class="capability-item" role="listitem">
-<div aria-hidden="true" class="capability-icon"><svg viewbox="0 0 48 48"><path d="M8 12c7-2 12 0 16 4v23c-4-4-9-6-16-4V12zM40 12c-7-2-12 0-16 4v23c4-4 9-6 16-4V12z"></path></svg></div>
-<h3>Learn</h3><p>Deliver active, self-paced, classroom and blended experiences.</p>
-</article>
-<article class="capability-item" role="listitem">
-<div aria-hidden="true" class="capability-icon"><svg viewbox="0 0 48 48"><circle cx="18" cy="17" r="6"></circle><circle cx="33" cy="19" r="5"></circle><path d="M7 38c1-8 5-12 11-12s10 4 11 12M27 29c2-3 5-5 8-5 5 0 8 4 9 11"></path></svg></div>
-<h3>Connect</h3><p>Bring learners, publishers, teams and communities together.</p>
-</article>
-<article class="capability-item" role="listitem">
-<div aria-hidden="true" class="capability-icon"><svg viewbox="0 0 48 48"><path d="M9 39V25h7v14M21 39V17h7v22M33 39V9h7v30"></path></svg></div>
-<h3>Track</h3><p>See progress, results, participation and learning outcomes.</p>
-</article>
-<article class="capability-item" role="listitem">
-<div aria-hidden="true" class="capability-icon"><svg viewbox="0 0 48 48"><path d="M38 19a15 15 0 1 0 1 12"></path><path d="M38 9v10H28"></path></svg></div>
-<h3>Reuse</h3><p>Update, duplicate, adapt and republish content without rebuilding.</p>
-</article>
-</div>
-</div>
-</section>
-
-    <!-- All in one -->
-    <section class="section">
-      <div class="container center">
-        <span class="eyebrow">Connected by design</span>
-        <h2>Not another collection of separate tools.</h2>
-        <p class="lead">
-          Wistudi brings creation, interactive learning, video, printable resources, learning management, reporting and social learning into one connected platform.
-        </p>
-
-        <div class="section-actions">
-          <a href="index.html" class="text-link">See How Wistudi Works</a>
-        </div>
-
-        <div class="grid-3 platform-pillars">
-          <article class="card visual-card">
-            <div class="card-number">01</div>
-            <div class="platform-card-icon"><img src="assets/media/8503eb0024216fae6c69.png" alt="" loading="lazy" decoding="async"></div>
-            <h3>Create &amp; publish</h3>
-            <p>Build interactive lessons, video learning, activities, worksheets, courses, curricula and storybooks.</p>
-          </article>
-          <article class="card visual-card">
-            <div class="card-number">02</div>
-            <div class="platform-card-icon"><img src="assets/media/2eb53769179ac6fb76af.png" alt="" loading="lazy" decoding="async"></div>
-            <h3>Manage learning</h3>
-            <p>Assign learning, organise learners and groups, assess outcomes and keep the learning experience in one place.</p>
-          </article>
-          <article class="card visual-card">
-            <div class="card-number">03</div>
-            <div class="platform-card-icon"><img src="assets/media/d68229be1401ca729131.png" alt="" loading="lazy" decoding="async"></div>
-            <h3>Track &amp; scale</h3>
-            <p>Monitor progress, results and participation, then expand from an individual publisher to an organisation-wide learning environment.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- MULTI FORMAT -->
-    <section class="section purple-soft" id="formats">
-      <div class="container">
-        <span class="eyebrow">A signature Wistudi difference</span>
-        <h2>One learning experience. Multiple formats.</h2>
-        <p class="lead">
-          Build learning once, then shape it for the way people actually learn — interactive, video-based, printable, live, self-paced or as part of a wider program.
-        </p>
-
-        <div class="format-wrap">
-          <div class="format-visual" aria-label="Wistudi multi-format learning ecosystem diagram">
-            <img class="format-diagram-img" src="assets/media/024ad6399a21183c6bb8.png" alt="Wistudi connected learning experience with Interactive Lesson, XP Video, Printable Worksheet, Course or Curriculum, Live Session and Self-Paced Learning" loading="lazy" decoding="async">
-          </div>
-
-          <div class="format-list">
-            <div class="format-row">
-              <div class="icon">A</div>
-              <div>
-                <strong>Interactive where it adds value</strong>
-                <p>Activities, media, assessments, reflection and learner interaction live inside the experience.</p>
-              </div>
-            </div>
-            <div class="format-row">
-              <div class="icon orange">B</div>
-              <div>
-                <strong>Printable when learners need paper</strong>
-                <p>Extend digital learning into structured offline resources for classrooms, homework, workshops and independent practice.</p>
-              </div>
-            </div>
-            <div class="format-row">
-              <div class="icon">C</div>
-              <div>
-                <strong>Connected instead of duplicated</strong>
-                <p>Video, Flow content, printable resources, assessment and reporting work as part of the same learning ecosystem.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="section-actions">
-          <a href="index.html#formats" class="text-link">Explore Learning Formats</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- XP VIDEO -->
-    <section class="section xp-upgraded reveal-section" id="xp-video">
-<div class="container split xp-split">
-<div class="xp-copy">
-<span class="eyebrow">XP Video</span>
-<h2>Turn video into an active learning experience.</h2>
-<p class="lead">
-            Add checkpoints, questions, activities, resources and reflection directly into video — then connect it to a wider Flow or use it independently.
-          </p>
-<ul class="bullet-list">
-<li>Interactive checkpoints inside video</li>
-<li>Questions, activities and assessment</li>
-<li>Progress, attempts and learner results</li>
-<li>Use independently or inside a Flow</li>
-</ul>
-<div aria-label="XP Video capabilities" class="xp-value-row">
-<span><b>Watch</b> becomes <b>do</b></span>
-<span>Built-in activities</span>
-<span>Results stay connected</span>
-</div><div class="section-actions">
-<a class="text-link" href="index.html#xp-video">Explore XP Video</a>
-</div>
-</div>
-<div class="showcase xp-media">
-<div class="media-showcase orange-accent naked-media">
-<video aria-label="XP Video interactive learning showcase" autoplay="" class="showcase-video autoplay-showcase xp-showcase-video" loop="" muted="" playsinline="" preload="metadata" src="assets/media/241463d234d3e7e2ca2e.mp4"></video>
-</div>
-</div>
-</div>
-</section>
-
-    <!-- FLOWS -->
-    <section class="section soft" id="flows">
-      <div class="container split">
-        <div class="showcase">
-          <div class="media-showcase">
-            <video class="showcase-video autoplay-showcase" autoplay muted loop playsinline preload="metadata" aria-label="Flow Builder and learner experience showcase" src="assets/media/76c41747e8d6eeb6fc7c.mp4"></video>
-          </div>
-        </div>
-        <div>
-          <span class="eyebrow">Flows</span>
-          <h2>Build the complete learning experience.</h2>
-          <p class="lead">
-            Combine pages, blocks, activities, video, assessment and resources into structured learning that can grow from one lesson into an entire program.
-          </p>
-          <ul class="bullet-list">
-            <li>Modular pages and reusable learning blocks</li>
-            <li>Activities, assessment, media and resources together</li>
-            <li>XP Video connects directly into the wider lesson</li>
-            <li>Designed for lessons, courses, curricula, workshops and more</li>
-          </ul>
-          <div class="section-actions">
-            <a href="index.html#flows" class="text-link">Explore Flows</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- INTERACTIVE + PRINTABLE -->
-    <section class="section orange-soft printable-upgraded reveal-section" id="printable">
-<div class="container split printable-split">
-<div class="printable-copy">
-<span class="eyebrow">One build. Every learning format.</span>
-<h2>Build it once. Teach it online, in class or on paper.</h2>
-<p class="lead">Create one connected learning experience, then deliver it live in the classroom, self-paced online, shared with your audience, or as a paper-and-pen worksheet — without rebuilding the lesson for every format.</p><div aria-label="Build once and deliver in multiple ways" class="delivery-flow">
-<span class="flow-origin">Build once</span><i>→</i>
-<span>Teach live</span><i>→</i>
-<span>Learn online</span><i>→</i>
-<span>Share</span><i>→</i>
-<span>Print offline</span>
-</div>
-<ul class="bullet-list"><li>Keep the same lesson structure, activities and assessment approach across formats</li><li>Turn interactive lessons into professional printable worksheets and handouts</li><li>Keep videos, PDFs and supporting resources together for learners to access</li><li>Use offline print where Wi-Fi, devices or connectivity are limited</li></ul>
-<div class="section-actions">
-<a class="text-link orange" href="index.html#printable">See Interactive + Printable</a>
-</div>
-</div>
-<div class="showcase printable-media">
-<div class="media-showcase orange-accent printable-video-frame">
-<video aria-label="Interactive Flow to printable worksheet showcase" autoplay="" class="showcase-video autoplay-showcase printable-showcase-video" loop="" muted="" playsinline="" preload="metadata" src="assets/media/546a5fa9e91cfbcf2685.mp4"></video>
-</div>
-</div>
-</div><div aria-label="Ways to deliver one Wistudi learning experience" class="printable-icon-grid"><article class="printable-icon-card"><img alt="" decoding="async" loading="lazy" src="assets/media/3b5f2d10ce5220f73155.webp"/><h3>Build once</h3><p>Create the interactive lesson once — content, activities, assessment and resources together.</p></article><article class="printable-icon-card"><img alt="" decoding="async" loading="lazy" src="assets/media/22a86449f671b2a3329e.webp"/><h3>Teach in class</h3><p>Use the same learning experience for face-to-face teaching and guided classroom delivery.</p></article><article class="printable-icon-card"><img alt="" decoding="async" loading="lazy" src="assets/media/cb66ae7733701a661fbe.webp"/><h3>Share online</h3><p>Give learners, classes or audiences the digital version for self-paced or remote learning.</p></article><article class="printable-icon-card"><img alt="" decoding="async" loading="lazy" src="assets/media/7f7282b80c84d795fa0a.webp"/><h3>Print offline</h3><p>Create paper-and-pen worksheets for homework, workshops and low-connectivity environments.</p></article><article class="printable-icon-card"><img alt="" decoding="async" loading="lazy" src="assets/media/41ccb72726a430fea75f.webp"/><h3>Keep it connected</h3><p>Videos, PDFs and supporting resources remain part of the same learning package.</p></article></div>
-</section>
-
-    <!-- SCALE -->
-    <section class="section">
-      <div class="container center">
-        <span class="eyebrow">Publish at any scale</span>
-        <h2>Start with one activity. Build an entire learning catalogue.</h2>
-        <p class="lead">
-          Wistudi grows with the complexity of what you want to publish.
-        </p>
-
-        <div class="section-actions">
-          <a href="organisations/index.html" class="text-link">See How the Platform Scales</a>
-          <a href="organisations/index.html" class="text-link">Publishing at Scale?</a>
-        </div>
-
-        <div class="scale-grid">
-          <div class="scale-step"><span>01</span><div class="scale-icon"><img src="assets/media/710e868be72eba210f5f.png" alt="" loading="lazy" decoding="async"></div><h3>Activity</h3></div>
-          <div class="scale-step"><span>02</span><div class="scale-icon"><img src="assets/media/8c735d8ce36a7a9f1e9a.png" alt="" loading="lazy" decoding="async"></div><h3>Lesson</h3></div>
-          <div class="scale-step"><span>03</span><div class="scale-icon"><img src="assets/media/a3e957f45dcc60bc73f3.png" alt="" loading="lazy" decoding="async"></div><h3>Course</h3></div>
-          <div class="scale-step"><span>04</span><div class="scale-icon"><img src="assets/media/8175a3df789c5061bc1a.png" alt="" loading="lazy" decoding="async"></div><h3>Curriculum</h3></div>
-          <div class="scale-step"><span>05</span><div class="scale-icon"><img src="assets/media/7d9b2b9c2239d6230aca.png" alt="" loading="lazy" decoding="async"></div><h3>Storybook</h3></div>
-          <div class="scale-step"><span>06</span><div class="scale-icon"><img src="assets/media/3067d331c192fdfac0c6.png" alt="" loading="lazy" decoding="async"></div><h3>Training Program</h3></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SOCIAL -->
-    <section class="section" id="social">
-      <div class="container">
-        <div class="social-panel">
-          <div>
-            <span class="eyebrow">Social learning</span>
-            <h2>Where learning feels social.</h2>
-            <p class="lead">Learn, share and connect in one place. Discover learning, follow publishers, join conversations and spend time around ideas — not just assignments.</p>
-            <div class="section-actions">
-              <a href="index.html#social" class="text-link light">Explore Social Learning</a>
-            </div>
-          </div>
-
-          <div class="social-grid">
-            <div class="social-card">
-              <strong>Discover</strong>
-              <p>Find lessons, publishers and learning experiences worth exploring.</p>
-            </div>
-            <div class="social-card">
-              <strong>Discuss</strong>
-              <p>Comment, respond and learn alongside other people.</p>
-            </div>
-            <div class="social-card">
-              <strong>Follow</strong>
-              <p>Keep up with publishers and content that matters to you.</p>
-            </div>
-            <div class="social-card">
-              <strong>Publish</strong>
-              <p>Share what you know and build an audience around your learning content.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- DISCOVER / DASHBOARD -->
-    <section class="section soft" id="discover-manage">
-      <div class="container center">
-        <span class="eyebrow">Your Wistudi dashboard</span>
-        <h2>Discover learning. Manage what you create.</h2>
-        <p class="lead">
-          Explore videos, XP Video lessons and Flows in Discover, return to what you are learning, and move straight into your own workspaces to create, organise and publish content — all from the same platform.
-        </p>
-
-        <div class="media-showcase dashboard-media">
-          <video class="showcase-video autoplay-showcase" autoplay muted loop playsinline preload="metadata" aria-label="Wistudi Discover dashboard and content management showcase" src="assets/media/4862a1ce736562359079.mp4"></video>
-        </div>
-
-        <div class="section-actions">
-          <a href="index.html" class="text-link">Explore Discover &amp; Workspaces</a>
-        </div>
-
-        <div class="grid-4 dashboard-feature-grid">
-          <div class="card"><div class="dashboard-icon"><img src="assets/media/156c8bdbe55354ef9f44.png" alt="" loading="lazy" decoding="async"></div><h3>Discover</h3><p>Browse videos, XP Video lessons and Flows from one learning discovery space.</p></div>
-          <div class="card"><div class="dashboard-icon"><img src="assets/media/f7996130672eae478dfc.png" alt="" loading="lazy" decoding="async"></div><h3>Learn</h3><p>Return to your learning library and keep your progress easy to find.</p></div>
-          <div class="card"><div class="dashboard-icon"><img src="assets/media/699c0dba4cf2782b9ade.png" alt="" loading="lazy" decoding="async"></div><h3>Create</h3><p>Move directly into XP Video and Flow workspaces to build new learning experiences.</p></div>
-          <div class="card"><div class="dashboard-icon"><img src="assets/media/8064dcfff55f5088dd55.png" alt="" loading="lazy" decoding="async"></div><h3>Manage</h3><p>Keep your published and in-progress content organised as your library grows.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ORGANISATIONS -->
-    <section class="section purple-soft" id="organisations">
-      <div class="container org-wrap">
-        <div>
-          <span class="eyebrow">Wistudi for organisations</span>
-          <h2>Bring the power of Wistudi into your organisation.</h2>
-          <p class="lead">
-            Take the same publishing, learning, social, tracking and content tools available across Wistudi — and shape them around your organisation, your people and your learning model.
-          </p>
-          <div class="section-actions">
-            <a class="btn primary compact" href="organisations/index.html">Explore Wistudi for Organisations</a>
-            <a class="btn secondary compact" href="contact/index.html?type=organisation">Talk to Wistudi</a>
-          </div>
-        </div>
-
-        <div class="org-list">
-          <div class="org-item"><strong>Your brand</strong><p>Create a more customised and branded learning experience.</p></div>
-          <div class="org-item"><strong>Your people</strong><p>Manage teams, publishers, instructors, learners and groups.</p></div>
-          <div class="org-item"><strong>Your content</strong><p>Build private lessons, courses, curricula, training and resource libraries.</p></div>
-          <div class="org-item"><strong>Your learning space</strong><p>Give people one environment for learning, collaboration and community.</p></div>
-          <div class="org-item"><strong>Your reporting</strong><p>Track participation, progress, assessment and outcomes.</p></div>
-          <div class="org-item"><strong>Your permissions</strong><p>Control who creates, publishes, accesses and manages content.</p></div>
-          <div class="org-item"><strong>Your integrations</strong><p>Connect Wistudi to your wider LMS, identity or technology ecosystem.</p></div>
-          <div class="org-item"><strong>Your scale</strong><p>Expand across teams, clients, campuses, departments or networks.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- BUILT-IN OR INTEGRATE -->
-    <section class="section">
-      <div class="container split">
-        <div class="showcase">
-          <div class="media-showcase dual-accent">
-            <video class="showcase-video autoplay-showcase" autoplay muted loop playsinline preload="metadata" aria-label="Wistudi platform and XP Video workspace showcase" src="assets/media/5f7cefc983d050fdfca4.mp4"></video>
-          </div>
-        </div>
-        <div>
-          <span class="eyebrow">Flexible infrastructure</span>
-          <h2>Use Wistudi as your platform — or make Wistudi part of yours.</h2>
-          <p class="lead">
-            Use Wistudi as the environment where people discover, create and learn, or connect it into your existing LMS, identity and technology ecosystem as your organisation grows.
-          </p>
-          <ul class="bullet-list">
-            <li>Built-in learning environment</li>
-            <li>Organisation and team management</li>
-            <li>Branded learning experiences</li>
-            <li>Integration-ready direction for larger ecosystems</li>
-          </ul>
-          <div class="section-actions">
-            <a href="organisations/index.html#integrations" class="text-link">See Organisation &amp; Integration Options</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- WHY WISTUDI -->
-    <section class="section soft">
-      <div class="container">
-        <div class="center">
-          <span class="eyebrow">Why Wistudi</span>
-          <h2>One platform solving problems that usually sit in separate systems.</h2>
-          <p class="lead">
-            Wistudi connects authoring, learning, publishing, social interaction, printable resources and management instead of forcing users to stitch them together.
-          </p>
-        </div>
-
-        <div class="compare">
-          <div class="compare-col traditional">
-            <div class="compare-head"><span class="compare-kicker">A common model</span><span class="compare-title">Traditional setup</span></div>
-            <div class="compare-row"><span class="compare-symbol neutral">•</span><span>Separate authoring tool</span></div>
-            <div class="compare-row"><span class="compare-symbol neutral">•</span><span>Separate LMS</span></div>
-            <div class="compare-row"><span class="compare-symbol neutral">•</span><span>Separate worksheet workflow</span></div>
-            <div class="compare-row"><span class="compare-symbol neutral">•</span><span>Video learning in another tool</span></div>
-            <div class="compare-row"><span class="compare-symbol neutral">•</span><span>Limited social discovery</span></div>
-            <div class="compare-row"><span class="compare-symbol neutral">•</span><span>Content often locked to one format</span></div>
-          </div>
-          <div class="compare-col wistudi-wow">
-            <div class="compare-badge">Connected by design</div>
-            <div class="compare-head wistudi"><span class="compare-kicker">One connected ecosystem</span><span class="compare-title">Wistudi</span></div>
-            <div class="compare-row"><span class="compare-symbol check">✓</span><span>Create and publish in one place</span></div>
-            <div class="compare-row"><span class="compare-symbol check">✓</span><span>Learning management built in</span></div>
-            <div class="compare-row"><span class="compare-symbol check">✓</span><span>Interactive + printable connected</span></div>
-            <div class="compare-row"><span class="compare-symbol check">✓</span><span>XP Video connected to Flows</span></div>
-            <div class="compare-row"><span class="compare-symbol check">✓</span><span>Learning and social in one place</span></div>
-            <div class="compare-row"><span class="compare-symbol check">✓</span><span>One experience, multiple formats</span></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Audience -->
-    <section class="section">
-      <div class="container center">
-        <span class="eyebrow">Built for every level</span>
-        <h2>Start as one publisher. Scale to an entire organisation.</h2>
-        <p class="lead">
-          Wistudi is designed to stay useful as your audience, content and learning operation grow.
-        </p>
-
-        <div class="section-actions">
-          <a href="organisations/index.html" class="text-link">Explore for Organisations</a>
-        </div>
-
-        <div class="grid-4">
-          <div class="card soft-purple"><h3>Independent Publisher</h3><p>Teachers, tutors, trainers and creators publishing their own learning resources.</p></div>
-          <div class="card"><h3>Professional Publisher</h3><p>Build reusable lessons, courses, curricula, storybooks and larger content libraries.</p></div>
-          <div class="card"><h3>Teams & Organisations</h3><p>Manage people, learning, content, assessment, results and reporting.</p></div>
-          <div class="card soft-orange"><h3>Enterprise & Partners</h3><p>Deploy branded experiences and connect Wistudi into wider learning ecosystems.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CTA -->
-    <section class="cta" id="start">
-      <div class="container">
-        <div class="cta-panel">
-          <h2>What will you publish with Wistudi?</h2>
-          <p>
-            Start with a lesson. Build a course. Publish a curriculum. Create an interactive learning world around what you know.
-          </p>
-          <div class="cta-actions">
-            <a href="https://wistudi.com" class="btn primary">Start Publishing</a>
-            <a href="contact/index.html" class="btn secondary">Talk to Wistudi</a>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
+<section class="home-section home-formats" id="printable"><div class="home-container"><h2>Build once. Deliver anywhere.</h2><p class="home-intro">Create one learning experience and adapt it for live sessions, self-paced learning and printed resources.</p><div class="home-split home-format-split"><div class="home-media"><video class="autoplay-showcase" muted loop playsinline preload="metadata" aria-label="Interactive Flow and printable worksheet showcase" src="/assets/media/546a5fa9e91cfbcf2685.mp4"></video><button class="home-inline-play" type="button" aria-label="Pause or play Interactive Flow and printable worksheet showcase">Pause</button></div><div class="home-feature-list"><div><h3>Interactive and printable</h3><p>Turn digital activities into worksheets and handouts.</p></div><div><h3>Instructor-led or self-paced</h3><p>Use the same content in live sessions and independent learning.</p></div><div><h3>One connected experience</h3><p>Keep content, activities and supporting resources together.</p></div></div></div></div></section>
+<section class="home-section home-detail home-lavender" id="xp-video"><div class="home-container home-split"><div><h2>Turn videos into interactive learning.</h2><p>Make video an active part of a learning or training programme with questions, checkpoints and activities.</p><div class="home-actions"><a class="home-text-link" href="#product-xp-video">Explore XP Videos <span aria-hidden="true">→</span></a></div></div><div class="home-media"><video class="autoplay-showcase" muted loop playsinline preload="metadata" aria-label="XP Video showcase" src="/assets/media/241463d234d3e7e2ca2e.mp4"></video><button class="home-inline-play" type="button" aria-label="Pause or play XP Video showcase">Pause</button></div></div></section>
+<section class="home-section home-detail home-cream" id="flows"><div class="home-container home-split home-reverse"><div><h2>Build guided learning with Flows.</h2><p>Combine activities, video, resources and assessments into reusable modules, courses and training programmes.</p><div class="home-actions"><a class="home-text-link" href="#product-flows">Explore Interactive Flows <span aria-hidden="true">→</span></a></div></div><div class="home-media"><video class="autoplay-showcase" muted loop playsinline preload="metadata" aria-label="Interactive Flows showcase" src="/assets/media/76c41747e8d6eeb6fc7c.mp4"></video><button class="home-inline-play" type="button" aria-label="Pause or play Interactive Flows showcase">Pause</button></div></div></section>
+<section class="home-section" id="discover-manage"><div class="home-container home-split"><div><h2>Discover learning. Manage what you create.</h2><p>Explore published content, organise your workspaces and track learner progress from one connected platform.</p><div class="home-actions"><a class="home-text-link" href="https://wistudi.com">Explore Wistudi <span aria-hidden="true">→</span></a></div></div><div class="home-media"><video class="autoplay-showcase" muted loop playsinline preload="metadata" aria-label="Wistudi Discover and workspace showcase" src="/assets/media/4862a1ce736562359079.mp4"></video><button class="home-inline-play" type="button" aria-label="Pause or play Wistudi Discover and workspace showcase">Pause</button></div></div></section>
+<section class="home-section home-markets" id="organisations"><div class="home-container"><h2>Built for education and corporate training.</h2><div class="home-market-grid"><div><h3>Education</h3><p>For schools, universities, colleges and independent instructors creating interactive learning content.</p><p class="home-examples">Learning modules · Digital curricula · Assessments</p></div><div><h3>Corporate training</h3><p>For businesses, learning and development teams and professional training providers.</p><p class="home-examples">Onboarding · Skills development · Professional training</p></div></div><a class="home-text-link" href="/organisations/">Wistudi for organisations <span aria-hidden="true">→</span></a></div></section>
+<section class="home-section" id="integrations"><div class="home-container home-split home-reverse"><div><h2>Your platform, or part of yours.</h2><p>Use Wistudi as your learning environment or discuss connecting its content creation, publishing and delivery tools to your existing LMS.</p><div class="home-actions"><a class="home-text-link" href="/organisations/#integrations">Explore organisation and integration options <span aria-hidden="true">→</span></a></div></div><div class="home-media"><video class="autoplay-showcase" muted loop playsinline preload="metadata" aria-label="Wistudi platform and workspace showcase" src="/assets/media/5f7cefc983d050fdfca4.mp4"></video><button class="home-inline-play" type="button" aria-label="Pause or play Wistudi platform and workspace showcase">Pause</button></div></div></section>
+<section class="home-section home-resources"><div class="home-container"><h2>Resources and events</h2><p>Explore practical guides, product insights and upcoming Wistudi events.</p><a class="home-text-link" href="/resources/">Explore resources <span aria-hidden="true">→</span></a></div></section>
+<section class="home-section home-cta" id="start"><div class="home-container"><h2>What will you publish with Wistudi?</h2><p>Create and deliver learning for your audience, team or organisation.</p><div class="home-actions"><a class="home-button primary" href="https://wistudi.com">Start publishing</a><a class="home-button secondary" href="/contact/">Talk to Wistudi</a></div></div></section>
+<dialog class="home-video-dialog" aria-labelledby="home-video-title"><div class="home-dialog-head"><h3 id="home-video-title">Product demonstration</h3><button type="button" class="home-dialog-close" aria-label="Close video">×</button></div><div class="home-dialog-player"><video controls playsinline preload="none"></video></div><p class="home-video-error" role="status" hidden>Video could not play. Please try again.</p></dialog>
+</main>
 
   <footer class="ws-site-footer">
   <div class="ws-container ws-footer-row">
@@ -2060,130 +1643,25 @@
   </div>
 </footer>
 
-  <script>
-    const menuBtn = document.getElementById('menuBtn');
-    const navLinks = document.querySelector('.nav-links');
-
-    menuBtn?.addEventListener('click', () => {
-      const open = menuBtn.getAttribute('aria-expanded') === 'true';
-      menuBtn.setAttribute('aria-expanded', String(!open));
-
-      if (!open) {
-        navLinks.style.display = 'flex';
-        navLinks.style.position = 'absolute';
-        navLinks.style.top = '68px';
-        navLinks.style.left = '14px';
-        navLinks.style.right = '14px';
-        navLinks.style.flexDirection = 'column';
-        navLinks.style.alignItems = 'stretch';
-        navLinks.style.gap = '0';
-        navLinks.style.background = '#fff';
-        navLinks.style.border = '1px solid #e9e6ef';
-        navLinks.style.borderRadius = '16px';
-        navLinks.style.boxShadow = '0 18px 60px rgba(34,24,64,.10)';
-        navLinks.style.padding = '10px';
-        [...navLinks.children].forEach(a => {
-          a.style.padding = '12px 14px';
-          a.style.borderRadius = '10px';
-        });
-      } else {
-        navLinks.removeAttribute('style');
-      }
-    });
-
-    window.addEventListener('resize', () => {
-      if (window.innerWidth > 980) {
-        navLinks.removeAttribute('style');
-        menuBtn?.setAttribute('aria-expanded', 'false');
-      }
-    });
+  
 
 
-    // Keep showcase videos looping while visible and pause them off-screen.
-    const showcaseVideos = document.querySelectorAll('.autoplay-showcase');
-    if ('IntersectionObserver' in window) {
-      const videoObserver = new IntersectionObserver((entries) => {
-        entries.forEach(({isIntersecting, target}) => {
-          if (isIntersecting) {
-            target.play().catch(() => {});
-          } else {
-            target.pause();
-          }
-        });
-      }, { threshold: 0.12, rootMargin: '120px 0px' });
-      showcaseVideos.forEach(video => videoObserver.observe(video));
-    } else {
-      showcaseVideos.forEach(video => video.play().catch(() => {}));
-    }
 
-    // Reveal key sections and visual cards as they enter the viewport.
-    const motionTargets = document.querySelectorAll([
-      'main .section .eyebrow',
-      'main .section h2',
-      'main .section .lead',
-      'main .section .section-actions',
-      'main .card',
-      'main .scale-step',
-      'main .format-visual',
-      'main .format-list',
-      'main .showcase',
-      'main .media-showcase',
-      'main .social-panel',
-      'main .org-item',
-      'main .compare-col',
-      'main .cta-panel'
-    ].join(','));
-
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduceMotion && 'IntersectionObserver' in window) {
-      motionTargets.forEach((el, index) => {
-        el.classList.add('scroll-reveal');
-        if (el.classList.contains('format-visual') || (el.classList.contains('compare-col') && index % 2 === 0)) el.classList.add('reveal-left');
-        if (el.classList.contains('format-list') || (el.classList.contains('compare-col') && index % 2 === 1)) el.classList.add('reveal-right');
-        el.style.setProperty('--reveal-delay', `${(index % 4) * 55}ms`);
-      });
-      const revealObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.12, rootMargin: '0px 0px -7% 0px' });
-      motionTargets.forEach(el => revealObserver.observe(el));
-    } else {
-      motionTargets.forEach(el => el.classList.add('is-visible'));
-    }
-
-  </script>
-
-<script>
-
-  // Gentle section reveal; no focus changes or scrollIntoView calls, so it never pulls the page position.
-  (() => {
-    const sections = document.querySelectorAll('.reveal-section');
-    if (!sections.length) return;
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || !('IntersectionObserver' in window)) {
-      sections.forEach(el => el.classList.add('reveal-visible'));
-      return;
-    }
-    sections.forEach(el => el.classList.add('reveal-pending'));
-    const observer = new IntersectionObserver((entries, obs) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.remove('reveal-pending');
-          entry.target.classList.add('reveal-visible');
-          obs.unobserve(entry.target);
-        }
-      });
-    }, {threshold: 0.08, rootMargin: '0px 0px -7% 0px'});
-    sections.forEach(el => observer.observe(el));
-  })();
-
-</script>
-<script src="assets/js/home-video-tutorials.js?v=20261204-3" defer></script>
 <script src="assets/js/partner-carousel.js?v=20261211-4" defer></script>
 <script src="assets/js/site-shell.js?v=20261106-support1"></script>
+<script id="home-redesign-js">
+(()=>{const dialog=document.querySelector('.home-video-dialog'),player=dialog.querySelector('video'),title=dialog.querySelector('h3'),error=dialog.querySelector('.home-video-error');let trigger=null;
+const loops=[...document.querySelectorAll('.home-redesign .autoplay-showcase')],visible=new Set(),paused=new WeakSet(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sync=()=>loops.forEach(v=>{const b=v.parentElement.querySelector('.home-inline-play');if(!dialog.open&&visible.has(v)&&!paused.has(v)&&!reduce){v.play().catch(()=>{});}else v.pause();if(b)b.textContent=v.paused?'Play':'Pause'});
+if('IntersectionObserver'in window){const o=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?visible.add(e.target):visible.delete(e.target));sync()},{threshold:.2});loops.forEach(v=>o.observe(v))}
+else{loops.forEach(v=>visible.add(v));sync()}
+loops.forEach(v=>{const b=v.parentElement.querySelector('.home-inline-play');v.addEventListener('play',()=>b.textContent='Pause');v.addEventListener('pause',()=>b.textContent='Play');b.addEventListener('click',()=>{if(v.paused){paused.delete(v);v.play().catch(()=>{})}else{paused.add(v);v.pause()}})});
+document.querySelectorAll('[data-src][data-title]').forEach(b=>b.addEventListener('click',()=>{trigger=b;error.hidden=true;title.textContent=b.dataset.title;player.poster=b.dataset.poster;player.src=b.dataset.src;dialog.showModal();sync();player.play().catch(()=>{});}));
+dialog.querySelector('.home-dialog-close').addEventListener('click',()=>dialog.close());
+dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
+player.addEventListener('error',()=>{if(dialog.open)error.hidden=false});
+dialog.addEventListener('close',()=>{player.pause();player.removeAttribute('src');player.load();sync();trigger?.focus({preventScroll:true});});
+})();
+</script>
 </body>
 </html>
