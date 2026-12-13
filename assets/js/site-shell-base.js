@@ -124,7 +124,7 @@
       if(index===0 && aboveFold && 'fetchPriority' in img) img.fetchPriority='high';
     });
 
-    const siteVideos=[...document.querySelectorAll('video:not(.carousel-card video)')];
+    const siteVideos=[...document.querySelectorAll('video:not(.carousel-card video)')].filter(video=>!video.closest('.home-redesign .autoplay-showcase'));
     siteVideos.forEach(video=>{
       const r=video.getBoundingClientRect();
       const aboveFold=r.top < window.innerHeight*1.15;
