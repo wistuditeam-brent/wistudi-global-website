@@ -4,31 +4,66 @@ on:
   pull_request:
     paths:
       - 'index.html'
+      - 'assets/js/site-shell*.js'
       - 'assets/js/home-video-tutorials.js'
       - 'assets/css/home-video-tutorials.css'
       - 'assets/videos/demo-day-2026/videos.json'
       - 'assets/i18n/**'
-      - 'tests/home-video-tutorials.test.mjs'
+      - 'tests/home-video*'
       - '.github/workflows/home-video-tutorials.yml'
   push:
     branches: [main]
     paths:
       - 'index.html'
+      - 'assets/js/site-shell*.js'
       - 'assets/js/home-video-tutorials.js'
       - 'assets/css/home-video-tutorials.css'
       - 'assets/videos/demo-day-2026/videos.json'
       - 'assets/i18n/**'
-      - 'tests/home-video-tutorials.test.mjs'
+      - 'tests/home-video*'
       - '.github/workflows/home-video-tutorials.yml'
 
 jobs:
   homepage-video-tutorials:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify homepage media sources, playback UX, locale labels, and upcoming Flow
+      - name: Verify homepage media sources and controls
         run: node --test tests/home-video-tutorials.test.mjs
+      - name: Inspect original MP4 container and video codecs
+        run: |
+          if ! command -v ffprobe; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          import assert from 'node:assert/strict';
+          const html=fs.readFileSync('index.html','utf8');
+          const sources=[...html.matchAll(/<video class="autoplay-showcase[^"]*"[^>]*src="([^"]+)"/g)].map(m=>m[1]);
+          assert.equal(sources.length,6);
+          for(const src of sources){
+            const info=JSON.parse(execFileSync('ffprobe',['-v','error','-show_format','-show_streams','-of','json',src.slice(1)],{encoding:'utf8'}));
+            assert.ok(info.format.format_name.split(',').includes('mp4'),src);
+            const video=info.streams.find(s=>s.codec_type==='video');
+            assert.ok(video?.width>0 && video?.height>0,src);
+            console.log(src,info.format.format_name,video.codec_name,video.width+'x'+video.height,info.format.duration+'s');
+          }
+          NODE
+      - name: Install browser for actual playback testing
+        run: |
+          npm install --prefix "$RUNNER_TEMP/wistudi-browser-qa" --no-audit --no-fund playwright
+          "$RUNNER_TEMP/wistudi-browser-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify six videos actually advance in Chromium on the checked-out homepage
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/wistudi-http.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          export NODE_PATH="$RUNNER_TEMP/wistudi-browser-qa/node_modules"
+          node tests/home-video-browser.cjs http://127.0.0.1:8765/
+      - name: Verify deployed Cloudflare homepage and all six MP4 responses
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/wistudi-browser-qa/node_modules"
+          node tests/home-video-browser.cjs https://global.wistudi.com/ --live
