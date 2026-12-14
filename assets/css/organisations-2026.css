@@ -79,3 +79,29 @@ html:not([lang="en"]) #org-main .org-title-local{display:block}
  .org-redesign-2026 .ws-footer-v2 .ws-footer-main>*{min-width:0;overflow-wrap:anywhere}
 }
 @media(prefers-reduced-motion:reduce){#org-main .org-screen,#org-main .org-showcase-screen{transition:none}}
+
+/* Hero v3: stationary original laptop frame with independently animated display.
+   CSS animations do not depend on the showcase timer or intersection observer. */
+#org-main .org-laptop.org-hero-fixed{position:relative;aspect-ratio:1400/871;isolation:isolate}
+#org-main .org-hero-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#org-main .org-hero-display{position:absolute;left:11.3571429%;top:16.6475316%;width:77.2857143%;height:61.5384615%;overflow:hidden;isolation:isolate;background:transparent;pointer-events:none}
+#org-main .org-hero-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;animation:orgHeroLayer 24s linear infinite;animation-fill-mode:backwards;will-change:opacity}
+#org-main .org-hero-layer-1{animation-delay:3.35s;z-index:1}
+#org-main .org-hero-layer-2{animation-delay:7.35s;z-index:2}
+#org-main .org-hero-layer-3{animation-delay:11.35s;z-index:3}
+#org-main .org-hero-layer-4{animation-delay:15.35s;z-index:4}
+#org-main .org-hero-layer-5{animation-name:orgHeroLastLayer;animation-delay:19.35s;z-index:5}
+@keyframes orgHeroLayer{0%{opacity:0}2.708333%{opacity:1}19.375%{opacity:1}19.4%,100%{opacity:0}}
+@keyframes orgHeroLastLayer{0%{opacity:0}2.708333%,16.666667%{opacity:1}19.375%,100%{opacity:0}}
+#org-main .org-hero-art[data-hero-paused="true"] .org-hero-layer{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+ #org-main .org-hero-art:not([data-hero-paused="false"]) .org-hero-layer{animation-play-state:paused}
+ #org-main .org-motion-toggle{display:block}
+}
+@media(max-width:760px){
+ html:has(body.org-redesign-2026){overflow-x:clip}
+ body.org-redesign-2026{width:100%;max-width:100vw;overflow-x:clip}
+ body.org-redesign-2026 .ws-site-header,body.org-redesign-2026 .ws-site-footer{max-width:100vw}
+ #org-main .org-subnav-wrap{max-width:100%;min-width:0}
+ #org-main .org-subnav{max-width:calc(100% - 36px);min-width:0}
+}

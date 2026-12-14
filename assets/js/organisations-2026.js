@@ -15,7 +15,8 @@ function rotator(root,selector,button,interval,update){
  state();schedule();
  return {slides,show,setPaused,next:()=>show((index+1)%slides.length)};
 }
-const hero=document.querySelector('.org-hero-art');rotator(hero,'.org-screen',hero?.querySelector('.org-motion-toggle'),4000);
+const hero=document.querySelector('.org-hero-art');
+if(hero){const button=hero.querySelector('.org-motion-toggle');let paused=mq.matches;function update(){hero.dataset.heroPaused=String(paused);button?.setAttribute('aria-pressed',String(paused));button?.setAttribute('aria-label',paused?'Resume screenshot transitions':'Pause screenshot transitions');if(button)button.textContent=paused?'▶':'Ⅱ'}button?.addEventListener('click',()=>{paused=!paused;update()});mq.addEventListener('change',()=>{paused=mq.matches;update()});update()}
 const showcase=document.querySelector('.org-showcase');
 if(showcase){
  const tabs=[...showcase.querySelectorAll('.org-showcase-tab')],caption=showcase.querySelector('.org-showcase-caption'),count=showcase.querySelector('.org-showcase-count');

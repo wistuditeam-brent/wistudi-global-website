@@ -27,7 +27,7 @@ jobs:
           from pathlib import Path
           import re
           html = Path('organisations/index.html').read_text()
-          assert 'data-release="organisations-20261214-v2"' in html
+          assert 'data-release="organisations-20261214-v3"' in html
           refs = set(re.findall(r'/assets/images/organisations-2026/[^" ]+\.webp', html))
           assert len(refs)==27, len(refs)
           for ref in refs:
@@ -42,15 +42,15 @@ jobs:
           set -euo pipefail
           base=https://global.wistudi.com
           for i in $(seq 1 30); do
-            if curl -fsSL --max-time 20 "$base/organisations/?lang=en&release=$GITHUB_SHA&attempt=$i" -o /tmp/org.html && grep -q 'data-release="organisations-20261214-v2"' /tmp/org.html; then
+            if curl -fsSL --max-time 20 "$base/organisations/?lang=en&release=$GITHUB_SHA&attempt=$i" -o /tmp/org.html && grep -q 'data-release="organisations-20261214-v3"' /tmp/org.html; then
               echo 'Production page is serving the new release'
               break
             fi
             if [ "$i" = 30 ]; then echo 'Production release not visible'; exit 1; fi
             sleep 10
           done
-          curl -fsSL "$base/assets/css/organisations-2026.css?v=20261214-v2" -o /tmp/org.css
-          curl -fsSL "$base/assets/js/organisations-2026.js?v=20261214-v2" -o /tmp/org.js
+          curl -fsSL "$base/assets/css/organisations-2026.css?v=20261214-v3" -o /tmp/org.css
+          curl -fsSL "$base/assets/js/organisations-2026.js?v=20261214-v3" -o /tmp/org.js
           grep -q 'org-hero-art' /tmp/org.css
           node --check /tmp/org.js
           for path in $(grep -oE '/assets/images/organisations-2026/[a-z-]+\.webp' /tmp/org.html | sort -u); do
@@ -68,21 +68,35 @@ jobs:
           const browser=await chromium.launch({headless:true});
           for (const [width,height] of [[1440,900],[390,844]]) {
             const page=await browser.newPage({viewport:{width,height},reducedMotion:'no-preference'});
-            await page.goto('https://global.wistudi.com/organisations/?lang=en&qa=20261214-v2',{waitUntil:'domcontentloaded'});
-            await page.locator('#org-main[data-release="organisations-20261214-v2"]').waitFor();
-            await page.locator('.org-screen.is-active').first().waitFor({state:'visible'});
-            const initial=await page.locator('.org-screen.is-active').getAttribute('src');
-            await page.waitForFunction(old=>document.querySelector('.org-screen.is-active')?.getAttribute('src')!==old,initial,{timeout:20000});
+            await page.goto('https://global.wistudi.com/organisations/?lang=en&qa=20261214-v3',{waitUntil:'domcontentloaded'});
+            await page.locator('#org-main[data-release="organisations-20261214-v3"]').waitFor();
+            const hero=page.locator('.org-hero-fixed');
+            await hero.scrollIntoViewIfNeeded();
+            await page.locator('.org-hero-frame').waitFor({state:'visible'});
+            await page.waitForFunction(()=>[...document.querySelectorAll('.org-hero-layer')].every(e=>e.complete&&e.naturalWidth>0));
+            assert.equal(await page.locator('.org-hero-layer').count(),5);
+            const box=await page.locator('.org-hero-frame').boundingBox();
+            // Check actual computed opacity, not merely a changed class.
+            const first=page.locator('.org-hero-layer-1');
+            const second=page.locator('.org-hero-layer-2');
+            await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.org-hero-layer-1')).opacity)>.95, null,{timeout:30000});
+            await hero.screenshot({path:'organisations-hero-first-'+width+'.png',animations:'allow'});
+            await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.org-hero-layer-2')).opacity)>.95, null,{timeout:30000});
+            await hero.screenshot({path:'organisations-hero-second-'+width+'.png',animations:'allow'});
+            assert.deepEqual(await page.locator('.org-hero-frame').boundingBox(),box);
             await page.locator('.org-motion-toggle').click();
             assert.equal(await page.locator('.org-motion-toggle').getAttribute('aria-pressed'),'true');
-            assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow at '+width);
+            assert.equal(await second.evaluate(el=>getComputedStyle(el).animationPlayState),'paused');
+            const widths=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,overflow:[...document.querySelectorAll('body *')].filter(e=>{let b=e.getBoundingClientRect();return b.right>innerWidth+2 && b.width>0 && getComputedStyle(e).position!=='fixed'}).slice(0,12).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])}));
+            console.log('Viewport diagnostics:',JSON.stringify(widths));
+            assert(widths.document<=widths.viewport+2,'horizontal overflow at '+width);
             await page.locator('.org-showcase').scrollIntoViewIfNeeded();
             await page.locator('.org-showcase-tab[data-product="xp"]').click();
             await page.waitForFunction(()=>document.querySelector('.org-showcase-screen.is-active')?.dataset.product==='xp');
             await page.locator('.org-showcase-next').click();
             await page.waitForFunction(()=>document.querySelector('.org-showcase-screen.is-active')?.src.includes('show-xp-quiz'));
             assert.equal(await page.locator('.org-showcase-screen').count(),7);
-            assert.equal(await page.locator('.org-screen').count(),6);
+            assert.equal(await page.locator('.org-hero-layer').count(),5);
             await page.screenshot({path:'organisations-'+width+'.png',fullPage:true});
             await page.close();
             console.log('PASS: '+width+'px, screenshot transition, pause and page width');
