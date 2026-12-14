@@ -27,7 +27,7 @@ jobs:
           from pathlib import Path
           import re
           html = Path('organisations/index.html').read_text()
-          assert 'data-release="organisations-20261214-v3"' in html
+          assert 'data-release="organisations-20261214-v4"' in html
           refs = set(re.findall(r'/assets/images/organisations-2026/[^" ]+\.webp', html))
           assert len(refs)==27, len(refs)
           for ref in refs:
@@ -42,15 +42,23 @@ jobs:
           set -euo pipefail
           base=https://global.wistudi.com
           for i in $(seq 1 30); do
-            if curl -fsSL --max-time 20 "$base/organisations/?lang=en&release=$GITHUB_SHA&attempt=$i" -o /tmp/org.html && grep -q 'data-release="organisations-20261214-v3"' /tmp/org.html; then
-              echo 'Production page is serving the new release'
+            if curl -fsSL --max-time 20 "$base/organisations/?lang=en&release=$GITHUB_SHA&attempt=$i" -o /tmp/org.html && grep -q 'data-release="organisations-20261214-v4"' /tmp/org.html; then
+              curl -fsSL --max-time 20 -D /tmp/org-headers "$base/organisations/" -o /tmp/org-normal.html
+              if ! grep -q 'data-release="organisations-20261214-v4"' /tmp/org-normal.html; then
+                echo 'Normal URL has not updated yet'
+                if [ "$i" = 30 ]; then exit 1; fi
+                sleep 10
+                continue
+              fi
+              grep -i '^cache-control:' /tmp/org-headers || true
+              echo 'Production page and normal URL are serving the new release'
               break
             fi
             if [ "$i" = 30 ]; then echo 'Production release not visible'; exit 1; fi
             sleep 10
           done
-          curl -fsSL "$base/assets/css/organisations-2026.css?v=20261214-v3" -o /tmp/org.css
-          curl -fsSL "$base/assets/js/organisations-2026.js?v=20261214-v3" -o /tmp/org.js
+          curl -fsSL "$base/assets/css/organisations-2026.css?v=20261214-v4" -o /tmp/org.css
+          curl -fsSL "$base/assets/js/organisations-2026.js?v=20261214-v4" -o /tmp/org.js
           grep -q 'org-hero-art' /tmp/org.css
           node --check /tmp/org.js
           for path in $(grep -oE '/assets/images/organisations-2026/[a-z-]+\.webp' /tmp/org.html | sort -u); do
@@ -61,15 +69,16 @@ jobs:
       - name: Browser layout and screenshot transition checks
         run: |
           npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium firefox
           node --input-type=module <<'JS'
-          import {chromium} from 'playwright';
+          import {chromium,firefox} from 'playwright';
           import assert from 'node:assert/strict';
-          const browser=await chromium.launch({headless:true});
+          for (const engine of [chromium,firefox]) {
+          const browser=await engine.launch({headless:true});
           for (const [width,height] of [[1440,900],[390,844]]) {
             const page=await browser.newPage({viewport:{width,height},reducedMotion:'no-preference'});
-            await page.goto('https://global.wistudi.com/organisations/?lang=en&qa=20261214-v3',{waitUntil:'domcontentloaded'});
-            await page.locator('#org-main[data-release="organisations-20261214-v3"]').waitFor();
+            await page.goto('https://global.wistudi.com/organisations/',{waitUntil:'domcontentloaded'});
+            await page.locator('#org-main[data-release="organisations-20261214-v4"]').waitFor();
             const hero=page.locator('.org-hero-fixed');
             await hero.scrollIntoViewIfNeeded();
             await page.locator('.org-hero-frame').waitFor({state:'visible'});
@@ -80,9 +89,10 @@ jobs:
             const first=page.locator('.org-hero-layer-1');
             const second=page.locator('.org-hero-layer-2');
             await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.org-hero-layer-1')).opacity)>.95, null,{timeout:30000});
-            await hero.screenshot({path:'organisations-hero-first-'+width+'.png',animations:'allow'});
+            const firstPixels=await hero.screenshot({path:'organisations-hero-first-'+engine.name()+'-'+width+'.png',animations:'allow'});
             await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.org-hero-layer-2')).opacity)>.95, null,{timeout:30000});
-            await hero.screenshot({path:'organisations-hero-second-'+width+'.png',animations:'allow'});
+            const secondPixels=await hero.screenshot({path:'organisations-hero-second-'+engine.name()+'-'+width+'.png',animations:'allow'});
+            assert(!firstPixels.equals(secondPixels),'Screenshot pixels did not change');
             assert.deepEqual(await page.locator('.org-hero-frame').boundingBox(),box);
             await page.locator('.org-motion-toggle').click();
             assert.equal(await page.locator('.org-motion-toggle').getAttribute('aria-pressed'),'true');
@@ -97,11 +107,19 @@ jobs:
             await page.waitForFunction(()=>document.querySelector('.org-showcase-screen.is-active')?.src.includes('show-xp-quiz'));
             assert.equal(await page.locator('.org-showcase-screen').count(),7);
             assert.equal(await page.locator('.org-hero-layer').count(),5);
-            await page.screenshot({path:'organisations-'+width+'.png',fullPage:true});
+            await page.screenshot({path:'organisations-'+engine.name()+'-'+width+'.png',fullPage:true});
             await page.close();
             console.log('PASS: '+width+'px, screenshot transition, pause and page width');
           }
+          const reduced=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+          await reduced.goto('https://global.wistudi.com/organisations/',{waitUntil:'domcontentloaded'});
+          await reduced.locator('.org-motion-toggle[aria-pressed="true"]').waitFor();
+          await reduced.locator('.org-motion-toggle').click();
+          await reduced.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.org-hero-layer-1')).opacity)>.95,null,{timeout:30000});
+          console.log('PASS: '+engine.name()+' reduced-motion manual play');
+          await reduced.close();
           await browser.close();
+          }
           JS
       - uses: actions/upload-artifact@v4
         if: always()

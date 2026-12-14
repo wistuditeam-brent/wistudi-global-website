@@ -105,3 +105,8 @@ html:not([lang="en"]) #org-main .org-title-local{display:block}
  #org-main .org-subnav-wrap{max-width:100%;min-width:0}
  #org-main .org-subnav{max-width:calc(100% - 36px);min-width:0}
 }
+
+/* Explicit preview control; keep it visible even with OS reduced-motion enabled. */
+#org-main .org-motion-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;min-width:116px;height:34px;padding:0 12px;border-radius:18px;font:600 12px/1.2 Inter,sans-serif;white-space:nowrap;z-index:5}
+#org-main .org-motion-toggle:focus-visible{outline:2px solid #7137e8;outline-offset:3px}
+@media(max-width:760px){html:has(body.org-redesign-2026){overflow-x:hidden}body.org-redesign-2026{overflow-x:hidden;max-width:100%;width:100%}#org-main .org-motion-toggle{display:inline-flex}}

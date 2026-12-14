@@ -111,5 +111,15 @@ export async function onRequest(context) {
   const routedRequest = requestWithoutAutomaticLanguageRedirect(context.request);
   const routedContext = { ...context, request: routedRequest };
   const response = await legacyOnRequest(routedContext);
-  return injectSharedFooter(stabilizeClientLocale(response));
+  const output = injectSharedFooter(stabilizeClientLocale(response));
+  // This route is actively maintained; never reuse a previous HTML release.
+  if (/^\/organisations\/?$/.test(url.pathname) &&
+      (output.headers.get('content-type') || '').includes('text/html')) {
+    const headers = new Headers(output.headers);
+    headers.set('Cache-Control', 'no-store, max-age=0, must-revalidate');
+    headers.set('Cloudflare-CDN-Cache-Control', 'no-store');
+    headers.set('CDN-Cache-Control', 'no-store');
+    return new Response(output.body, { status: output.status, statusText: output.statusText, headers });
+  }
+  return output;
 }
