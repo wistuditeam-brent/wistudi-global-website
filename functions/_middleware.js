@@ -111,7 +111,18 @@ export async function onRequest(context) {
   const routedRequest = requestWithoutAutomaticLanguageRedirect(context.request);
   const routedContext = { ...context, request: routedRequest };
   const response = await legacyOnRequest(routedContext);
-  const output = injectSharedFooter(stabilizeClientLocale(response));
+  let output = injectSharedFooter(stabilizeClientLocale(response));
+  // All public destinations in the primary navigation share the approved header.
+  // The three main marketing pages include the CSS directly; other public destinations
+  // are normalised here without touching private apps or registration pages.
+  if (/^\/(?:resources|support|contact)(?:\/|$)/.test(url.pathname) &&
+      output.status === 200 && (output.headers.get('content-type') || '').includes('text/html')) {
+    output = new HTMLRewriter()
+      .on('head', { element(el) { el.append('<link rel="stylesheet" href="/assets/css/public-header-2026.css?v=20261214-v5">', { html:true }); } })
+      .on('header.ws-site-header', { element(el) { el.setAttribute('id','ws-home-header'); } })
+      .on('body', { element(el) { el.setAttribute('class', ((el.getAttribute('class')||'')+' ws-public-page').trim()); } })
+      .transform(output);
+  }
   // This route is actively maintained; never reuse a previous HTML release.
   if (/^\/organisations\/?$/.test(url.pathname) &&
       (output.headers.get('content-type') || '').includes('text/html')) {

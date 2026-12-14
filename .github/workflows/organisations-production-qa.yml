@@ -27,7 +27,7 @@ jobs:
           from pathlib import Path
           import re
           html = Path('organisations/index.html').read_text()
-          assert 'data-release="organisations-20261214-v4"' in html
+          assert 'data-release="organisations-20261214-v5"' in html
           refs = set(re.findall(r'/assets/images/organisations-2026/[^" ]+\.webp', html))
           assert len(refs)==27, len(refs)
           for ref in refs:
@@ -42,9 +42,9 @@ jobs:
           set -euo pipefail
           base=https://global.wistudi.com
           for i in $(seq 1 30); do
-            if curl -fsSL --max-time 20 "$base/organisations/?lang=en&release=$GITHUB_SHA&attempt=$i" -o /tmp/org.html && grep -q 'data-release="organisations-20261214-v4"' /tmp/org.html; then
+            if curl -fsSL --max-time 20 "$base/organisations/?lang=en&release=$GITHUB_SHA&attempt=$i" -o /tmp/org.html && grep -q 'data-release="organisations-20261214-v5"' /tmp/org.html; then
               curl -fsSL --max-time 20 -D /tmp/org-headers "$base/organisations/" -o /tmp/org-normal.html
-              if ! grep -q 'data-release="organisations-20261214-v4"' /tmp/org-normal.html; then
+              if ! grep -q 'data-release="organisations-20261214-v5"' /tmp/org-normal.html; then
                 echo 'Normal URL has not updated yet'
                 if [ "$i" = 30 ]; then exit 1; fi
                 sleep 10
@@ -57,8 +57,8 @@ jobs:
             if [ "$i" = 30 ]; then echo 'Production release not visible'; exit 1; fi
             sleep 10
           done
-          curl -fsSL "$base/assets/css/organisations-2026.css?v=20261214-v4" -o /tmp/org.css
-          curl -fsSL "$base/assets/js/organisations-2026.js?v=20261214-v4" -o /tmp/org.js
+          curl -fsSL "$base/assets/css/organisations-2026.css?v=20261214-v5" -o /tmp/org.css
+          curl -fsSL "$base/assets/js/organisations-2026.js?v=20261214-v5" -o /tmp/org.js
           grep -q 'org-hero-art' /tmp/org.css
           node --check /tmp/org.js
           for path in $(grep -oE '/assets/images/organisations-2026/[a-z-]+\.webp' /tmp/org.html | sort -u); do
@@ -75,10 +75,24 @@ jobs:
           import assert from 'node:assert/strict';
           for (const engine of [chromium,firefox]) {
           const browser=await engine.launch({headless:true});
+          const navigation=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
+          const boxes=[];
+          for(const path of ['/','/blocks-activities/','/organisations/']){
+            await navigation.goto('https://global.wistudi.com'+path,{waitUntil:'domcontentloaded'});
+            await navigation.locator('#ws-home-header .ws-container.ws-nav').waitFor();
+            await navigation.waitForFunction(()=>document.querySelector('#ws-home-header')&&getComputedStyle(document.querySelector('#ws-home-header')).position==='sticky');
+            const row=await navigation.locator('#ws-home-header .ws-container.ws-nav').boundingBox();
+            boxes.push(row);
+            await navigation.evaluate(()=>window.scrollTo(0,600));
+            await navigation.waitForFunction(()=>Math.abs(document.querySelector('#ws-home-header').getBoundingClientRect().top)<2);
+          }
+          for(const box of boxes.slice(1)){assert(Math.abs(box.x-boxes[0].x)<2&&Math.abs(box.width-boxes[0].width)<2&&Math.abs(box.height-boxes[0].height)<2,'Header geometry drift');}
+          console.log('PASS: '+engine.name()+' identical anchored header geometry across three main pages');
+          await navigation.close();
           for (const [width,height] of [[1440,900],[390,844]]) {
             const page=await browser.newPage({viewport:{width,height},reducedMotion:'no-preference'});
             await page.goto('https://global.wistudi.com/organisations/',{waitUntil:'domcontentloaded'});
-            await page.locator('#org-main[data-release="organisations-20261214-v4"]').waitFor();
+            await page.locator('#org-main[data-release="organisations-20261214-v5"]').waitFor();
             const hero=page.locator('.org-hero-fixed');
             await hero.scrollIntoViewIfNeeded();
             await page.locator('.org-hero-frame').waitFor({state:'visible'});
@@ -113,10 +127,9 @@ jobs:
           }
           const reduced=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
           await reduced.goto('https://global.wistudi.com/organisations/',{waitUntil:'domcontentloaded'});
-          await reduced.locator('.org-motion-toggle[aria-pressed="true"]').waitFor();
-          await reduced.locator('.org-motion-toggle').click();
+          await reduced.locator('.org-motion-toggle[aria-pressed="false"]').waitFor();
           await reduced.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.org-hero-layer-1')).opacity)>.95,null,{timeout:30000});
-          console.log('PASS: '+engine.name()+' reduced-motion manual play');
+          console.log('PASS: '+engine.name()+' reduced-motion autoplay (discrete transitions)');
           await reduced.close();
           await browser.close();
           }

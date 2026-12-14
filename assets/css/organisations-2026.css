@@ -95,7 +95,7 @@ html:not([lang="en"]) #org-main .org-title-local{display:block}
 @keyframes orgHeroLastLayer{0%{opacity:0}2.708333%,16.666667%{opacity:1}19.375%,100%{opacity:0}}
 #org-main .org-hero-art[data-hero-paused="true"] .org-hero-layer{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){
- #org-main .org-hero-art:not([data-hero-paused="false"]) .org-hero-layer{animation-play-state:paused}
+ #org-main .org-hero-layer{animation-timing-function:steps(1,end)}
  #org-main .org-motion-toggle{display:block}
 }
 @media(max-width:760px){
@@ -110,3 +110,13 @@ html:not([lang="en"]) #org-main .org-title-local{display:block}
 #org-main .org-motion-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;min-width:116px;height:34px;padding:0 12px;border-radius:18px;font:600 12px/1.2 Inter,sans-serif;white-space:nowrap;z-index:5}
 #org-main .org-motion-toggle:focus-visible{outline:2px solid #7137e8;outline-offset:3px}
 @media(max-width:760px){html:has(body.org-redesign-2026){overflow-x:hidden}body.org-redesign-2026{overflow-x:hidden;max-width:100%;width:100%}#org-main .org-motion-toggle{display:inline-flex}}
+
+/* Match the shared pinned section-navigation mechanism. */
+#org-main .org-subnav-wrap.ws-subnav-fixed{position:fixed!important;top:var(--ws-header-height,72px)!important;left:0;right:0;width:100%;z-index:230}
+#org-main .org-subnav-wrap .org-subnav{width:min(1240px,calc(100% - 64px));max-width:1240px}
+@media(max-width:760px){
+ html:has(body.org-redesign-2026){overflow-x:clip!important}
+ body.org-redesign-2026{overflow-x:clip!important;overflow-y:visible;max-width:100%;width:100%}
+ #org-main .org-subnav-wrap .org-subnav{width:calc(100% - 36px);max-width:calc(100% - 36px)}
+ #org-main .org-hero-art{overflow:clip}
+}
