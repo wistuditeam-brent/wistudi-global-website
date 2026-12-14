@@ -78,6 +78,13 @@ function injectSharedFooter(response) {
     .on('head', { element(el) {
       el.append('<script src="/assets/js/footer-unify.js" defer data-ws-footer-unify="true"></script>', { html: true });
     } })
+    .on('header.ws-site-header a', { element(el) {
+      const href = (el.getAttribute('href') || '').split(/[?#]/)[0];
+      const classes = (el.getAttribute('class') || '').split(/\s+/);
+      if (el.getAttribute('data-ws-resources-link') === 'true' ||
+          classes.includes('ws-resource-nav-link') ||
+          /(?:^|\/)resources(?:\/index\.html|\/)?$/i.test(href)) el.remove();
+    } })
     .transform(response);
 }
 

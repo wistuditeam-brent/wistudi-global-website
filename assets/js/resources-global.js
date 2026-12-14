@@ -36,13 +36,9 @@
     const b=document.createElement('span');b.className='ws-resource-badge';b.hidden=true;b.setAttribute('aria-label','New resources');a.appendChild(b);a.addEventListener('click',markSeen,{capture:true});return a;
   }
   function addLinks(){
-    document.querySelectorAll('.ws-nav-links').forEach(nav=>{
-      let a=nav.querySelector('a[href="/resources/"]');
-      if(!a){a=makeLink();const contact=[...nav.querySelectorAll('a')].find(x=>/contact/i.test(x.textContent));contact?nav.insertBefore(a,contact):nav.appendChild(a);}else if(!a.querySelector('.ws-resource-badge')){const b=document.createElement('span');b.className='ws-resource-badge';b.hidden=true;a.appendChild(b);a.addEventListener('click',markSeen,{capture:true});}
-    });
-    document.querySelectorAll('.ws-mobile-inner').forEach(nav=>{
-      let a=nav.querySelector('a[href="/resources/"]');
-      if(!a){a=makeLink();const contact=[...nav.querySelectorAll(':scope > a')].find(x=>/contact/i.test(x.textContent));const actions=nav.querySelector('.ws-mobile-actions');contact?nav.insertBefore(a,contact):nav.insertBefore(a,actions);}
+    document.querySelectorAll('.ws-site-header .ws-nav-links a,.ws-site-header .ws-mobile-inner a').forEach(a=>{
+      let path='';try{path=new URL(a.getAttribute('href')||'',location.href).pathname.replace(/^\/(en|vi|zh-cn|th|id|ms|ar)(?=\/)/i,'').replace(/\/index\.html$/,'/').replace(/\/+$/,'')}catch(_){}
+      if(a.dataset.wsResourcesLink==='true'||a.classList.contains('ws-resource-nav-link')||path==='/resources')a.remove();
     });
     document.querySelectorAll('.ws-footer-links').forEach(nav=>{
       if(nav.querySelector('a[href="/resources/"]'))return;

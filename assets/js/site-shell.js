@@ -147,53 +147,12 @@ function ensureSupportNav(){
   });
 }
 
+// Temporarily hide Resources from primary navigation; keep the route and footer.
 function ensureResourcesNav(){
-  const locale=selectedLocale();
-  const href=locale==='en'?'/resources/':`/resources/?lang=${encodeURIComponent(locale)}`;
-  const active=normalized==='/resources/'||normalized.startsWith('/resources/');
-
-  document.querySelectorAll('.ws-nav-links').forEach(nav=>{
-    const candidates=[...nav.querySelectorAll('a')].filter(isResourceLink);
-    let link=candidates.shift();
-    candidates.forEach(extra=>extra.remove());
-    if(!link){
-      link=document.createElement('a');
-      const contact=[...nav.querySelectorAll('a')].find(a=>internalPath(a).startsWith('/contact'));
-      contact?nav.insertBefore(link,contact):nav.appendChild(link);
-    }
-    link.dataset.wsResourcesLink='true';
-    link.classList.add('ws-resource-nav-link');
-    link.classList.toggle('active',active);
-    if(link.getAttribute('href')!==href)link.setAttribute('href',href);
-    const badge=link.querySelector('.ws-resource-badge')||document.createElement('span');
-    badge.className='ws-resource-badge';
-    badge.hidden=true;
-    badge.setAttribute('aria-label','New resources');
-    const label=RESOURCE_LABEL[locale]||RESOURCE_LABEL.en;
-    const currentLabel=[...link.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim();
-    if(currentLabel!==label){
-      [...link.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).forEach(n=>n.remove());
-      link.prepend(document.createTextNode(label));
-    }
-    if(!badge.isConnected)link.appendChild(badge);
-  });
-
-  document.querySelectorAll('.ws-mobile-inner').forEach(nav=>{
-    const candidates=[...nav.querySelectorAll('a')].filter(isResourceLink);
-    let link=candidates.shift();
-    candidates.forEach(extra=>extra.remove());
-    if(!link){
-      link=document.createElement('a');
-      const contact=[...nav.querySelectorAll('a')].find(a=>internalPath(a).startsWith('/contact'));
-      contact?nav.insertBefore(link,contact):nav.appendChild(link);
-    }
-    link.dataset.wsResourcesLink='true';
-    link.classList.add('ws-resource-nav-link');
-    link.classList.toggle('active',active);
-    if(link.getAttribute('href')!==href)link.setAttribute('href',href);
-    const label=RESOURCE_LABEL[locale]||RESOURCE_LABEL.en;
-    if(link.textContent.trim()!==label)link.textContent=label;
-  });
+  document.querySelectorAll('.ws-site-header .ws-nav-links a,.ws-site-header .ws-mobile-inner a').forEach(a=>{
+      let path='';try{path=new URL(a.getAttribute('href')||'',location.href).pathname.replace(/^\/(en|vi|zh-cn|th|id|ms|ar)(?=\/)/i,'').replace(/\/index\.html$/,'/').replace(/\/+$/,'')}catch(_){}
+      if(a.dataset.wsResourcesLink==='true'||a.classList.contains('ws-resource-nav-link')||path==='/resources')a.remove();
+    });
 }
 
 function ensureOrganisationsMenu(){

@@ -1,0 +1,63 @@
+name: Public Header Resources Visibility
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/js/site-shell.js'
+      - 'assets/js/resources-global.js'
+      - 'assets/js/resources-site.js'
+      - 'functions/_middleware.js'
+      - 'assets/css/site-shell.css'
+      - '.github/workflows/public-header-resources.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check syntax
+        run: |
+          node --check assets/js/site-shell.js
+          node --check assets/js/resources-global.js
+          node --check assets/js/resources-site.js
+          node --input-type=module --check < functions/_middleware.js
+      - name: Check live header, footer and Resources route
+        run: |
+          python - <<'PY'
+          import urllib.request, time
+          from html.parser import HTMLParser
+          from urllib.parse import urljoin, urlsplit
+          class Check(HTMLParser):
+              def __init__(self, url):
+                  super().__init__(); self.url=url; self.header=False; self.footer=False; self.nav=[]; self.links=[]
+              def handle_starttag(self, tag, attrs):
+                  a=dict(attrs)
+                  if tag=='header' and 'ws-site-header' in a.get('class','').split(): self.header=True
+                  if tag=='footer': self.footer=True
+                  if tag=='a':
+                      p=urlsplit(urljoin(self.url,a.get('href',''))).path.rstrip('/').removesuffix('/index.html')
+                      if p=='/resources':
+                          if self.header: self.nav.append(p)
+                          if self.footer: self.links.append(p)
+              def handle_endtag(self, tag):
+                  if tag=='header': self.header=False
+                  if tag=='footer': self.footer=False
+          base='https://global.wistudi.com'
+          for attempt in range(30):
+              try:
+                  for path in ['/', '/blocks-activities/', '/organisations/', '/resources/', '/support/', '/contact/', '/organisations/?lang=vi']:
+                      url=base+path
+                      req=urllib.request.Request(url,headers={'Cache-Control':'no-cache','User-Agent':'Mozilla/5.0'})
+                      with urllib.request.urlopen(req,timeout=20) as response:
+                          assert response.status==200
+                          c=Check(url); c.feed(response.read().decode('utf-8'))
+                          assert not c.nav, 'Resources still in header: '+path
+                  print('PASS: Resources absent from all seven checked public headers; Resources route still accessible.')
+                  break
+              except Exception as e:
+                  if attempt==29: raise
+                  print('Retry:',e);time.sleep(10)
+          PY

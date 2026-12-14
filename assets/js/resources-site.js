@@ -46,35 +46,10 @@
   };
 
   const ensureNavLinks=()=>{
-    document.querySelectorAll('.ws-nav-links').forEach(nav=>{
-      let link=nav.querySelector('a[data-ws-resources-link],a[href="/resources/"],a[href="resources/index.html"]');
-      if(!link){
-        link=createResourceLink(false);
-        const contact=[...nav.querySelectorAll('a')].find(a=>/contact/i.test(a.textContent));
-        contact?nav.insertBefore(link,contact):nav.appendChild(link);
-      }else{
-        link.dataset.wsResourcesLink='true';
-        link.classList.add('ws-resource-nav-link');
-        if(!link.querySelector('.ws-resource-badge')) link.insertAdjacentHTML('beforeend','<span class="ws-resource-badge" hidden aria-label="New resources"></span>');
-        link.addEventListener('click',markSeen,{capture:true});
-      }
+    document.querySelectorAll('.ws-site-header .ws-nav-links a,.ws-site-header .ws-mobile-inner a').forEach(a=>{
+      let path='';try{path=new URL(a.getAttribute('href')||'',location.href).pathname.replace(/^\/(en|vi|zh-cn|th|id|ms|ar)(?=\/)/i,'').replace(/\/index\.html$/,'/').replace(/\/+$/,'')}catch(_){}
+      if(a.dataset.wsResourcesLink==='true'||a.classList.contains('ws-resource-nav-link')||path==='/resources')a.remove();
     });
-
-    document.querySelectorAll('.ws-mobile-inner').forEach(nav=>{
-      let link=nav.querySelector('a[data-ws-resources-link],a[href="/resources/"]');
-      if(!link){
-        link=createResourceLink(true);
-        const contact=[...nav.querySelectorAll(':scope > a')].find(a=>/contact/i.test(a.textContent));
-        const actions=nav.querySelector('.ws-mobile-actions');
-        contact?nav.insertBefore(link,contact):nav.insertBefore(link,actions);
-      }else{
-        link.dataset.wsResourcesLink='true';
-        link.classList.add('ws-resource-nav-link');
-        if(!link.querySelector('.ws-resource-badge')) link.insertAdjacentHTML('beforeend','<span class="ws-resource-badge" hidden aria-label="New resources"></span>');
-        link.addEventListener('click',markSeen,{capture:true});
-      }
-    });
-
     document.querySelectorAll('.ws-footer-links').forEach(footer=>{
       if(footer.querySelector('a[href="/resources/"]')) return;
       const link=document.createElement('a');

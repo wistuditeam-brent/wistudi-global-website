@@ -25,3 +25,6 @@
   .ws-site-header .ws-mobile-actions .ws-btn.primary{display:inline-flex!important}
 }
 @media(max-width:420px){.ws-site-header .ws-brand img{width:116px!important}}
+
+/* Temporary public navigation setting: Resources remains accessible via footer/direct URLs. */
+.ws-site-header :is(.ws-nav-links,.ws-mobile-inner) :is(a.ws-resource-nav-link,a[data-ws-resources-link="true"],a[href="/resources"],a[href="/resources/"],a[href*="/resources/?"],a[href$="resources/"],a[href$="resources/index.html"]){display:none!important}

@@ -11,7 +11,7 @@ async function waitForShell(page,locale,isEvent=false){
   if(isEvent) await page.waitForFunction(()=>document.documentElement.dataset.wsEventRuntime==='ready',null,{timeout:20000});
   await page.waitForFunction(expected=>{
     const link=document.querySelector('.ws-nav-links [data-ws-resources-link="true"],.ws-nav-links a.ws-resource-nav-link');
-    return !!link&&document.documentElement.lang.toLowerCase()===expected.toLowerCase();
+    return !link&&!!document.querySelector('.ws-site-header .ws-nav-links')&&document.documentElement.lang.toLowerCase()===expected.toLowerCase();
   },expectedLang[locale],{timeout:15000});
   // Give async shared shell helpers time to finish. This catches late duplicate nav
   // injection rather than only checking the first frame after translation.
@@ -62,11 +62,8 @@ async function assertNavigation(locale,path,isEvent=false){
         viewportWidth:document.documentElement.clientWidth
       };
     });
-    if(state.desktopCount!==1) failures.push(`[${locale}${path}] expected exactly one desktop Resources link, found ${state.desktopCount}`);
-    if(state.mobileCount!==1) failures.push(`[${locale}${path}] expected exactly one mobile Resources link, found ${state.mobileCount}`);
-    if(state.resourcePath!=='/resources/') failures.push(`[${locale}${path}] Resources href path is ${state.resourcePath}`);
-    if(locale==='en'&&state.resourceLang) failures.push(`[${locale}${path}] English Resources link should not carry lang=${state.resourceLang}`);
-    if(locale!=='en'&&state.resourceLang!==locale) failures.push(`[${locale}${path}] Resources link lost locale; href lang=${state.resourceLang||'(none)'}`);
+    if(state.desktopCount!==0) failures.push(`[${locale}${path}] Resources must be absent from desktop header, found ${state.desktopCount}`);
+    if(state.mobileCount!==0) failures.push(`[${locale}${path}] Resources must be absent from mobile header, found ${state.mobileCount}`);
     if(state.bodyWidth>state.viewportWidth+8) failures.push(`[${locale}${path}] horizontal overflow ${state.bodyWidth}/${state.viewportWidth}`);
 
     if(isEvent){
