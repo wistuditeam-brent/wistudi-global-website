@@ -333,12 +333,8 @@ const bootEvent=async()=>{
   await load('/assets/js/event-media-component.js','wsEventMedia');
   await load('/assets/js/event-facts-component.js','wsEventFacts');
   await load('/assets/js/event-highlight.js','wsEventHighlight');
-  await load('/assets/js/event-hero-actions-component.js','wsEventHeroActions');
-  await load('/assets/js/event-live-session-component.js','wsEventLiveSession');
-  await load('/assets/js/event-registration-component.js','wsEventRegistration');
-  await load('/assets/js/event-registration-live-bridge.js','wsEventRegistrationLive');
+  // The September 2026 workshop is archived. Never re-create its registration, calendar or live joining actions.
   await load('/assets/js/event-mobile-stage-fix.js','wsEventMobileStageFix');
-  await load('/assets/js/event-zoom-bridge.js','wsEventZoomBridge');
 
   await load('/assets/js/i18n.js','wsI18n');
 
@@ -373,7 +369,7 @@ const bootSite=async()=>{
   // The temporary event takeover banner on the Platform homepage is intentionally off.
   // Keep the workshop promotion inside Resources until we explicitly choose to restore it.
   if(normalized==='/resources/'||normalized==='/resources'){
-    await load('/assets/js/resources-event-polish.js','wsResourcesEventPolish');
+    await load('/assets/js/resources-event-polish.js?v=20261216-archive','wsResourcesEventPolish');
   }
 };
 
