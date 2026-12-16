@@ -59,7 +59,9 @@ const T={
   ar:{live:'ورشة مباشرة قادمة',title:'بناء درس ESL تواصلي باستخدام Flow',desc:'انضم إلى Trainer Nadia في ورشة عملية مجانية حول اختيار الأنشطة بقصد واضح وتوجيه المتعلمين خطوة بخطوة نحو تواصل أكثر ثقة.',date:'15 سبتمبر 2026',free:'المشاركة مجانية',audience:'معلمو ESL',cta:'سجّل مجانًا',aria:'افتح صفحة فعالية بناء درس ESL تواصلي باستخدام Flow',alt:'ورشة بناء درس ESL تواصلي باستخدام Flow مع Trainer Nadia',arrow:'←'}
 };
 
-const t=T[locale]||T.en;
+const archived={"en":["Past workshop","Explore Trainer Nadia’s workshop on purposeful activity choices and confident communication.","Workshop materials","View materials"],"vi":["Workshop đã diễn ra","Tìm hiểu nội dung workshop của Trainer Nadia về lựa chọn hoạt động có chủ đích và giao tiếp tự tin.","Tài liệu workshop","Xem tài liệu"],"zh-cn":["往期工作坊","了解 Trainer Nadia 关于有目的地选择活动和自信交流的工作坊。","工作坊资料","查看资料"],"th":["เวิร์กช็อปที่ผ่านมา","เรียนรู้จากเวิร์กช็อปของ Trainer Nadia เกี่ยวกับการเลือกกิจกรรมอย่างมีจุดประสงค์และการสื่อสารอย่างมั่นใจ","เอกสารเวิร์กช็อป","ดูเอกสาร"],"id":["Workshop sebelumnya","Pelajari workshop Trainer Nadia tentang pemilihan aktivitas yang terarah dan komunikasi yang percaya diri.","Materi workshop","Lihat materi"],"ms":["Bengkel terdahulu","Terokai bengkel Trainer Nadia tentang pemilihan aktiviti yang bermakna dan komunikasi yang yakin.","Bahan bengkel","Lihat bahan"],"ar":["ورشة سابقة","استكشف ورشة Trainer Nadia حول اختيار الأنشطة الهادفة والتواصل بثقة.","مواد الورشة","عرض المواد"]};
+const [liveLabel,description,materials,cta]=archived[locale]||archived.en;
+const t={...(T[locale]||T.en),live:liveLabel,desc:description,free:materials,cta};
 const live=card.querySelector('.res-event-live');
 const title=card.querySelector('.res-event-copy h2');
 const desc=card.querySelector('.res-event-copy p');
@@ -73,7 +75,7 @@ if(desc)desc.textContent=t.desc;
 if(meta[0])meta[0].textContent=t.date;
 if(meta[1])meta[1].textContent=t.free;
 if(meta[2])meta[2].textContent=t.audience;
-if(link)link.innerHTML=`${t.cta} <span aria-hidden="true">${t.arrow}</span>`;
+if(link){link.innerHTML=`${t.cta} <span aria-hidden="true">${t.arrow}</span>`;const url=new URL(link.href,location.href);url.hash="workshop-worksheet";link.href=url.pathname+url.search+url.hash;}
 if(art)art.setAttribute('aria-label',t.aria);
 if(img)img.alt=t.alt;
 })();
