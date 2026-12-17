@@ -37,7 +37,10 @@ jobs:
           check() {
             curl -fsSL --max-time 15 "$base/demo-day-2026/apply/?release=$GITHUB_SHA&attempt=$1" -o /tmp/application.html &&
             grep -q 'action="/api/demo-day-applications"' /tmp/application.html &&
-            grep -q 'WISTUDI APPLICATION' /tmp/application.html &&
+            grep -Fq 'ĐĂNG KÝ HỢP TÁC WISTUDI' /tmp/application.html &&
+            grep -Fq '<html lang="vi"' /tmp/application.html &&
+            grep -Fq '>Tiếp theo</button>' /tmp/application.html &&
+            grep -Fq '20261217-vi-default' /tmp/application.html &&
             grep -q 'id="partner-section"' /tmp/application.html &&
             grep -q 'partner_interests:partnerCategories' /tmp/application.html &&
             grep -Fq 'next:["Next","Tiếp theo"]' /tmp/application.html &&
@@ -50,6 +53,7 @@ jobs:
             curl -fsSL --max-time 15 "$base/assets/js/demo-day-application-schema.mjs?attempt=$1" -o /tmp/application-schema.mjs &&
             grep -q 'export const categories' /tmp/application-schema.mjs &&
             grep -q 'export const partnerSolutions' /tmp/application-schema.mjs &&
+            grep -Fq 'Nhà cung cấp công nghệ giáo dục (EdTech)' /tmp/application-schema.mjs &&
             [[ "$(curl -sS --max-time 15 -o /tmp/application-api.json -w '%{http_code}' "$base/api/demo-day-applications")" == 405 ]] &&
             grep -q '"error":"method"' /tmp/application-api.json
           }
