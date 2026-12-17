@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {categories,interestMap,partnerCategories,partnerSolutions} from '../assets/js/demo-day-application-schema.mjs';
 import {applicationLocale} from '../functions/_application-locale.mjs';
+import {applicationMessages,BOOKING_URL} from '../functions/_lib/demo-day-application-mail.mjs';
 import {validate,onRequest} from '../functions/api/demo-day-applications.js';
 const sample=category=>({submission_id:crypto.randomUUID(),category:category.id,locale:'en',name:'Test Applicant',email:'test@example.invalid',organisation:'Example',role:'Manager',country:'Vietnam',website:'https://example.invalid',language:'en',referral:'Demo Day',timeline:'exploring',consent:true,answers:{[category.questions[0].id]:category.questions[0].options?.[0].en||'Example'},interests:[interestMap[category.id][0]]});
 const request=data=>new Request('https://global.wistudi.com/api/demo-day-applications',{method:'POST',headers:{'Content-Type':'application/json',origin:'https://global.wistudi.com'},body:JSON.stringify(data)});
@@ -38,10 +39,27 @@ test('preferred communication language accepts English, Vietnamese and a specifi
 test('manual communication language is saved and sent to both staff recipients',async()=>{
  const db=fakeDB(),s={...sample(categories[0]),language:'other',language_other:'Thai'},original=globalThis.fetch,calls=[];
  globalThis.fetch=async(url,init)=>{assert.ok(db.rows.has(s.submission_id));calls.push(JSON.parse(init.body));return new Response('{"id":"accepted"}',{status:200})};
- try{const r=await onRequest({request:request(s),env:{DEMO_DAY_REGISTRATIONS_DB:db,RESEND_API_KEY:'fake-test-key'}});assert.equal(r.status,200);assert.equal(JSON.parse(db.rows.get(s.submission_id).data_json).language_other,'Thai');for(const to of ['Brent@wistudi.com','Ami@wistudi.com'])assert.ok(calls.find(x=>x.to[0]===to).text.includes('language_other: Thai'))}finally{globalThis.fetch=original}
+ try{const r=await onRequest({request:request(s),env:{DEMO_DAY_REGISTRATIONS_DB:db,RESEND_API_KEY:'fake-test-key'}});assert.equal(r.status,200);assert.equal(JSON.parse(db.rows.get(s.submission_id).data_json).language_other,'Thai');for(const to of ['Brent@wistudi.com','Ami@wistudi.com'])assert.ok(calls.find(x=>x.to[0]===to).text.includes('Other language: Thai'))}finally{globalThis.fetch=original}
 });
 test('navigation labels, browser translation protection and language selector are present',async()=>{
  const html=await readFile(new URL('../demo-day-2026/apply/index.html',import.meta.url),'utf8');assert.ok(html.includes('next:["Next","Tiếp theo"]'));assert.ok(html.includes('translate="no"'));assert.ok(html.includes("['vi','Vietnamese','Tiếng Việt']"));assert.ok(html.includes("['other','Other','Khác']"));assert.ok(html.includes("function syncOtherLanguage()"));assert.ok(html.includes("language_other:contact.language"));
 });
 
 test('Vietnamese is rendered before scripts and English remains selectable',async()=>{const html=await readFile(new URL('../demo-day-2026/apply/index.html',import.meta.url),'utf8');assert.match(html,/<html lang="vi" translate="no"/);assert.ok(html.includes("let locale=params.get('lang')==='en'?'en':'vi'"));assert.ok(html.includes('ĐĂNG KÝ HỢP TÁC WISTUDI'));assert.ok(html.includes('Hãy cùng hợp tác với Wistudi.'));assert.ok(html.includes('>Tiếp theo</button>'));assert.ok(html.includes('>Gửi hồ sơ')||html.includes('submit:["Submit application","Gửi hồ sơ"]'));assert.ok(html.includes("pageTitle:"));assert.ok(!html.includes("navigator.language"));});
+
+test('both applicant languages have matching text and HTML and direct booking link',()=>{
+ for(const locale of ['en','vi']){
+  const a=validate({...sample(categories[0]),locale}),m=applicationMessages(a,'test-reference','2026-12-17T00:00:00.000Z');
+  assert.ok(m.applicant.text.includes(BOOKING_URL));assert.ok(m.applicant.html.includes('href="'+BOOKING_URL+'"'));assert.ok(m.applicant.html.includes('lang="'+locale+'"'));assert.ok(m.applicant.html.includes('test-reference'));assert.ok(m.applicant.html.includes(locale==='vi'?'Đặt lịch trao đổi':'Book a meeting'));assert.ok(!/<img|<script|<iframe/i.test(m.applicant.html));
+ }
+});
+test('HTML escapes user-provided values and both notification formats retain details',()=>{
+ const a=validate({...sample(categories[0]),name:'<script>bad</script>',notes:'<img src=x> & details',language:'other',language_other:'Thai',partner_interests:['zep','other'],partner_other:'Custom & tool'});
+ const m=applicationMessages(a,'test-reference','2026-12-17T00:00:00.000Z');
+ assert.ok(m.staff.html.includes('&lt;script&gt;bad&lt;/script&gt;'));assert.ok(m.staff.html.includes('&lt;img src=x&gt; &amp; details'));assert.ok(!/<script|<img|<iframe/i.test(m.staff.html));assert.ok(m.staff.text.includes('Other language: Thai'));assert.ok(m.staff.text.includes('Custom & tool'));assert.ok(m.staff.html.includes('Custom &amp; tool'));assert.ok(m.staff.text.includes('Consent to contact: Yes'));assert.ok(m.staff.text.includes('test-reference'));assert.ok(m.staff.html.includes('href="'+BOOKING_URL+'"'));
+});
+test('all three emails send HTML and plain text only after database persistence',async()=>{
+ const db=fakeDB(),s={...sample(categories[0]),locale:'vi',language:'vi',notes:'QA full content'},original=globalThis.fetch,calls=[];
+ globalThis.fetch=async(url,init)=>{assert.ok(db.rows.has(s.submission_id));calls.push(JSON.parse(init.body));return new Response('{"id":"accepted"}',{status:200})};
+ try{const r=await onRequest({request:request(s),env:{DEMO_DAY_REGISTRATIONS_DB:db,RESEND_API_KEY:'fake-test-key'}});const result=await r.json();assert.equal(r.status,200);assert.equal(result.confirmation_email_accepted,true);assert.equal(result.brent_notification_accepted,true);assert.equal(result.ami_notification_accepted,true);assert.equal(calls.length,3);for(const mail of calls){assert.ok(mail.text.includes(BOOKING_URL));assert.ok(mail.html.includes('href="'+BOOKING_URL+'"'));assert.ok(mail.html.includes(s.submission_id))}assert.ok(calls.find(x=>x.to[0]===s.email).html.includes('Đặt lịch trao đổi'));for(const to of ['Brent@wistudi.com','Ami@wistudi.com'])assert.ok(calls.find(x=>x.to[0]===to).html.includes(s.notes))}finally{globalThis.fetch=original}
+});
