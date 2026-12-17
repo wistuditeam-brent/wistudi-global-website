@@ -65,7 +65,25 @@ function renderPartners(){
  }
  renderOther();
 }
-function renderContact(){const root=$('contact-fields');root.replaceChildren();for(const d of contactDefs){const required=d.id==='organisation'?category!=='educator':d.id==='website'?['edtech','lms','distributor'].includes(category):d.required;root.append(makeField({...d,required},contact[d.id],v=>contact[d.id]=v))}}
+function renderContact(){
+ const root=$('contact-fields');root.replaceChildren();
+ for(const d of contactDefs){
+  const required=d.id==='organisation'?category!=='educator':d.id==='website'?['edtech','lms','distributor'].includes(category):d.required;
+  const control=makeField({...d,required},contact[d.id],v=>{contact[d.id]=v;if(d.id==='language')syncOtherLanguage()});
+  if(d.id==='language'){control.setAttribute('translate','no');control.classList.add('notranslate')}
+  root.append(control);
+  if(d.id==='language'){
+   const slot=el('div','full');slot.id='other-language-field';root.append(slot);
+  }
+ }
+ syncOtherLanguage();
+}
+function syncOtherLanguage(){
+ const slot=$('other-language-field');if(!slot)return;
+ slot.replaceChildren();slot.hidden=contact.language!=='other';
+ if(slot.hidden){delete contact.language_other;return}
+ slot.append(makeField({id:'language_other',en:'Please specify your preferred language',vi:'Vui lòng ghi rõ ngôn ngữ bạn muốn sử dụng',required:true,type:'text',max:100},contact.language_other,v=>contact.language_other=v));
+}
 function clearError(){$('error').hidden=true}
 function error(key){$('error').textContent=tr(key);$('error').hidden=false}
 function showStep(n){step=n;for(const p of document.querySelectorAll('[data-panel]'))p.hidden=Number(p.dataset.panel)!==step;for(const p of document.querySelectorAll('[data-step]')){p.classList.toggle('active',Number(p.dataset.step)<=step);if(Number(p.dataset.step)===step)p.setAttribute('aria-current','step');else p.removeAttribute('aria-current')}$('back').hidden=step===0;$('next').textContent=tr(busy?'sending':step===2?'submit':'next');clearError()}
@@ -73,7 +91,7 @@ function setLanguage(lang,manual=false){locale=lang;document.documentElement.lan
 $('en').onclick=()=>{if(!busy)setLanguage('en',true)};$('vi').onclick=()=>{if(!busy)setLanguage('vi',true)};$('back').onclick=()=>showStep(Math.max(0,step-1));setLanguage(locale);
 form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const panel=form.querySelector('[data-panel="'+step+'"]');if(step===0&&!category){error('missing');panel.querySelector('input')?.focus();return}for(const input of panel.querySelectorAll('input,select,textarea')){if(!input.checkValidity()){input.reportValidity();error('missing');return}}if(step===1){for(const input of $('questions').querySelectorAll('input,select,textarea'))answers[category][input.name.slice(2)]=input.value}if(step<2){showStep(step+1);return}
 for(const input of $('contact-fields').querySelectorAll('input,select,textarea'))contact[input.name]=input.value;
-const payload={...contact,category,locale,answers:answers[category]||{},interests:[...(selectedInterests[category]||[])],partner_interests:partnerCategories.includes(category)?[...(selectedPartners[category]||[])]:[],partner_other:partnerCategories.includes(category)&&selectedPartners[category]?.has('other')?(otherPartners[category]||''):'',source:params.get('source')||'direct',consent:form.elements.consent.checked,extra:form.elements.extra.value};const fingerprint=JSON.stringify(payload);if(!lastSubmission||lastSubmission.fingerprint!==fingerprint)lastSubmission={fingerprint,id:crypto.randomUUID()};payload.submission_id=lastSubmission.id;busy=true;$('next').disabled=true;$('back').disabled=true;$('next').textContent=tr('sending');clearError();
+const payload={...contact,category,locale,language_other:contact.language==='other'?(contact.language_other||''):'',answers:answers[category]||{},interests:[...(selectedInterests[category]||[])],partner_interests:partnerCategories.includes(category)?[...(selectedPartners[category]||[])]:[],partner_other:partnerCategories.includes(category)&&selectedPartners[category]?.has('other')?(otherPartners[category]||''):'',source:params.get('source')||'direct',consent:form.elements.consent.checked,extra:form.elements.extra.value};const fingerprint=JSON.stringify(payload);if(!lastSubmission||lastSubmission.fingerprint!==fingerprint)lastSubmission={fingerprint,id:crypto.randomUUID()};payload.submission_id=lastSubmission.id;busy=true;$('next').disabled=true;$('back').disabled=true;$('next').textContent=tr('sending');clearError();
 try{const response=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await response.json();if(!response.ok||data.ok!==true||data.application_id!==payload.submission_id){error(data.error==='storage'?'storage':'invalid');return}submitted=payload;$('receipt-id').textContent=data.application_id;$('form-card').hidden=true;$('success').hidden=false;$('success').scrollIntoView({behavior:'smooth',block:'start'})}catch{error('storage')}finally{busy=false;$('next').disabled=false;$('back').disabled=false;$('next').textContent=tr('submit')}});
 const dialog=$('booking-dialog'),base='https://calendly.com/wistudi-team/30min?hide_event_type_details=1&background_color=fbfaff&text_color=181523&primary_color=7c3aed';
 $('book').onclick=()=>{if(!submitted)return;const url=new URL(base);url.searchParams.set('embed_domain',location.host);url.searchParams.set('embed_type','Inline');url.searchParams.set('name',submitted.name);url.searchParams.set('email',submitted.email);$('calendar-link').href=base;const frame=el('iframe');frame.src=url.href;frame.title=tr('book');frame.referrerPolicy='strict-origin-when-cross-origin';$('calendar').replaceChildren(frame);dialog.showModal()};
