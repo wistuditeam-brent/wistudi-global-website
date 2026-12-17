@@ -9,7 +9,7 @@ const CREATE = `CREATE TABLE IF NOT EXISTS demo_day_application_entries (
  brent_notification_accepted INTEGER NOT NULL DEFAULT 0,
  ami_notification_accepted INTEGER NOT NULL DEFAULT 0
 )`;
-const reply=(status,data)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(status===405?{Allow:'POST'}:{})}});
+const reply=(status,data)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Wistudi-Application-Mail-Version':APPLICATION_MAIL_VERSION,...(status===405?{Allow:'POST'}:{})}});
 const clean=(v,max)=>typeof v==='string'&&v.trim().length<=max?v.trim():'';
 const validURL=v=>{try{return ['https:','http:'].includes(new URL(v).protocol)}catch{return false}};
 export function validate(data){
