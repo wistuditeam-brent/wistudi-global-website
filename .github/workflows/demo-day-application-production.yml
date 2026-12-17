@@ -8,6 +8,8 @@ on:
       - 'functions/_application-locale.mjs'
       - 'assets/js/demo-day-application-schema.mjs'
       - 'functions/api/demo-day-applications.js'
+      - 'functions/_lib/demo-day-email.js'
+      - 'functions/_lib/demo-day-application-mail.mjs'
       - 'tests/demo-day-applications.test.mjs'
       - '.github/workflows/demo-day-application-production.yml'
   workflow_dispatch:
@@ -54,8 +56,9 @@ jobs:
             grep -q 'export const categories' /tmp/application-schema.mjs &&
             grep -q 'export const partnerSolutions' /tmp/application-schema.mjs &&
             grep -Fq 'Nhà cung cấp công nghệ giáo dục (EdTech)' /tmp/application-schema.mjs &&
-            [[ "$(curl -sS --max-time 15 -o /tmp/application-api.json -w '%{http_code}' "$base/api/demo-day-applications")" == 405 ]] &&
-            grep -q '"error":"method"' /tmp/application-api.json
+            [[ "$(curl -sS --max-time 15 -D /tmp/application-api.headers -o /tmp/application-api.json -w '%{http_code}' "$base/api/demo-day-applications")" == 405 ]] &&
+            grep -q '"error":"method"' /tmp/application-api.json &&
+            grep -qi '^x-wistudi-application-mail-version: 20261217-email-v2' /tmp/application-api.headers
           }
           for i in $(seq 1 6); do
             if check "$i"; then echo 'PASS: production application page, schema and API verified'; exit 0; fi
