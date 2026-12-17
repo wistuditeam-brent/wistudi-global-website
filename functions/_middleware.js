@@ -2,6 +2,8 @@ import { onRequest as legacyOnRequest } from './_middleware-core.js';
 import { clientRoomLanguageRedirect } from './_client-room-locale.mjs';
 import { isDemoDayAttendeePath, demoDayAttendeeResponse } from './_demo-day-locale.mjs';
 
+import { applicationPageResponse } from './_application-locale.mjs';
+
 const SUPPORTED = ['en','vi','zh-cn','th','id','ms','ar'];
 
 function localeFromPath(pathname='') {
@@ -95,18 +97,8 @@ export async function onRequest(context) {
   if (/^\/(?:document-signing|room-manager\/documents)(?:\/|$)/.test(privatePath)) {
     return context.next();
   }
-  // Standalone application must not inherit marketing navigation, footer or locale scripts.
-  if (/^\/demo-day-2026\/apply(?:\/index\.html|\/)?$/.test(privatePath)) {
-    const target = new URL(context.request.url);
-    if (privatePath !== '/demo-day-2026/apply/') {
-      target.pathname = '/demo-day-2026/apply/';
-      return Response.redirect(target.toString(), 308);
-    }
-    const response = await context.next();
-    const headers = new Headers(response.headers);
-    headers.set('Cache-Control', 'no-store, max-age=0');
-    return new Response(response.body, {status:response.status,statusText:response.statusText,headers});
-  }
+  // Standalone application uses the Cloudflare country default, without the marketing shell.
+  if (/^\/demo-day-2026\/apply(?:\/index\.html|\/)?$/.test(privatePath)) return applicationPageResponse(context);
   // Demo Day attendees have their own country default and saved EN/VI preference.
   // Do not run the public site's English-only client guard over this translated page.
   if (isDemoDayAttendeePath(privatePath)) return injectSharedFooter(await demoDayAttendeeResponse(context, legacyOnRequest));

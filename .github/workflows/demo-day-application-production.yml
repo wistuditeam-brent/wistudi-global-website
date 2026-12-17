@@ -5,6 +5,7 @@ on:
     paths:
       - 'demo-day-2026/apply/**'
       - 'functions/_middleware.js'
+      - 'functions/_application-locale.mjs'
       - 'assets/js/demo-day-application-schema.mjs'
       - 'functions/api/demo-day-applications.js'
       - 'tests/demo-day-applications.test.mjs'

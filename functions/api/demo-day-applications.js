@@ -1,10 +1,12 @@
 import {categories, interests, interestMap} from '../../assets/js/demo-day-application-schema.mjs';
 import {sendDemoDayEmail} from '../_lib/demo-day-email.js';
-const CREATE = `CREATE TABLE IF NOT EXISTS demo_day_applications (
+const CREATE = `CREATE TABLE IF NOT EXISTS demo_day_application_entries (
  id TEXT PRIMARY KEY, event_key TEXT NOT NULL, email TEXT NOT NULL, name TEXT NOT NULL,
  category TEXT NOT NULL, organisation TEXT NOT NULL, country TEXT NOT NULL,
- source TEXT NOT NULL, data_json TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
- UNIQUE(event_key,email,category)
+ source TEXT NOT NULL, data_json TEXT NOT NULL, created_at TEXT NOT NULL,
+ confirmation_accepted INTEGER NOT NULL DEFAULT 0,
+ brent_notification_accepted INTEGER NOT NULL DEFAULT 0,
+ ami_notification_accepted INTEGER NOT NULL DEFAULT 0
 )`;
 const page='https://global.wistudi.com/demo-day-2026/apply/';
 const reply=(status,data)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(status===405?{Allow:'POST'}:{})}});
@@ -54,18 +56,35 @@ export async function onRequest({request,env}){
  const application=validate(data);
  if(!application)return reply(400,{error:'invalid'});
  const db=env.DEMO_DAY_REGISTRATIONS_DB;
- const id=crypto.randomUUID(), now=new Date().toISOString();
+ const id=data.submission_id;
+ if(typeof id!=='string'||! /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))return reply(400,{error:'invalid'});
+ const now=new Date().toISOString(), serialized=JSON.stringify(application);
+ let record;
  try{
    if(!db)throw new Error('Database unavailable');
    const init=await db.prepare(CREATE).run();
    if(init?.success===false)throw new Error('Database initialisation failed');
-   const saved=await db.prepare('INSERT INTO demo_day_applications (id,event_key,email,name,category,organisation,country,source,data_json,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(event_key,email,category) DO UPDATE SET name=excluded.name,organisation=excluded.organisation,country=excluded.country,source=excluded.source,data_json=excluded.data_json,updated_at=excluded.updated_at').bind(id,'demo-day-2026',application.email,application.name,application.category,application.organisation,application.country,application.source,JSON.stringify(application),now,now).run();
+   const saved=await db.prepare('INSERT INTO demo_day_application_entries (id,event_key,email,name,category,organisation,country,source,data_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING').bind(id,'demo-day-2026',application.email,application.name,application.category,application.organisation,application.country,application.source,serialized,now).run();
    if(saved?.success!==true)throw new Error('Database write not confirmed');
+   record=await db.prepare('SELECT data_json,confirmation_accepted,brent_notification_accepted,ami_notification_accepted FROM demo_day_application_entries WHERE id=?').bind(id).first();
+   if(!record)throw new Error('Database readback not confirmed');
+   if(record.data_json!==serialized)return reply(409,{error:'submission_conflict'});
  }catch(error){console.error('Demo Day application storage failed',error?.message);return reply(503,{error:'storage'})}
  const category=categories.find(c=>c.id===application.category);
  const confirmation=application.locale==='vi'?`Xin chào ${application.name},\n\nWistudi đã nhận được thông tin của bạn. Chúng tôi sẽ liên hệ để trao đổi thêm. Bạn có thể đặt lịch trực tiếp tại https://calendly.com/wistudi-team/30min.\n\nWistudi`:`Hi ${application.name},\n\nWe have received your Wistudi application. Our team can follow up with you, or you can book a conversation at https://calendly.com/wistudi-team/30min.\n\nWistudi`;
  const notification=['New Demo Day application',category.en,...Object.entries(application).filter(([k])=>!['answers','interests','consent'].includes(k)).map(([k,v])=>k+': '+v),...category.questions.map(q=>q.en+': '+(application.answers[q.id]||'Not provided')),'Interests: '+application.interests.map(id=>interests.find(i=>i.id===id).en).join('; '),'Application page: '+page].join('\n');
- let confirmationAccepted=false,notificationAccepted=false;
- try{[confirmationAccepted,notificationAccepted]=await Promise.all([sendDemoDayEmail(env,{to:application.email,subject:application.locale==='vi'?'đã nhận thông tin của bạn':'application received',text:confirmation,category:'application-confirmation',registration:application}),sendDemoDayEmail(env,{to:env.DEMO_DAY_APPLICATIONS_TO_EMAIL||env.DEMO_DAY_PARTNERS_TO_EMAIL||'partner@wistudi.com',replyTo:application.email,subject:'new application',text:notification,category:'application-notification',registration:application})])}catch(error){console.error('Application email failed',error?.name)}
- return reply(200,{ok:true,confirmation_email_accepted:confirmationAccepted,notification_email_accepted:notificationAccepted});
+ const deliveries=[
+  {column:'confirmation_accepted',to:application.email,subject:application.locale==='vi'?'đã nhận thông tin của bạn':'application received',text:confirmation,category:'application-confirmation'},
+  {column:'brent_notification_accepted',to:'Brent@wistudi.com',replyTo:application.email,subject:'new application',text:notification,category:'application-notification-brent'},
+  {column:'ami_notification_accepted',to:'Ami@wistudi.com',replyTo:application.email,subject:'new application',text:notification,category:'application-notification-ami'}
+ ];
+ const results=await Promise.all(deliveries.map(async ({column,...message})=>{
+  if(record[column]===1)return true;
+  try{
+   const accepted=await sendDemoDayEmail(env,{...message,registration:{...application,submission_id:id}});
+   if(accepted){const status=await db.prepare('UPDATE demo_day_application_entries SET '+column+'=1 WHERE id=?').bind(id).run();if(status?.success!==true)console.error('Application notification status write failed',column)}
+   return accepted;
+  }catch{console.error('Application email processing failed',column);return false}
+ }));
+ return reply(200,{ok:true,application_id:id,confirmation_email_accepted:results[0],brent_notification_accepted:results[1],ami_notification_accepted:results[2]});
 }
