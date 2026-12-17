@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'demo-day-2026/apply/**'
+      - 'functions/_middleware.js'
       - 'assets/js/demo-day-application-schema.mjs'
       - 'functions/api/demo-day-applications.js'
       - 'tests/demo-day-applications.test.mjs'
@@ -35,6 +36,8 @@ jobs:
           check() {
             curl -fsSL --max-time 15 "$base/demo-day-2026/apply/?release=$GITHUB_SHA&attempt=$1" -o /tmp/application.html &&
             grep -q 'action="/api/demo-day-applications"' /tmp/application.html &&
+            grep -q 'WISTUDI APPLICATION' /tmp/application.html &&
+            ! grep -Eq 'ws-site-header|footer-unify.js|ws-locale-routing-guard' /tmp/application.html &&
             grep -q 'calendly.com/wistudi-team/30min' /tmp/application.html &&
             curl -fsSL --max-time 15 "$base/assets/js/demo-day-application-schema.mjs?attempt=$1" -o /tmp/application-schema.mjs &&
             grep -q 'export const categories' /tmp/application-schema.mjs &&
