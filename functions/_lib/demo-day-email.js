@@ -1,6 +1,6 @@
 const EVENT = 'Wistudi Demo Day 2026';
 
-export async function sendDemoDayEmail(env, { to, replyTo, subject, text, category, registration }) {
+export async function sendDemoDayEmail(env, { to, replyTo, subject, text, html, category, registration }) {
   const key = String(env.RESEND_API_KEY || '').trim();
   if (!key) return false;
   const bytes = new TextEncoder().encode(category + '\0' + JSON.stringify(registration));
@@ -20,6 +20,7 @@ export async function sendDemoDayEmail(env, { to, replyTo, subject, text, catego
         ...(replyTo ? { reply_to: replyTo } : {}),
         subject: `${EVENT} — ${subject}`,
         text,
+        ...(html ? { html } : {}),
         tags: [{ name: 'category', value: category }]
       }),
       signal: AbortSignal.timeout(15000)
