@@ -95,6 +95,18 @@ export async function onRequest(context) {
   if (/^\/(?:document-signing|room-manager\/documents)(?:\/|$)/.test(privatePath)) {
     return context.next();
   }
+  // Standalone application must not inherit marketing navigation, footer or locale scripts.
+  if (/^\/demo-day-2026\/apply(?:\/index\.html|\/)?$/.test(privatePath)) {
+    const target = new URL(context.request.url);
+    if (privatePath !== '/demo-day-2026/apply/') {
+      target.pathname = '/demo-day-2026/apply/';
+      return Response.redirect(target.toString(), 308);
+    }
+    const response = await context.next();
+    const headers = new Headers(response.headers);
+    headers.set('Cache-Control', 'no-store, max-age=0');
+    return new Response(response.body, {status:response.status,statusText:response.statusText,headers});
+  }
   // Demo Day attendees have their own country default and saved EN/VI preference.
   // Do not run the public site's English-only client guard over this translated page.
   if (isDemoDayAttendeePath(privatePath)) return injectSharedFooter(await demoDayAttendeeResponse(context, legacyOnRequest));
