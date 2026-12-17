@@ -22,6 +22,13 @@ export function validate(data){
    if(data[key]!==undefined&&(typeof data[key]!=='string'||data[key].trim().length>max))return null;
    result[key]=clean(data[key],max);
  }
+ // Preserve legacy submissions without this field, but validate every current-form submission.
+ if(data.language_other!==undefined){
+   if(typeof data.language_other!=='string'||data.language_other.trim().length>100)return null;
+   if(data.language==='other'&&!data.language_other.trim())return null;
+   if(data.language!=='other'&&data.language_other.trim())return null;
+   result.language_other=data.language_other.trim();
+ }
  result.email=result.email.toLowerCase();
  if(!result.name||!result.role||!result.country||!result.referral||!result.timeline||!['en','vi','other'].includes(result.language)||!/^\S+@[^\s@]+\.[^\s@]+$/.test(result.email)||result.email.split('@').length!==2)return null;
  if(category.id!=='educator'&&!result.organisation)return null;
