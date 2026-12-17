@@ -7,7 +7,7 @@ export const categories = [
       {
         "id": "school_type",
         "en": "Type of school",
-        "vi": "Loại hình trường",
+        "vi": "Loại hình trường học",
         "options": [
           {
             "en": "Public",
@@ -92,17 +92,17 @@ export const categories = [
       {
         "id": "subjects",
         "en": "Subjects and age groups",
-        "vi": "Môn học và độ tuổi"
+        "vi": "Môn học và độ tuổi của học sinh"
       },
       {
         "id": "lms",
         "en": "Existing LMS (if any)",
-        "vi": "Hệ thống LMS hiện tại (nếu có)"
+        "vi": "Hệ thống quản lý học tập (LMS) hiện tại (nếu có)"
       },
       {
         "id": "pilot",
         "en": "Interested in a pilot?",
-        "vi": "Quan tâm đến chương trình thí điểm?",
+        "vi": "Bạn có quan tâm đến chương trình triển khai thử nghiệm không?",
         "options": [
           {
             "en": "Yes",
@@ -123,7 +123,7 @@ export const categories = [
   {
     "id": "university",
     "en": "University / College",
-    "vi": "Đại học / Cao đẳng",
+    "vi": "Trường đại học / cao đẳng",
     "questions": [
       {
         "id": "departments",
@@ -164,7 +164,7 @@ export const categories = [
       {
         "id": "teachers",
         "en": "Number of lecturers or creators",
-        "vi": "Số giảng viên hoặc người tạo nội dung",
+        "vi": "Số giảng viên hoặc nhân sự biên soạn học liệu",
         "options": [
           {
             "en": "1–50",
@@ -195,12 +195,12 @@ export const categories = [
       {
         "id": "lms",
         "en": "Existing LMS (if any)",
-        "vi": "Hệ thống LMS hiện tại (nếu có)"
+        "vi": "Hệ thống quản lý học tập (LMS) hiện tại (nếu có)"
       },
       {
         "id": "conversion",
         "en": "Interested in digitising course content?",
-        "vi": "Quan tâm đến số hóa học liệu?",
+        "vi": "Bạn có quan tâm đến việc số hóa học liệu không?",
         "options": [
           {
             "en": "Yes",
@@ -219,7 +219,7 @@ export const categories = [
       {
         "id": "pilot",
         "en": "Interested in an institutional pilot?",
-        "vi": "Quan tâm đến chương trình thí điểm?",
+        "vi": "Bạn có quan tâm đến chương trình triển khai thử nghiệm không?",
         "options": [
           {
             "en": "Yes",
@@ -240,7 +240,7 @@ export const categories = [
   {
     "id": "training",
     "en": "Course / Training Provider",
-    "vi": "Đơn vị cung cấp khóa học / đào tạo",
+    "vi": "Đơn vị cung cấp khóa học / dịch vụ đào tạo",
     "questions": [
       {
         "id": "courses",
@@ -255,7 +255,7 @@ export const categories = [
       {
         "id": "learners",
         "en": "Learners served annually",
-        "vi": "Số học viên mỗi năm",
+        "vi": "Số học viên được đào tạo mỗi năm",
         "options": [
           {
             "en": "1–50",
@@ -309,12 +309,12 @@ export const categories = [
       {
         "id": "materials",
         "en": "Existing materials and formats",
-        "vi": "Học liệu và định dạng hiện có"
+        "vi": "Học liệu hiện có và định dạng của học liệu"
       },
       {
         "id": "conversion",
         "en": "Interested in AI-assisted conversion?",
-        "vi": "Quan tâm đến chuyển đổi học liệu bằng AI?",
+        "vi": "Bạn có quan tâm đến việc chuyển đổi học liệu với sự hỗ trợ của AI không?",
         "options": [
           {
             "en": "Yes",
@@ -345,7 +345,7 @@ export const categories = [
       {
         "id": "content",
         "en": "Types of content",
-        "vi": "Loại nội dung xuất bản"
+        "vi": "Loại nội dung hoặc học liệu"
       },
       {
         "id": "audience",
@@ -360,7 +360,7 @@ export const categories = [
       {
         "id": "catalogue",
         "en": "Approximate size of catalogue",
-        "vi": "Quy mô kho học liệu"
+        "vi": "Quy mô kho học liệu (ước tính)"
       },
       {
         "id": "rights",
@@ -391,7 +391,7 @@ export const categories = [
   {
     "id": "edtech",
     "en": "EdTech / Technology Provider",
-    "vi": "Đơn vị công nghệ giáo dục",
+    "vi": "Nhà cung cấp công nghệ giáo dục (EdTech)",
     "questions": [
       {
         "id": "product",
@@ -401,12 +401,12 @@ export const categories = [
       {
         "id": "description",
         "en": "What does your product do?",
-        "vi": "Sản phẩm của bạn làm gì?"
+        "vi": "Sản phẩm của bạn có chức năng gì?"
       },
       {
         "id": "product_url",
         "en": "Product website or demo link",
-        "vi": "Website hoặc link demo sản phẩm"
+        "vi": "Trang web hoặc đường dẫn bản trình diễn sản phẩm"
       },
       {
         "id": "audience",
@@ -416,7 +416,7 @@ export const categories = [
       {
         "id": "integration",
         "en": "Supported integrations (LTI, API, SSO, iframe, other)",
-        "vi": "Tích hợp hỗ trợ (LTI, API, SSO, iframe, khác)"
+        "vi": "Các hình thức tích hợp được hỗ trợ (LTI, API, SSO, iframe, khác)"
       },
       {
         "id": "commercial",
@@ -428,7 +428,7 @@ export const categories = [
   {
     "id": "lms",
     "en": "LMS / Learning Platform",
-    "vi": "Nhà cung cấp LMS / Nền tảng học tập",
+    "vi": "Nhà cung cấp LMS / nền tảng học tập",
     "questions": [
       {
         "id": "product",
@@ -438,17 +438,17 @@ export const categories = [
       {
         "id": "product_url",
         "en": "Platform website",
-        "vi": "Website nền tảng"
+        "vi": "Trang web của nền tảng"
       },
       {
         "id": "markets",
         "en": "Markets served",
-        "vi": "Thị trường phục vụ"
+        "vi": "Thị trường đang phục vụ"
       },
       {
         "id": "customers",
         "en": "Number of client organisations",
-        "vi": "Số tổ chức khách hàng",
+        "vi": "Số khách hàng là tổ chức",
         "options": [
           {
             "en": "1–50",
@@ -479,7 +479,7 @@ export const categories = [
       {
         "id": "authoring",
         "en": "Do you include authoring tools?",
-        "vi": "Có công cụ tạo nội dung không?",
+        "vi": "Nền tảng có công cụ biên soạn học liệu không?",
         "options": [
           {
             "en": "Yes",
@@ -498,12 +498,12 @@ export const categories = [
       {
         "id": "integration",
         "en": "Supported integrations (LTI, SSO, API, SCORM, other)",
-        "vi": "Tích hợp hỗ trợ (LTI, SSO, API, SCORM, khác)"
+        "vi": "Các hình thức tích hợp được hỗ trợ (LTI, SSO, API, SCORM, khác)"
       },
       {
         "id": "bundle",
         "en": "Interested in a bundled offering?",
-        "vi": "Quan tâm đến gói giải pháp kết hợp?",
+        "vi": "Bạn có quan tâm đến gói giải pháp kết hợp không?",
         "options": [
           {
             "en": "Yes",
@@ -544,7 +544,7 @@ export const categories = [
       {
         "id": "customers",
         "en": "Number of active institutional customers",
-        "vi": "Số khách hàng tổ chức đang hoạt động",
+        "vi": "Số khách hàng tổ chức hiện đang sử dụng dịch vụ",
         "options": [
           {
             "en": "1–50",
@@ -575,7 +575,7 @@ export const categories = [
       {
         "id": "sales",
         "en": "Dedicated sales team?",
-        "vi": "Có đội ngũ bán hàng chuyên trách?",
+        "vi": "Bạn có đội ngũ kinh doanh chuyên trách không?",
         "options": [
           {
             "en": "Yes",
@@ -603,7 +603,7 @@ export const categories = [
         "options": [
           {
             "en": "Standalone Wistudi",
-            "vi": "Wistudi độc lập"
+            "vi": "Phân phối riêng Wistudi"
           },
           {
             "en": "Bundled solutions",
@@ -624,7 +624,7 @@ export const categories = [
   {
     "id": "corporate",
     "en": "Corporate / Learning & Development",
-    "vi": "Doanh nghiệp / Đào tạo nội bộ",
+    "vi": "Doanh nghiệp / Đào tạo và phát triển nhân sự",
     "questions": [
       {
         "id": "industry",
@@ -680,12 +680,12 @@ export const categories = [
       {
         "id": "lms",
         "en": "Current corporate LMS (if any)",
-        "vi": "LMS doanh nghiệp hiện tại (nếu có)"
+        "vi": "Hệ thống LMS doanh nghiệp hiện tại (nếu có)"
       },
       {
         "id": "pilot",
         "en": "Interested in a pilot?",
-        "vi": "Quan tâm đến chương trình thí điểm?",
+        "vi": "Bạn có quan tâm đến chương trình triển khai thử nghiệm không?",
         "options": [
           {
             "en": "Yes",
@@ -706,12 +706,12 @@ export const categories = [
   {
     "id": "educator",
     "en": "Independent Educator / Trainer",
-    "vi": "Giáo viên / Giảng viên độc lập",
+    "vi": "Giáo viên / Giảng viên / Chuyên gia đào tạo độc lập",
     "questions": [
       {
         "id": "subjects",
         "en": "Subjects taught",
-        "vi": "Môn học giảng dạy"
+        "vi": "Môn học đang giảng dạy"
       },
       {
         "id": "ages",
@@ -759,7 +759,7 @@ export const categories = [
       {
         "id": "membership",
         "en": "Interested in an individual membership?",
-        "vi": "Quan tâm đến gói cá nhân?",
+        "vi": "Bạn có quan tâm đến gói sử dụng cá nhân không?",
         "options": [
           {
             "en": "Yes",
@@ -824,7 +824,7 @@ export const interests = [
   {
     "id": "ai",
     "en": "AI-assisted content conversion",
-    "vi": "Chuyển đổi học liệu bằng AI"
+    "vi": "Chuyển đổi học liệu với sự hỗ trợ của AI"
   },
   {
     "id": "teaching",
@@ -839,7 +839,7 @@ export const interests = [
   {
     "id": "organisation",
     "en": "Organisation accounts and team management",
-    "vi": "Tài khoản tổ chức và quản lý đội ngũ"
+    "vi": "Tài khoản tổ chức và quản lý nhân sự"
   },
   {
     "id": "integration",
@@ -854,7 +854,7 @@ export const interests = [
   {
     "id": "commercial",
     "en": "Commercial partnership / bundling",
-    "vi": "Hợp tác thương mại / gói kết hợp"
+    "vi": "Hợp tác thương mại / gói giải pháp kết hợp"
   },
   {
     "id": "distribution",
@@ -869,7 +869,7 @@ export const interests = [
   {
     "id": "marketing",
     "en": "Joint marketing",
-    "vi": "Tiếp thị chung"
+    "vi": "Hợp tác tiếp thị"
   }
 ];
 export const interestMap = {
@@ -989,7 +989,7 @@ export const partnerSolutions = [
     "id": "zep",
     "name": "ZEP Quiz",
     "en": "Game-based quizzes in interactive virtual environments.",
-    "vi": "Câu đố học tập dạng trò chơi trong môi trường ảo tương tác."
+    "vi": "Bài kiểm tra và câu hỏi đố vui dưới dạng trò chơi trong môi trường ảo tương tác."
   },
   {
     "id": "wordwise",
@@ -1001,13 +1001,13 @@ export const partnerSolutions = [
     "id": "noraclass",
     "name": "NoraClass",
     "en": "Interactive 3D models and virtual simulations for science and STEM learning.",
-    "vi": "Mô hình 3D tương tác và mô phỏng ảo phục vụ học tập khoa học và STEM."
+    "vi": "Mô hình 3D tương tác và mô phỏng ảo hỗ trợ học tập các môn khoa học và STEM."
   },
   {
     "id": "plumiplay",
     "name": "PlumiPlay",
     "en": "Educational games and immersive 3D learning experiences.",
-    "vi": "Trò chơi giáo dục và trải nghiệm học tập 3D sống động."
+    "vi": "Trò chơi giáo dục và trải nghiệm học tập 3D sinh động."
   }
 ];
 export const partnerCategories = categories.filter(c=>c.id!=='edtech').map(c=>c.id);
