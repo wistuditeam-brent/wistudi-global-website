@@ -31,3 +31,15 @@ test('partner selections and manual response are stored and included in both sta
  try{const r=await onRequest({request:request(s),env:{DEMO_DAY_REGISTRATIONS_DB:db,RESEND_API_KEY:'fake-test-key'}});assert.equal(r.status,200);const row=JSON.parse(db.rows.get(s.submission_id).data_json);assert.deepEqual(row.partner_interests,s.partner_interests);assert.equal(row.partner_other,s.partner_other);for(const to of ['Brent@wistudi.com','Ami@wistudi.com']){const message=calls.find(x=>x.to[0]===to);assert.ok(message);for(const p of partnerSolutions)assert.ok(message.text.includes(p.name));assert.ok(message.text.includes(s.partner_other))}}finally{globalThis.fetch=original}
 });
 test('partner selection is located on the interests step and wired into payload',async()=>{const html=await readFile(new URL('../demo-day-2026/apply/index.html',import.meta.url),'utf8');assert.match(html,/id="partner-section"/);assert.match(html,/partner_interests:partnerCategories/);assert.match(html,/partner_other:partnerCategories/);assert.match(html,/partnerCommercialCategories.includes/);assert.match(html,/selected.has\('other'\)/)});
+
+test('preferred communication language accepts English, Vietnamese and a specified Other',()=>{
+ const s=sample(categories[0]);assert.ok(validate({...s,language:'en',language_other:''}));assert.ok(validate({...s,language:'vi',language_other:''}));assert.equal(validate({...s,language:'other',language_other:'Thai'}).language_other,'Thai');assert.equal(validate({...s,language:'other',language_other:''}),null);assert.equal(validate({...s,language:'en',language_other:'Thai'}),null);assert.equal(validate({...s,language:'ja',language_other:''}),null);assert.equal(validate({...s,language:'other',language_other:'x'.repeat(101)}),null);
+});
+test('manual communication language is saved and sent to both staff recipients',async()=>{
+ const db=fakeDB(),s={...sample(categories[0]),language:'other',language_other:'Thai'},original=globalThis.fetch,calls=[];
+ globalThis.fetch=async(url,init)=>{assert.ok(db.rows.has(s.submission_id));calls.push(JSON.parse(init.body));return new Response('{"id":"accepted"}',{status:200})};
+ try{const r=await onRequest({request:request(s),env:{DEMO_DAY_REGISTRATIONS_DB:db,RESEND_API_KEY:'fake-test-key'}});assert.equal(r.status,200);assert.equal(JSON.parse(db.rows.get(s.submission_id).data_json).language_other,'Thai');for(const to of ['Brent@wistudi.com','Ami@wistudi.com'])assert.ok(calls.find(x=>x.to[0]===to).text.includes('language_other: Thai'))}finally{globalThis.fetch=original}
+});
+test('navigation labels, browser translation protection and language selector are present',async()=>{
+ const html=await readFile(new URL('../demo-day-2026/apply/index.html',import.meta.url),'utf8');assert.ok(html.includes('next:["Next","Tiếp theo"]'));assert.ok(html.includes('translate="no"'));assert.ok(html.includes("['vi','Vietnamese','Tiếng Việt']"));assert.ok(html.includes("['other','Other','Khác']"));assert.ok(html.includes("function syncOtherLanguage()"));assert.ok(html.includes("language_other:contact.language"));
+});
