@@ -983,3 +983,32 @@ export const interestMap = {
     "marketing"
   ]
 };
+
+export const partnerSolutions = [
+  {
+    "id": "zep",
+    "name": "ZEP Quiz",
+    "en": "Game-based quizzes in interactive virtual environments.",
+    "vi": "Câu đố học tập dạng trò chơi trong môi trường ảo tương tác."
+  },
+  {
+    "id": "wordwise",
+    "name": "WordWise",
+    "en": "AI-powered English speaking practice and interactive conversations.",
+    "vi": "Luyện nói tiếng Anh và hội thoại tương tác với AI."
+  },
+  {
+    "id": "noraclass",
+    "name": "NoraClass",
+    "en": "Interactive 3D models and virtual simulations for science and STEM learning.",
+    "vi": "Mô hình 3D tương tác và mô phỏng ảo phục vụ học tập khoa học và STEM."
+  },
+  {
+    "id": "plumiplay",
+    "name": "PlumiPlay",
+    "en": "Educational games and immersive 3D learning experiences.",
+    "vi": "Trò chơi giáo dục và trải nghiệm học tập 3D sống động."
+  }
+];
+export const partnerCategories = categories.filter(c=>c.id!=='edtech').map(c=>c.id);
+export const partnerCommercialCategories = ['distributor','lms'];

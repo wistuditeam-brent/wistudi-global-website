@@ -42,3 +42,7 @@ Cloudflare edge country VN defaults to Vietnamese even when the browser is Engli
 ## Production checks
 
 Verify the deployment workflow and direct route, including Vietnam and English language selection, a clearly labelled test application written to D1 and read back, both notification deliveries in Resend, and Calendly opening after the receipt. Do not infer production success from unit tests alone.
+
+## Optional partner learning solutions
+
+All categories except EdTech / Technology Provider see the optional partner section on step two. Distributor and LMS categories use offering-oriented wording. Selections (`partner_interests`) and optional manual response (`partner_other`) are validated and stored in the existing application `data_json` before email. Both staff notifications include the selected partner names and manual response. Older entries without these fields remain valid; no database migration is needed.

@@ -1,4 +1,4 @@
-import {categories, interests, interestMap} from '../../assets/js/demo-day-application-schema.mjs';
+import {categories, interests, interestMap, partnerSolutions, partnerCategories} from '../../assets/js/demo-day-application-schema.mjs';
 import {sendDemoDayEmail} from '../_lib/demo-day-email.js';
 const CREATE = `CREATE TABLE IF NOT EXISTS demo_day_application_entries (
  id TEXT PRIMARY KEY, event_key TEXT NOT NULL, email TEXT NOT NULL, name TEXT NOT NULL,
@@ -41,6 +41,18 @@ export function validate(data){
  if(!result.answers[category.questions[0].id])return null;
  if(!Array.isArray(data.interests)||data.interests.length>interestMap[category.id].length||data.interests.some(x=>!interestMap[category.id].includes(x)))return null;
  result.interests=[...new Set(data.interests)];
+ const partnerIds=[...partnerSolutions.map(p=>p.id),'other'];
+ const selections=data.partner_interests===undefined?[]:data.partner_interests;
+ const other=data.partner_other===undefined?'':data.partner_other;
+ if(!Array.isArray(selections)||selections.length>partnerIds.length||selections.some(v=>typeof v!=='string'||!partnerIds.includes(v)))return null;
+ if(typeof other!=='string'||other.trim().length>1500)return null;
+ if(!partnerCategories.includes(category.id)&&(selections.length||other.trim()))return null;
+ if(other.trim()&&!selections.includes('other'))return null;
+ // Keep older in-flight submissions idempotent; new forms explicitly send both fields.
+ if(data.partner_interests!==undefined||data.partner_other!==undefined){
+   result.partner_interests=partnerIds.filter(id=>selections.includes(id));
+   result.partner_other=other.trim();
+ }
  result.source=['participants','partners','qr','email','direct'].includes(data.source)?data.source:'direct';
  return result;
 }
@@ -72,7 +84,7 @@ export async function onRequest({request,env}){
  }catch(error){console.error('Demo Day application storage failed',error?.message);return reply(503,{error:'storage'})}
  const category=categories.find(c=>c.id===application.category);
  const confirmation=application.locale==='vi'?`Xin chào ${application.name},\n\nWistudi đã nhận được thông tin của bạn. Chúng tôi sẽ liên hệ để trao đổi thêm. Bạn có thể đặt lịch trực tiếp tại https://calendly.com/wistudi-team/30min.\n\nWistudi`:`Hi ${application.name},\n\nWe have received your Wistudi application. Our team can follow up with you, or you can book a conversation at https://calendly.com/wistudi-team/30min.\n\nWistudi`;
- const notification=['New Demo Day application',category.en,...Object.entries(application).filter(([k])=>!['answers','interests','consent'].includes(k)).map(([k,v])=>k+': '+v),...category.questions.map(q=>q.en+': '+(application.answers[q.id]||'Not provided')),'Interests: '+application.interests.map(id=>interests.find(i=>i.id===id).en).join('; '),'Application page: '+page].join('\n');
+ const notification=['New Demo Day application',category.en,...Object.entries(application).filter(([k])=>!['answers','interests','consent','partner_interests','partner_other'].includes(k)).map(([k,v])=>k+': '+v),...category.questions.map(q=>q.en+': '+(application.answers[q.id]||'Not provided')),'Interests: '+application.interests.map(id=>interests.find(i=>i.id===id).en).join('; '),'Partner learning solutions: '+((application.partner_interests||[]).map(id=>id==='other'?'Other':partnerSolutions.find(p=>p.id===id).name).join('; ')||'None selected'),'Other requested solution: '+(application.partner_other||'Not provided'),'Application page: '+page].join('\n');
  const deliveries=[
   {column:'confirmation_accepted',to:application.email,subject:application.locale==='vi'?'đã nhận thông tin của bạn':'application received',text:confirmation,category:'application-confirmation'},
   {column:'brent_notification_accepted',to:'Brent@wistudi.com',replyTo:application.email,subject:'new application',text:notification,category:'application-notification-brent'},
