@@ -40,6 +40,11 @@ jobs:
             grep -q 'WISTUDI APPLICATION' /tmp/application.html &&
             grep -q 'id="partner-section"' /tmp/application.html &&
             grep -q 'partner_interests:partnerCategories' /tmp/application.html &&
+            grep -Fq 'next:["Next","Tiếp theo"]' /tmp/application.html &&
+            grep -Fq "['vi','Vietnamese','Tiếng Việt']" /tmp/application.html &&
+            grep -Fq 'function syncOtherLanguage()' /tmp/application.html &&
+            grep -Fq 'language_other:contact.language' /tmp/application.html &&
+            grep -Fq 'translate="no"' /tmp/application.html &&
             ! grep -Eq 'ws-site-header|footer-unify.js|ws-locale-routing-guard' /tmp/application.html &&
             grep -q 'calendly.com/wistudi-team/30min' /tmp/application.html &&
             curl -fsSL --max-time 15 "$base/assets/js/demo-day-application-schema.mjs?attempt=$1" -o /tmp/application-schema.mjs &&
