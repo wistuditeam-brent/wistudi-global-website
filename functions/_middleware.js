@@ -97,7 +97,9 @@ export async function onRequest(context) {
   if (/^\/(?:document-signing|room-manager\/documents)(?:\/|$)/.test(privatePath)) {
     return context.next();
   }
-  // Standalone application uses the Cloudflare country default, without the marketing shell.
+  // Standalone booking page has its own bilingual interface and embedded calendar.
+  if (/^\/demo-day-2026\/apply\/booking(?:\/index\.html|\/)?$/.test(privatePath)) return context.next();
+  // Standalone application uses the Vietnamese default, without the marketing shell.
   if (/^\/demo-day-2026\/apply(?:\/index\.html|\/)?$/.test(privatePath)) return applicationPageResponse(context);
   // Demo Day attendees have their own country default and saved EN/VI preference.
   // Do not run the public site's English-only client guard over this translated page.

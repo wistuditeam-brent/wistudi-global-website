@@ -50,7 +50,7 @@ test('Vietnamese is rendered before scripts and English remains selectable',asyn
 test('both applicant languages have matching text and HTML and direct booking link',()=>{
  for(const locale of ['en','vi']){
   const a=validate({...sample(categories[0]),locale}),m=applicationMessages(a,'test-reference','2026-12-17T00:00:00.000Z');
-  assert.ok(m.applicant.text.includes(BOOKING_URL));assert.ok(m.applicant.html.includes('href="'+BOOKING_URL+'"'));assert.ok(m.applicant.html.includes('lang="'+locale+'"'));assert.ok(m.applicant.html.includes('test-reference'));assert.ok(m.applicant.html.includes(locale==='vi'?'Đặt lịch trao đổi':'Book a meeting'));assert.ok(!/<img|<script|<iframe/i.test(m.applicant.html));
+  assert.ok(m.applicant.text.includes(BOOKING_URL));assert.ok(m.applicant.html.includes('href="'+BOOKING_URL+(locale==='en'?'?lang=en':'')+'"'));assert.ok(m.applicant.html.includes('lang="'+locale+'"'));assert.ok(m.applicant.html.includes('test-reference'));assert.ok(m.applicant.html.includes(locale==='vi'?'Đặt lịch trao đổi':'Book a meeting'));assert.ok(!/<img|<script|<iframe/i.test(m.applicant.html));
  }
 });
 test('HTML escapes user-provided values and both notification formats retain details',()=>{
@@ -62,4 +62,20 @@ test('all three emails send HTML and plain text only after database persistence'
  const db=fakeDB(),s={...sample(categories[0]),locale:'vi',language:'vi',notes:'QA full content'},original=globalThis.fetch,calls=[];
  globalThis.fetch=async(url,init)=>{assert.ok(db.rows.has(s.submission_id));calls.push(JSON.parse(init.body));return new Response('{"id":"accepted"}',{status:200})};
  try{const r=await onRequest({request:request(s),env:{DEMO_DAY_REGISTRATIONS_DB:db,RESEND_API_KEY:'fake-test-key'}});const result=await r.json();assert.equal(r.status,200);assert.equal(result.confirmation_email_accepted,true);assert.equal(result.brent_notification_accepted,true);assert.equal(result.ami_notification_accepted,true);assert.equal(calls.length,3);for(const mail of calls){assert.ok(mail.text.includes(BOOKING_URL));assert.ok(mail.html.includes('href="'+BOOKING_URL+'"'));assert.ok(mail.html.includes(s.submission_id))}assert.ok(calls.find(x=>x.to[0]===s.email).html.includes('Đặt lịch trao đổi'));for(const to of ['Brent@wistudi.com','Ami@wistudi.com'])assert.ok(calls.find(x=>x.to[0]===to).html.includes(s.notes))}finally{globalThis.fetch=original}
+});
+
+test('standalone booking route embeds Calendly, defaults to Vietnamese and does not require an application',async()=>{
+ const html=await readFile(new URL('../demo-day-2026/apply/booking/index.html',import.meta.url),'utf8');
+ const middleware=await readFile(new URL('../functions/_middleware.js',import.meta.url),'utf8');
+ const app=await readFile(new URL('../demo-day-2026/apply/index.html',import.meta.url),'utf8');
+ assert.equal(BOOKING_URL,'https://global.wistudi.com/demo-day-2026/apply/booking/');
+ assert.match(html,/<html lang="vi"/);
+ assert.match(html,/<iframe id="calendar"[^>]+src="https:\/\/calendly\.com\/wistudi-team\/30min\?/);
+ assert.ok(html.includes('calendly.event_scheduled'));
+ assert.ok(html.includes("event.origin!=='https://calendly.com'"));
+ assert.ok(html.includes("event.source!==frame.contentWindow"));
+ assert.ok(!html.includes('<form'));
+ assert.ok(!html.includes('/api/demo-day-applications'));
+ assert.ok(middleware.includes('apply\\/booking'));
+ assert.ok(app.includes('href="/demo-day-2026/apply/booking/"'));
 });
