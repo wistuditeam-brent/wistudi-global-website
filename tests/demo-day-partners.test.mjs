@@ -104,17 +104,20 @@ test('registration is stored before delivery, even when the provider fails', asy
   } finally { globalThis.fetch = original; }
 });
 
-test('the page links working assets, covers multiple subjects, and has consistent required controls', async () => {
+test('the archived partners page preserves content and directs visitors to the recording and partnership application', async () => {
   const html = await readFile(new URL('../demo-day-2026/partners/index.html', import.meta.url), 'utf8');
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
   assert.ok(!/One English lesson/i.test(html));
   for (const text of ['The publishing layer', 'The teaching layer', 'Environmental science', 'Human biology', 'Language learning', 'Courses &amp; curricula', 'Digital flipbooks', 'Worksheets &amp; downloads', 'Interactive videos', 'video conferencing built into Wistudi']) assert.ok(html.includes(text), text);
-  for (const name of ['name', 'email', 'company', 'role', 'website', 'description', 'consent']) assert.match(html, new RegExp(`<[^>]+name="${name}"[^>]+required`));
-  assert.doesNotMatch(html, /name="heard_from(?:_other)?"|id="heard-from(?:-other-field|-other)?"|How did you hear about us\?/);
-  const script = await readFile(new URL('../assets/js/event-demo-day-partners.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(script, /heard_from|syncReferralOther/);
-  assert.match(html, /action="\/api\/demo-day-partners"/);
+  assert.doesNotMatch(html, /<form\b|\/api\/demo-day-partners|event-demo-day-partners\.js/);
+  assert.match(html, /This event has ended\./);
+  assert.ok(html.includes('href="/demo-day-2026/apply/?source=partners&amp;lang=en">Apply to Become a Partner'));
   assert.match(html, /https:\/\/global\.wistudi\.com\/demo-day-2026\/partners\//);
+  assert.match(html, /href="#recording"/);
+  assert.match(html, /id="recording"/);
+  const recording = 'https://us06web.zoom.us/rec/share/zeylE5MwGGOHG2hgVrldOWbh2PvLNZTseS5VtVTffnGP90SEajL-7V2BOTuy0fsb.sDmaVaw-OFqg4_p9';
+  assert.ok(html.includes('src="' + recording + '"'));
+  assert.ok(html.includes('href="' + recording + '" target="_blank" rel="noopener noreferrer"'));
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   assert.equal(ids.length, new Set(ids).size, 'HTML IDs must be unique');
   for (const match of html.matchAll(/(?:src|href)="(\/(?:assets\/)[^"]+)"/g)) {

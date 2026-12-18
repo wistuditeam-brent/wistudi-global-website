@@ -79,3 +79,14 @@ test('standalone booking route embeds Calendly, defaults to Vietnamese and does 
  assert.ok(middleware.includes('apply\\/booking'));
  assert.ok(app.includes('href="/demo-day-2026/apply/booking/"'));
 });
+
+
+test('active application and booking pages offer the bilingual replay link without changing their workflows',async()=>{
+ for(const path of ['../demo-day-2026/apply/index.html','../demo-day-2026/apply/booking/index.html']){
+  const html=await readFile(new URL(path,import.meta.url),'utf8');
+  assert.ok(html.includes('class="replay-prompt"'));
+  assert.ok(html.includes('href="https://us06web.zoom.us/rec/share/zeylE5MwGGOHG2hgVrldOWbh2PvLNZTseS5VtVTffnGP90SEajL-7V2BOTuy0fsb.sDmaVaw-OFqg4_p9" target="_blank" rel="noopener noreferrer"'));
+  for(const phrase of ['Bạn đã bỏ lỡ Wistudi Demo Day?','Xem lại buổi demo','Missed Wistudi Demo Day?','Watch the demo recording'])assert.ok(html.includes(phrase),phrase);
+  assert.ok(html.includes('demo-day-2026-post-event.css'));
+ }
+});

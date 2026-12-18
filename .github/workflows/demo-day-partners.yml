@@ -6,6 +6,8 @@ on:
       - 'demo-day-2026/**'
       - 'assets/css/demo-day-2026.css'
       - 'assets/css/demo-day-2026-attendees.css'
+      - 'assets/css/demo-day-2026-post-event.css'
+      - 'tests/demo-day-applications.test.mjs'
       - 'assets/css/demo-day-2026-videos.css'
       - 'assets/js/event-demo-day-videos.js'
       - 'assets/videos/demo-day-2026/**'
@@ -31,6 +33,8 @@ on:
       - 'demo-day-2026/**'
       - 'assets/css/demo-day-2026.css'
       - 'assets/css/demo-day-2026-attendees.css'
+      - 'assets/css/demo-day-2026-post-event.css'
+      - 'tests/demo-day-applications.test.mjs'
       - 'assets/css/demo-day-2026-videos.css'
       - 'assets/js/event-demo-day-videos.js'
       - 'assets/videos/demo-day-2026/**'
@@ -63,6 +67,6 @@ jobs:
       - run: node --check functions/api/demo-day-attendees.js
       - run: node --check assets/js/event-demo-day-locale.js
       - run: node --check assets/js/event-demo-day-videos.js
-      - run: node --test tests/demo-day-partners.test.mjs tests/demo-day-attendees.test.mjs tests/demo-day-locale.test.mjs tests/demo-day-videos.test.mjs
+      - run: node --test tests/demo-day-partners.test.mjs tests/demo-day-attendees.test.mjs tests/demo-day-locale.test.mjs tests/demo-day-videos.test.mjs tests/demo-day-applications.test.mjs
       - run: node scripts/demo_day_videos_qa.mjs --require-media
       - run: node scripts/locale_routing_qa.mjs

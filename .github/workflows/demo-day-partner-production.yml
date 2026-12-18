@@ -1,9 +1,10 @@
-name: Demo Day Partner Production
+name: Demo Day Archive Production
 on:
   push:
     branches: [main]
     paths:
-      - 'demo-day-2026/partners/**'
+      - 'demo-day-2026/**'
+      - 'assets/css/demo-day-2026-post-event.css'
       - 'assets/js/event-demo-day-partners.js'
       - 'functions/api/demo-day-partners.js'
       - '.github/workflows/demo-day-partner-production.yml'
@@ -25,23 +26,30 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/demo-day-partners.test.mjs tests/demo-day-attendees.test.mjs
+      - run: node --test tests/demo-day-partners.test.mjs tests/demo-day-attendees.test.mjs tests/demo-day-locale.test.mjs tests/demo-day-applications.test.mjs tests/demo-day-videos.test.mjs
       - name: Check public production or deploy directly if needed
         shell: bash
         run: |
           set -euo pipefail
           base=https://global.wistudi.com
           check() {
-            curl -fsSL --max-time 15 "$base/demo-day-2026/partners/?release=$GITHUB_SHA&attempt=$1" -o /tmp/partner.html &&
-            grep -q 'event-demo-day-partners.js?v=20261211-no-referral' /tmp/partner.html &&
-            grep -q 'action="/api/demo-day-partners"' /tmp/partner.html &&
-            ! grep -Eq 'name="heard_from(_other)?"|id="heard-from-other-field"' /tmp/partner.html &&
-            curl -fsSL --max-time 15 "$base/assets/js/event-demo-day-partners.js?v=20261211-no-referral&attempt=$1" -o /tmp/partner.js &&
-            grep -q 'form.addEventListener' /tmp/partner.js &&
-            ! grep -Eq 'syncReferralOther|heard_from' /tmp/partner.js
+            for route in 'demo-day-2026/?lang=en' 'demo-day-2026/?lang=vi' 'demo-day-2026/partners/?lang=en'; do
+              curl -fsSL --max-time 15 "$base/$route&release=$GITHUB_SHA&attempt=$1" -o /tmp/archive.html || return 1
+              grep -q 'data-demo-release="20261218-replay-v1"' /tmp/archive.html || return 1
+              grep -q 'id="recording"' /tmp/archive.html || return 1
+              grep -q 'src="https://us06web.zoom.us/rec/share/zeylE5MwGGOHG2hgVrldOWbh2PvLNZTseS5VtVTffnGP90SEajL-7V2BOTuy0fsb.sDmaVaw-OFqg4_p9"' /tmp/archive.html || return 1
+              grep -q 'href="/demo-day-2026/apply/?source=' /tmp/archive.html || return 1
+              if grep -Eq '<form[ >]|action="/api/demo-day-(partners|attendees)"' /tmp/archive.html; then return 1; fi
+            done
+            for route in 'demo-day-2026/apply/' 'demo-day-2026/apply/booking/'; do
+              curl -fsSL --max-time 15 "$base/$route?release=$GITHUB_SHA&attempt=$1" -o /tmp/active.html || return 1
+              grep -q 'class="replay-prompt"' /tmp/active.html || return 1
+              grep -q 'href="https://us06web.zoom.us/rec/share/zeylE5MwGGOHG2hgVrldOWbh2PvLNZTseS5VtVTffnGP90SEajL-7V2BOTuy0fsb.sDmaVaw-OFqg4_p9"' /tmp/active.html || return 1
+            done
+            curl -fsSL --max-time 15 "$base/assets/css/demo-day-2026-post-event.css?v=20261218-replay-v1&attempt=$1" | grep -q 'post-event-recording'
           }
-          for i in $(seq 1 6); do
-            if check "$i"; then echo 'PASS: production partner page and script verified'; exit 0; fi
+          for i in $(seq 1 18); do
+            if check "$i"; then echo 'PASS: all five production pages and replay styles verified'; exit 0; fi
             sleep 10
           done
           if [[ -z "$CF_TOKEN" ]]; then
@@ -61,9 +69,9 @@ jobs:
           if [[ ${#matches[@]} -ne 1 ]]; then echo 'Cannot uniquely identify production Pages project'; exit 1; fi
           selected="${matches[0]}"
           export CLOUDFLARE_API_TOKEN="$CF_TOKEN" CLOUDFLARE_ACCOUNT_ID="${selected%%|*}"
-          npx --yes wrangler@4 pages deploy . --project-name="${selected#*|}" --branch=main --commit-hash="$GITHUB_SHA" --commit-message="Demo Day partner form referral removal"
-          for i in $(seq 7 18); do
-            if check "$i"; then echo 'PASS: production partner page and script verified'; exit 0; fi
+          npx --yes wrangler@4 pages deploy . --project-name="${selected#*|}" --branch=main --commit-hash="$GITHUB_SHA" --commit-message="Demo Day archive and recording"
+          for i in $(seq 19 30); do
+            if check "$i"; then echo 'PASS: all five production pages and replay styles verified'; exit 0; fi
             sleep 10
           done
           echo 'Production verification failed'
