@@ -102,13 +102,13 @@ test('playback failures are exposed to the localized retry UI', async () => {
   await assert.rejects(playback.play(), /unsupported media/);
 });
 
-test('all three pages place the shared player after the hero and retain existing content and branding', async () => {
+test('all three pages place the shared product player after the demo recording and retain existing content and branding', async () => {
   for (const file of ['demo-day-2026/index.html', 'demo-day-2026/vi/index.html', 'demo-day-2026/partners/index.html']) {
     const html = await readFile(new URL('../' + file, import.meta.url), 'utf8');
     const section = html.match(/<section[^>]+data-video-slider[\s\S]*?<\/section>/)?.[0];
     assert.ok(section, file);
     const before = html.slice(0, html.indexOf(section)).trimEnd();
-    assert.ok(before.endsWith('</section>'), 'player follows the hero');
+    assert.ok(before.endsWith('</section>') && before.includes('id="recording"'), 'product player follows the recording section');
     assert.equal((html.match(/<video\b/g) || []).length, 1);
     assert.match(section, /<video controls playsinline preload="none"[^>]+hidden>/);
     assert.doesNotMatch(section, /\bautoplay\b|<video[^>]+\bsrc=/);

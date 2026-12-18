@@ -16,6 +16,7 @@
 @media(max-width:350px){main{padding-inline:4px}.scheduler iframe{height:1100px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
+<link rel="stylesheet" href="/assets/css/demo-day-2026-post-event.css?v=20261218-replay-v1">
 </head>
 <body data-booking-release="20261218-embedded-booking-v1">
 <header>
@@ -33,6 +34,7 @@
 <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="12" height="14" rx="2"></rect><path d="m15 9 6-4v14l-6-4"></path></svg><span data-i="online">Họp trực tuyến</span></span>
 <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path></svg><span data-i="timezone">Theo múi giờ của bạn</span></span>
 </div>
+<div class="replay-prompt"><span data-i="replayQuestion">Bạn đã bỏ lỡ Wistudi Demo Day?</span><a class="replay-link" href="https://us06web.zoom.us/rec/share/zeylE5MwGGOHG2hgVrldOWbh2PvLNZTseS5VtVTffnGP90SEajL-7V2BOTuy0fsb.sDmaVaw-OFqg4_p9" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" class="replay-play-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z"/></svg><span data-i="replayButton">Xem lại buổi demo</span></a></div>
 </section>
 <p class="confirmation" id="confirmation" role="status" aria-live="polite" hidden data-i="confirmed">Bạn đã đặt lịch thành công. Đội ngũ Wistudi rất mong được gặp bạn!</p>
 <section class="scheduler" id="scheduler" aria-label="Lịch đặt hẹn">
@@ -44,6 +46,7 @@
 <script>
 (function(){
  const messages={
+ replayQuestion:'Missed Wistudi Demo Day?',replayButton:'Watch the demo recording',
  headline:'Book a meeting with Wistudi',
  intro:'Choose a convenient time to discuss your needs and opportunities to work with the Wistudi team.',
  duration:'30 minutes',online:'Online meeting',timezone:'Your timezone',

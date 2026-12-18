@@ -82,11 +82,15 @@ test('manual links preserve campaign parameters and the current section, using a
   assert.doesNotMatch(document.cookie, /wistudi_locale=/);
 });
 
-test('the Vietnamese page fully translates copy and preserves registration values, artwork and event language', async () => {
+test('the Vietnamese page fully translates copy and preserves archive links, artwork and event language', async () => {
   const en = await readFile(new URL('../demo-day-2026/index.html', import.meta.url), 'utf8');
   const vi = await readFile(new URL('../demo-day-2026/vi/index.html', import.meta.url), 'utf8');
   assert.match(vi, /<html lang="vi">/);
-  for (const phrase of ['Đăng ký tham dự', 'Vì sao nên tham dự', 'Khoa học môi trường', 'Cơ thể người', 'Trực tuyến · Tiếng Anh', 'Chính sách bảo mật', 'Tôi muốn được tư vấn riêng', 'Quản lý nhóm']) assert.ok(vi.includes(phrase), phrase);
+  for (const phrase of ['Đăng ký trở thành đối tác', 'Những nội dung nổi bật', 'Khoa học môi trường', 'Cơ thể người', 'Trực tuyến · Tiếng Anh', 'Sự kiện đã kết thúc.', 'Xem lại buổi demo', 'Mở bản ghi trên Zoom']) assert.ok(vi.includes(phrase), phrase);
+  assert.doesNotMatch(vi, /<form\b|Đăng ký tham dự|\/api\/demo-day-attendees/);
+  assert.ok(vi.includes('href="/demo-day-2026/apply/?source=participants">Đăng ký trở thành đối tác'));
+  assert.ok(vi.includes('src="https://us06web.zoom.us/rec/share/zeylE5MwGGOHG2hgVrldOWbh2PvLNZTseS5VtVTffnGP90SEajL-7V2BOTuy0fsb.sDmaVaw-OFqg4_p9"'));
+  assert.ok(vi.includes('href="https://us06web.zoom.us/rec/share/zeylE5MwGGOHG2hgVrldOWbh2PvLNZTseS5VtVTffnGP90SEajL-7V2BOTuy0fsb.sDmaVaw-OFqg4_p9" target="_blank"'));
   const text = html => [...html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '').matchAll(/>([^<]+)</g)].map(m => m[1].trim()).filter(Boolean);
   const vietnamese = new Set(text(vi));
   const allowed = new Set(['English', 'Tiếng Việt', 'Email', '(GMT+7)', '14:00–16:00 (GMT+7)', 'Wistudi Demo Day', 'Wistudi Demo Day 2026', 'Wistudi Publishing', 'EduNexus', 'Edtech Agency', 'partner@wistudi.com']);
@@ -94,7 +98,7 @@ test('the Vietnamese page fully translates copy and preserves registration value
     if (/[A-Za-z]{3}/.test(value) && !allowed.has(value)) assert.equal(vietnamese.has(value), false, `Untranslated copy: ${value}`);
   }
   const values = html => [...html.matchAll(/(?:name|value)="([^"]+)"/g)].map(m => m[0]);
-  assert.deepEqual(values(vi), values(en), 'translated field labels must not change API values');
+  assert.deepEqual(values(vi), values(en), 'metadata fields must remain consistent across languages');
   for (const match of vi.matchAll(/(?:src|href)="(\/assets\/[^\"]+)"/g)) await readFile(new URL('..' + match[1], import.meta.url));
   assert.equal((vi.match(/class="wordmark"/g) || []).length, 1);
   assert.equal((vi.match(/<li><span>0[1-7]<\/span>/g) || []).length, 7);
