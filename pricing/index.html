@@ -326,6 +326,59 @@ body.page-pricing{font-size:16px}
 @media(max-width:1100px){#pricing-main #learn-more .pr-learn-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#pricing-main .pr-learn-intro{grid-column:1/-1;text-align:center;padding:0}#pricing-main .pr-learn-intro h2 br{display:none}#pricing-main .pr-learn-intro p{max-width:none}#pricing-main #teaching-environments article{gap:10px;padding-left:12px;padding-right:12px}#pricing-main #teaching-environments p{font-size:14px}}
 @media(max-width:760px){#pricing-main #learn-more{padding:28px 0 30px}#pricing-main #learn-more .pr-learn-grid{grid-template-columns:1fr;gap:15px}#pricing-main .pr-learn-intro{grid-column:auto;text-align:left}#pricing-main .pr-learn-intro p{font-size:15px}#pricing-main #learn-more .pr-demo-label{font-size:16px}#pricing-main #teaching-environments{padding:23px 0 27px}#pricing-main #teaching-environments .pr-grid{grid-template-columns:1fr;margin-top:17px;gap:0}#pricing-main #teaching-environments article{padding:12px 0;gap:20px}#pricing-main #teaching-environments article+article{border-left:0;border-top:1px solid #cdbfe6;margin-top:0;padding-top:16px}#pricing-main #teaching-environments h3{font-size:19px!important}#pricing-main #teaching-environments p{font-size:15px}.pr-teaching-art{width:112px}.pr-teaching-accent{width:24px;height:24px;flex-basis:24px}}
 @media(prefers-reduced-motion:reduce){#pricing-main #learn-more .pr-demo{transition:none}#pricing-main #learn-more .pr-demo:hover{transform:none}}
+
+/* v7: premium motion and more generous section rhythm. */
+#pricing-main .pr-hero{padding:68px 0 32px}
+#pricing-main .pr-section{padding:76px 0}
+#pricing-main .pr-plans-band{padding:42px 0 66px!important}
+#pricing-main #learn-more,#pricing-main #teaching-environments{padding:64px 0}
+#pricing-main #compare{padding:72px 0 64px}
+#pricing-main #conferencing,#pricing-main #ai-topups{padding:70px 0}
+#pricing-main #learn-more .pr-learn-grid{gap:24px}
+#pricing-main #teaching-environments .pr-grid{margin-top:30px}
+#pricing-main .pr-switch button{transition:background-color 180ms ease,color 180ms ease,box-shadow 180ms ease}
+#pricing-main .pr-btn{transition:background-color 180ms ease,color 180ms ease,border-color 180ms ease,box-shadow 180ms ease,transform 180ms ease,filter 180ms ease}
+#pricing-main #plan-cards .pr-card,#pricing-main .pr-provider,#pricing-main .pr-pack{transition:transform 220ms ease,box-shadow 220ms ease,border-color 220ms ease}
+#pricing-main #learn-more .pr-demo{transition:transform 220ms ease,border-color 220ms ease,box-shadow 220ms ease}
+#pricing-main #learn-more .pr-demo-thumb img,#pricing-main #learn-more .pr-demo-label b{transition:transform 260ms ease}
+#pricing-main #learn-more .pr-demo-play{transition:scale 220ms ease}
+#pricing-main #ai-topups .pr-credits tbody td,#pricing-main #compare .pr-comparison tbody td{transition:background-color 150ms ease}
+#pricing-main .pr-faq summary:after,#pricing-main .pr-faq details[open] summary:after{content:"";width:16px;height:16px;flex:0 0 16px;margin-top:3px;background:linear-gradient(var(--purple),var(--purple)) center/12px 2px no-repeat,linear-gradient(var(--purple),var(--purple)) center/2px 12px no-repeat;transition:background-size 180ms ease}
+#pricing-main .pr-faq details[open] summary:after{background-size:12px 2px,2px 0}
+#pricing-main .pr-faq details[open] p{animation:pr-answer-in 220ms ease-out both}
+#pr-tooltip:not([hidden]){animation:pr-tip-in 140ms ease-out both}
+#pr-demo-dialog[open]{animation:pr-dialog-in 240ms ease-out both}
+#pr-demo-dialog[open]::backdrop{animation:pr-tip-in 180ms ease-out both}
+#pricing-main .pr-btn:active{transform:translateY(1px)}
+@keyframes pr-answer-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pr-tip-in{from{opacity:0}to{opacity:1}}
+@keyframes pr-dialog-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(hover:hover) and (pointer:fine){
+  #pricing-main .pr-switch button:not([aria-pressed=true]):hover{background:#f5effb;color:#5b21b6}
+  #pricing-main #plan-cards .pr-card:hover{transform:translateY(-3px);box-shadow:0 9px 24px #2c174014}
+  #pricing-main .pr-provider:hover,#pricing-main .pr-pack:hover{transform:translateY(-2px);box-shadow:0 7px 18px #2c174010}
+  #pricing-main .pr-btn:hover{box-shadow:0 4px 12px #5b21b61c}
+  #pricing-main #learn-more .pr-demo:hover .pr-demo-thumb img{transform:scale(1.035)}
+  #pricing-main #learn-more .pr-demo:hover .pr-demo-play{scale:1.07}
+  #pricing-main #learn-more .pr-demo:hover .pr-demo-label b{transform:translateX(3px)}
+  #pricing-main #ai-topups .pr-credits tbody tr:hover td,#pricing-main #compare .pr-comparison tbody tr:not(.pr-group):hover td{background-color:#f7f2fd}
+}
+html:has(body.page-pricing){scroll-behavior:smooth}
+@media(max-width:760px){
+  #pricing-main .pr-hero{padding:48px 0 24px}
+  #pricing-main .pr-section{padding:52px 0}
+  #pricing-main .pr-plans-band{padding:32px 0 48px!important}
+  #pricing-main #learn-more,#pricing-main #teaching-environments,#pricing-main #compare,#pricing-main #conferencing,#pricing-main #ai-topups{padding:48px 0}
+  #pricing-main #learn-more .pr-learn-grid{gap:18px}
+  #pricing-main #teaching-environments .pr-grid{margin-top:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  html:has(body.page-pricing){scroll-behavior:auto!important}
+  #pricing-main *,#pricing-main *::before,#pricing-main *::after,#pr-tooltip,#pr-demo-dialog,#pr-demo-dialog::backdrop{animation:none!important;transition:none!important}
+  #pricing-main .pr-btn:active,#pricing-main #plan-cards .pr-card:hover,#pricing-main .pr-provider:hover,#pricing-main .pr-pack:hover,#pricing-main #learn-more .pr-demo:hover,#pricing-main #learn-more .pr-demo:hover .pr-demo-thumb img,#pricing-main #learn-more .pr-demo:hover .pr-demo-label b{transform:none}
+  #pricing-main #learn-more .pr-demo:hover .pr-demo-play{scale:1}
+}
+
 </style></head>
 <body class="ws-public-page page-pricing"><header class="ws-site-header" id="ws-home-header">
   <div class="ws-container ws-nav">
@@ -361,7 +414,7 @@ body.page-pricing{font-size:16px}
     </div>
   </div>
 </header>
-<main id="pricing-main" data-release="pricing-20261219-v6">
+<main id="pricing-main" data-release="pricing-20261219-v7">
 <section class="pr-hero ws-no-role-guide"><div class="pr-wrap"><h1>Pricing &amp; memberships</h1><p>Choose how you create, publish and teach.</p><div class="pr-switch audience" id="audience" role="group" aria-label="Customer type"><button type="button" data-val="individual" aria-pressed="true">Individuals</button><button type="button" data-val="org" aria-pressed="false">Organisations</button></div></div></section>
 <section class="pr-section pr-plans-band ws-no-role-guide"><div class="pr-wrap">
 <div id="individual-plans"><div class="pr-switch" id="billing" role="group" aria-label="Payment option"><button type="button" data-val="payg" aria-pressed="false">Pay as you go</button><button type="button" data-val="monthly" aria-pressed="true">Monthly</button><button type="button" data-val="annual" aria-pressed="false">Annual · Save 16.7%</button></div>
@@ -420,7 +473,45 @@ function cell(s,o){return s===1?'<td class="pr-cell-check"><span aria-label="Inc
 function renderTable(){closeTip();const o=state.comparison==="org",source=o?data.org:data.groups;const rows=source.map(([name,items])=>'<tr class="pr-group"><th colspan="'+(o?2:4)+'" scope="colgroup">'+groupIcons[name]+'<span>'+esc(name)+'</span></th></tr>'+items.map(item=>'<tr><td><span class="pr-feature-cell">'+rowIcons[item[0]]+'<span class="pr-label">'+esc(item[0])+info(item[0],item[1])+'</span></span></td>'+(o?cell(item[2],true):[item[2],item[3],Math.max(item[2],item[3])].map(s=>cell(s,false)).join(""))+'</tr>').join("")).join("");$("compare-table").innerHTML='<table class="pr-table pr-comparison '+(o?'is-org':'is-individual')+'">'+(o?'<colgroup><col class="pr-feature-col"><col class="pr-org-col"></colgroup>':'<colgroup><col class="pr-feature-col"><col class="pr-product-col"><col class="pr-product-col"><col class="pr-product-col"></colgroup>')+'<thead><tr><th scope="col">Features</th>'+(o?'<th scope="col" class="pr-col-combined">Availability</th>':'<th scope="col" class="pr-col-flow">'+columnIcons.flow+' Flow</th><th scope="col" class="pr-col-video">'+columnIcons.video+' XP Video</th><th scope="col" class="pr-col-combined">'+columnIcons.combined+' Flow + XP Video</th>')+'</tr></thead><tbody>'+rows+'</tbody></table>';$("compare-contact").hidden=!o;$("pr-compare-note").textContent=o?"Organisation allowances depend on the agreed membership package.":"Individual subscription features apply across Starter, Plus and Pro; allowances vary by tier."}
 let active=null,locked=false;const tip=$("pr-tooltip");function closeTip(){if(active){active.setAttribute("aria-expanded","false");active.removeAttribute("aria-describedby")}active=null;locked=false;tip.hidden=true}function showTip(b,lock=false){if(active!==b)closeTip();active=b;locked=lock;tip.textContent=b.dataset.tip;tip.hidden=false;b.setAttribute("aria-expanded","true");b.setAttribute("aria-describedby","pr-tooltip");const r=b.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left))+"px";tip.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-8):r.bottom+8)+"px"}
 document.addEventListener("pointerover",e=>{const b=e.target.closest(".pr-info");if(b&&e.pointerType!=="touch"&&!locked)showTip(b)});document.addEventListener("pointerout",e=>{if(e.target.closest(".pr-info")&&!locked&&document.activeElement!==active)closeTip()});document.addEventListener("focusin",e=>{const b=e.target.closest(".pr-info");if(b)showTip(b)});document.addEventListener("focusout",e=>{if(e.target.closest(".pr-info"))closeTip()});document.addEventListener("click",e=>{const b=e.target.closest(".pr-info");if(b){if(active===b&&locked)closeTip();else showTip(b,true)}else closeTip()});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeTip()});window.addEventListener("scroll",closeTip,true);window.addEventListener("resize",closeTip);
-["audience","billing","products","comparison"].forEach(id=>$(id).addEventListener("click",e=>{const b=e.target.closest("button[data-val]");if(!b)return;select(id,b.dataset.val);if(id==="audience"){$("individual-plans").hidden=state.audience==="org";$("org-plans").hidden=state.audience!=="org";select("comparison",state.audience);renderTable()}else if(id==="comparison")renderTable();else renderPlans()}));renderPlans();renderTable();
+const motionPreference=window.matchMedia("(prefers-reduced-motion: reduce)");
+const pricingAnimations=new WeakMap();
+function pricingEnter(el,index=0,distance=7){
+  if(!el||el.hidden||!el.getClientRects().length||motionPreference.matches||typeof el.animate!=="function")return;
+  const previous=pricingAnimations.get(el);if(previous)previous.cancel();
+  const animation=el.animate([{opacity:.35,translate:"0 "+distance+"px"},{opacity:1,translate:"0 0"}],{duration:280,delay:Math.min(index*35,105),easing:"cubic-bezier(.2,.75,.25,1)",fill:"backwards"});
+  pricingAnimations.set(el,animation);
+  animation.onfinish=()=>{if(pricingAnimations.get(el)===animation)pricingAnimations.delete(el)};
+}
+motionPreference.addEventListener?.("change",()=>{if(motionPreference.matches)document.getElementById("pricing-main").getAnimations?.({subtree:true}).forEach(a=>a.cancel())});
+["audience","billing","products","comparison"].forEach(id=>$(id).addEventListener("click",e=>{
+  const b=e.target.closest("button[data-val]");if(!b||state[id]===b.dataset.val)return;
+  const wasPayg=state.billing==="payg";
+  select(id,b.dataset.val);
+  if(id==="audience"){
+    $("individual-plans").hidden=state.audience==="org";$("org-plans").hidden=state.audience!=="org";
+    select("comparison",state.audience);renderTable();
+    pricingEnter(state.audience==="org"?$("org-plans"):$("individual-plans"));
+    pricingEnter($("compare-table"),0,0);
+  }else if(id==="comparison"){renderTable();pricingEnter($("compare-table"),0,0)}
+  else{
+    renderPlans();
+    if(state.billing==="payg")pricingEnter($("payg"));
+    else if(wasPayg)pricingEnter($("subscription-plans"));
+    else if(id==="billing")$("plan-cards").querySelectorAll(".pr-price").forEach((el,i)=>pricingEnter(el,i,3));
+    else $("plan-cards").querySelectorAll(".pr-card").forEach((el,i)=>pricingEnter(el,i));
+  }
+}));
+renderPlans();renderTable();
+if("IntersectionObserver" in window){
+  const entranceObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    if(!entry.isIntersecting)return;
+    entranceObserver.unobserve(entry.target);
+    pricingEnter(entry.target,Number(entry.target.dataset.motionOrder||0),6);
+  }),{threshold:.15});
+  ["#learn-more .pr-demo","#teaching-environments article","#conferencing .pr-provider","#ai-topups .pr-credit-art"].forEach(selector=>document.querySelectorAll(selector).forEach((el,i)=>{
+    if(el.getBoundingClientRect().top>innerHeight){el.dataset.motionOrder=String(i);entranceObserver.observe(el)}
+  }));
+}
 
 const dialog=$("pr-demo-dialog"),player=$("pr-demo-video");let lastDemo=null;
 document.querySelectorAll(".pr-demo").forEach(button=>button.addEventListener("click",()=>{
